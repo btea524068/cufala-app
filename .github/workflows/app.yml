@@ -35,6 +35,9 @@ jobs:
           mkdir -p out && cp app/build/outputs/apk/release/*.apk out/kaiche.apk && cp testplayer/build/outputs/apk/release/*.apk out/testplayer.apk
           pip install pillow >/dev/null 2>&1 || echo no-pillow
       - name: Record real road and weather data, start the stand-in server
+        env:
+          TDX_CLIENT_ID: ${{ secrets.TDX_CLIENT_ID }}
+          TDX_CLIENT_SECRET: ${{ secrets.TDX_CLIENT_SECRET }}
         run: |
           bash ci/capture_data.sh
           nohup python3 ci/mock_server.py > mock_server.txt 2>&1 &

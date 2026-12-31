@@ -4,10 +4,21 @@
 set -u
 mkdir -p tdx_real; cd tdx_real
 B=https://tdx.transportdata.tw/api/basic
+# 阿量's own TDX key from the repo's encrypted secrets (never printed); without it TDX answers 401
+AUTH=()
+if [ -n "${TDX_CLIENT_ID:-}" ] && [ -n "${TDX_CLIENT_SECRET:-}" ]; then
+  tok=$(curl -s -m 60 -X POST https://tdx.transportdata.tw/auth/realms/TDXConnect/protocol/openid-connect/token \
+        --data-urlencode grant_type=client_credentials --data-urlencode "client_id=$TDX_CLIENT_ID" --data-urlencode "client_secret=$TDX_CLIENT_SECRET" \
+        | python3 -c "import sys,json; print(json.load(sys.stdin).get('access_token',''))" 2>/dev/null)
+  echo "TDX sign-in with the key from the repo secrets: $([ -n "$tok" ] && echo ok || echo failed)" | tee -a capture.txt
+  [ -n "$tok" ] && AUTH=(-H "authorization: Bearer $tok")
+else
+  echo "TDX: no key in the repo secrets" | tee -a capture.txt
+fi
 for p in v1/Traffic/RoadEvent/LiveEvent/Freeway v1/Traffic/RoadEvent/LiveEvent/Highway v2/Road/Traffic/Live/Freeway v2/Road/Traffic/Live/Highway v2/Road/Traffic/SectionShape/Freeway v2/Road/Traffic/SectionShape/Highway; do
   n=$(echo $p | tr '/' '_').json
   for t in 1 2 3; do
-    code=$(curl -s -m 90 -o $n -w "%{http_code}" --compressed "$B/$p?%24format=JSON")
+    code=$(curl -s -m 120 -o $n -w "%{http_code}" --compressed "${AUTH[@]}" "$B/$p?%24format=JSON")
     [ "$code" = 200 ] && break
     sleep 10
   done
