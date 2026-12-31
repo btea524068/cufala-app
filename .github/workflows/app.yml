@@ -48,6 +48,8 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Emulator hands-on test (Android 16, Pixel 6 size, three-button navigation)
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          PROGRESS_TOKEN: ${{ github.token }}
         with:
           api-level: 36
           target: google_apis

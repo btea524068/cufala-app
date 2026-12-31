@@ -56,6 +56,21 @@ def record(no, name, how, ok, detail="", shots=None):
     results.append({"no": no, "name": name, "how": how, "ok": bool(ok), "detail": detail, "shots": ev,
                     "time": time.strftime("%H:%M:%S")})
     print(("PASS " if ok else "FAIL ") + f"{no} {name} :: {detail}", flush=True)
+    if len(results) % 8 == 0:
+        progress()
+
+
+def progress():
+    """Send the results so far (with their screenshots) to the branch "progress", so problems can be fixed while the run goes on."""
+    tok, repo = os.environ.get("PROGRESS_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not tok or not repo:
+        return
+    with open("shots/results.json", "w", encoding="utf-8") as f:
+        json.dump(results, f, ensure_ascii=False, indent=1)
+    cmd = ("rm -rf /tmp/prog && mkdir -p /tmp/prog && cp shots/results.json shots/*.png /tmp/prog/ 2>/dev/null; cp tdx_requests.log /tmp/prog/ 2>/dev/null; "
+           "cd /tmp/prog && git init -q && git checkout -q -b progress && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm progress && "
+           f"git push -qf https://x-access-token:{tok}@github.com/{repo} progress")
+    subprocess.Popen(cmd, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def dump():
