@@ -12,6 +12,7 @@ import sys
 sys.path.insert(0, "ci")
 from lib import *          # noqa
 import lib
+import json as _json   # names starting with _ are not brought in by "from lib import *"
 
 PROPS = {"tdxbase": "http://10.0.2.2:8765/", "cwabase": "http://10.0.2.2:8765/", "testbt": "1", "fakebt": "1", "cambase": "off"}
 TDX_ID, TDX_SECRET, CWA_KEY = "test-client-id", "test-client-secret", "CWA-TEST-0000-KEY"
