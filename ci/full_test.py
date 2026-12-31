@@ -717,7 +717,9 @@ if nt:
         tap_xy(*center(n))
     time.sleep(6)
 record("K6", "手機不讓背景自己開始時，跳通知「點一下開始陪駕」，點了就開始", "關掉懸浮視窗權限、App 在背景，連上車上藍牙；點通知",
-       started or (nt is not None and service_running()), "背景直接開始了" if started else ("有通知，點了就開始" if nt and service_running() else f"通知={nt is not None}，點了後陪駕={service_running()}"))
+       started or (nt is not None and service_running()), "背景直接開始了" if started else ("有通知，點了就開始" if nt and service_running() else
+       f"通知={nt is not None}，點了後陪駕={service_running()}；通知權限={'granted=true' in adb(f'shell dumpsys package {P} | grep POST_NOTIFICATIONS')}；紀錄：" +
+       "；".join(l.split(": ", 1)[-1] for l in kaiche_log("CAR|11:22:33|background|start|window|cannot"))[:400]))
 adb(f"shell appops set {P} SYSTEM_ALERT_WINDOW allow")
 bt(CAR, False)
 time.sleep(3)
