@@ -112,10 +112,30 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
         var dist = 0.0
         for (i in 1 until track.size) dist += Geo.dist(track[i - 1][0], track[i - 1][1], track[i][0], track[i][1])
         if (dist < 80) return 0.0
-        var d = track.last()[2] - track.first()[2]
-        while (d > 180) d -= 360; while (d < -180) d += 360
-        val k = d / dist
-        return if (Math.abs(k) > 0.15) 0.0 else k     // sharper than that is a corner, not a bend
+        fun turn(i: Int, j: Int): Double {
+            var d = track[j][2] - track[i][2]
+            while (d > 180) d -= 360; while (d < -180) d += 360
+            var m = 0.0
+            for (x in i + 1..j) m += Geo.dist(track[x - 1][0], track[x - 1][1], track[x][0], track[x][1])
+            return if (m < 1) 0.0 else d / m
+        }
+        val k = turn(0, track.size - 1)
+        if (Math.abs(k) > 0.15) return 0.0     // sharper than that is a corner, not a bend
+        // a bend turns the same way all along; a street that only wiggles (or a lane change) is not a bend
+        val n = track.size - 1
+        if (n < 3) return 0.0
+        val ks = listOf(turn(0, n / 3), turn(n / 3, 2 * n / 3), turn(2 * n / 3, n))
+        val big = ks.maxOf { Math.abs(it) }
+        if (ks.any { it * k <= 0 || Math.abs(it - k) > 0.3 * big + 0.002 }) return 0.0
+        return k
+    }
+
+    /** The way the car has run over the last ~200 m (start of the track to here), when that is close to its heading. */
+    private fun chordBearing(lat: Double, lon: Double, heading: Double): Double? {
+        val f = track.firstOrNull() ?: return null
+        if (Geo.dist(f[0], f[1], lat, lon) < 100) return null
+        val b = Geo.bearing(f[0], f[1], lat, lon)
+        return if (Geo.angleDiff(b, heading) <= 25) b else null
     }
 
     private fun remember(lat: Double, lon: Double, heading: Double) {
@@ -146,6 +166,7 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
         val path = try { road?.invoke(lat, lon, heading, range) } catch (e: Exception) { null }
         val k = turnRate()
         val bend = if (k != 0.0) arc(lat, lon, heading, range, k) else null
+        val chord = chordBearing(lat, lon, heading)
         for (c in index.near(lat, lon, range)) {
             // along the road the car is on (bends included)
             val h = path?.locate(c.lat, c.lon)
@@ -155,12 +176,15 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
             }
             // straight ahead: only where the road ahead isn't known (roads without shapes, or past a fork), so a
             // camera on another road the car isn't on is never announced
-            val (along0, cross0) = Geo.alongCross(lat, lon, heading, c.lat, c.lon)
+            val (along0, _) = Geo.alongCross(lat, lon, heading, c.lat, c.lon)
+            // the way the street runs: over the last ~200 m when the car has driven that far on it (a street that
+            // wiggles or a lane change swings this moment's heading, which would point at cameras beside the street)
+            val baseDir = chord ?: heading
+            var (along, cross) = Geo.alongCross(lat, lon, baseDir, c.lat, c.lon)
+            var roadDir = baseDir
             // on a street that bends gently, follow the bend the car is in now
             val bh = bend?.locate(c.lat, c.lon)
-            val along = if (bh != null && bh.off < cross0) bh.along else along0
-            val cross = if (bh != null && bh.off < cross0) bh.off else cross0
-            val roadDir = if (bh != null && bh.off < cross0) bh.bearing else heading
+            if (bh != null && bh.off < cross) { along = bh.along; cross = bh.off; roadDir = bh.bearing }
             if (along < -15 || along > range) continue
             if (path != null && along0 <= path.length) continue
             // lateral tolerance grows a little with distance
