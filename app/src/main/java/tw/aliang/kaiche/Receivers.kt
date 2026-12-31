@@ -11,12 +11,22 @@ import android.util.Log
 /** Starts/stops when the phone connects to/disconnects from the car's Bluetooth. */
 class BtReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, i: Intent) {
-        val prefs = Prefs(ctx)
+        // the test emulator has no car: it sends the same event with the address as text (only when switched on there)
+        if (i.action == TEST_BT) {
+            if (TestHooks.prop("testbt") != "1") return
+            handle(ctx, if (i.getBooleanExtra("connected", true)) BluetoothDevice.ACTION_ACL_CONNECTED else BluetoothDevice.ACTION_ACL_DISCONNECTED, i.getStringExtra("addr") ?: return)
+            return
+        }
         val dev: BluetoothDevice? = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
             else @Suppress("DEPRECATION") i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
-        val addr = dev?.address ?: return
+        handle(ctx, i.action ?: return, dev?.address ?: return)
+    }
+
+    private fun handle(ctx: Context, action: String, addr: String) {
+        val prefs = Prefs(ctx)
+        Log.i(DataRepo.TAG, "bluetooth $action $addr chosen=${addr in prefs.btDevices}")
         if (addr !in prefs.btDevices) return
-        when (i.action) {
+        when (action) {
             BluetoothDevice.ACTION_ACL_CONNECTED -> if (prefs.autoBt && !DriveState.running) {
                 Log.i(DataRepo.TAG, "car bluetooth connected")
                 // Showing the floating window first lets Android allow a start from the background.
@@ -26,6 +36,8 @@ class BtReceiver : BroadcastReceiver() {
             BluetoothDevice.ACTION_ACL_DISCONNECTED -> if (prefs.btStop && DriveState.running) DriveService.stop(ctx)
         }
     }
+
+    companion object { const val TEST_BT = "tw.aliang.kaiche.TEST_BT" }
 }
 
 class ActionReceiver : BroadcastReceiver() {

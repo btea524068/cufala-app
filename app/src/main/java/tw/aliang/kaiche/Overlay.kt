@@ -63,6 +63,10 @@ class Overlay(private val ctx: Context) {
         val wrapped = texts.count { it.isShown && it.layout != null && (it.lineCount > 1 || (it.layout.getEllipsisCount(0) > 0 && it !== lineTv && it !== songTv)) }
         if (::songTv.isInitialized && songTv.isShown) sb.append("song=${songTv.text.toString().replace(' ', '_')} ")
         if (lineTv.isShown) sb.append("news=1 ")
+        sb.append("bubble=${if (bubble.isShown) 1 else 0} ")
+        if (camRow.isShown) sb.append("cam=${camTv.text.toString().replace(' ', '_')} limit=${limitTv.text} ")
+        if (DriveState.overspeed) sb.append("over=1 ")
+        sb.append("music=${if (musicRow.isShown) 1 else 0} alpha=${lp?.alpha?.let { Math.round(it * 100) } ?: 100} size=${prefs.floatSize} ")
         sb.append("wrapped=$wrapped")
         val t = sb.toString().trim()
         val nowMs = SystemClock.elapsedRealtime()

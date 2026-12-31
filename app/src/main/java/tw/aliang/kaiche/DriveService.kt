@@ -54,8 +54,8 @@ class DriveService : Service(), LocationListener {
         if (prefs.floatOn && Settings.canDrawOverlays(this)) { overlay = Overlay(this).also { it.show() } }
         exec.execute {
             try { repo.loadCameras() } catch (e: Exception) { Log.e(DataRepo.TAG, "cameras", e) }
-            alerter = CameraAlerter(repo.cameras, prefs.alertSettings())
-            repo.weeklyCameraUpdate(); alerter = CameraAlerter(repo.cameras, prefs.alertSettings()).also { it.level = DriveState.level }
+            alerter = newAlerter()
+            repo.weeklyCameraUpdate(); alerter = newAlerter()
         }
         // every minute, but the data itself is fetched only when older than the 多久更新一次 setting
         exec.scheduleWithFixedDelay({ if (System.currentTimeMillis() - repo.roadUpdated >= prefs.refreshMin * 60_000L - 5000) repo.refreshRoad(); evaluate() }, 2, 60, TimeUnit.SECONDS)
@@ -212,8 +212,13 @@ class DriveService : Service(), LocationListener {
     }
 
     /** Called when settings change while driving. */
+    private fun newAlerter() = CameraAlerter(repo.cameras, prefs.alertSettings()).also {
+        it.level = DriveState.level
+        it.road = { la, lo, h, len -> repo.road.pathAhead(la, lo, h, len) }
+    }
+
     fun reload() {
-        alerter = CameraAlerter(repo.cameras, prefs.alertSettings()).also { it.level = DriveState.level }
+        alerter = newAlerter()
         if (prefs.floatOn && Settings.canDrawOverlays(this)) { if (overlay == null) overlay = Overlay(this).also { it.show() } else overlay?.rebuild() }
         else { overlay?.hide(); overlay = null }
         exec.execute { evaluate() }

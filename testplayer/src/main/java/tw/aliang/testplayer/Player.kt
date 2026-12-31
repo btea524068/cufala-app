@@ -26,6 +26,18 @@ object Player {
     /** Like a real music app: it hears when another app asks it to be quieter, and when it may be loud again. */
     @Volatile var ducked = false; private set
 
+    /** A few songs, so 上一首 / 下一首 can be checked by the title that shows. */
+    private val songs = listOf(
+        "戲文說 測試用很長很長的歌名" to "祥嘞嘞 和 叫寶寶",
+        "第二首 夜車" to "測試歌手乙",
+        "第三首 出發吧" to "測試歌手丙")
+    private var song = 0
+    private fun meta() {
+        session?.setMetadata(MediaMetadata.Builder()
+            .putString(MediaMetadata.METADATA_KEY_TITLE, songs[song].first)
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, songs[song].second).build())
+    }
+
     fun init(ctx: Context) {
         if (session != null) return
         session = MediaSession(ctx.applicationContext, "testplayer").apply {
@@ -33,19 +45,19 @@ object Player {
                 override fun onPlay() { start("session") }
                 override fun onPause() { stop() }
                 override fun onStop() { stop() }
+                override fun onSkipToNext() { song = (song + 1) % songs.size; Log.i("TESTPLAYER", "NEXT ${songs[song].first}"); meta() }
+                override fun onSkipToPrevious() { song = (song + songs.size - 1) % songs.size; Log.i("TESTPLAYER", "PREV ${songs[song].first}"); meta() }
             })
             setPlaybackState(state(PlaybackState.STATE_PAUSED))
-            setMetadata(MediaMetadata.Builder()
-                .putString(MediaMetadata.METADATA_KEY_TITLE, "戲文說 測試用很長很長的歌名")
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, "祥嘞嘞 和 叫寶寶").build())
             isActive = true
         }
+        meta()
         am = ctx.applicationContext.getSystemService(AudioManager::class.java)
         Log.i("TESTPLAYER", "session ready")
     }
 
     private fun state(s: Int) = PlaybackState.Builder()
-        .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE)
+        .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS)
         .setState(s, 0, 1f).build()
 
     fun start(from: String) {

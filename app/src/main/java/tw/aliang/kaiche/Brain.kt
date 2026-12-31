@@ -32,7 +32,7 @@ class Brain(private val repo: DataRepo, private val prefs: Prefs, private val sp
                 val check = moving && speedKmh >= 5
                 val fresh = if (check) repo.road.eventsAhead(lat, lon, heading!!, ahead, prefs.kinds()) else null
                 val listed = repo.road.events.filter { it.kind in prefs.kinds() }.map { it.id }.toSet()
-                for (e in sticky.events(lat, lon, if (check) heading else null, fresh, listed).take(4)) {
+                for (e in sticky.events(lat, lon, if (check) heading else null, fresh, listed, repo.road.hasShapes).take(4)) {
                     val d = e.distM
                     lines.add(EventLine(e.ev.kind.word, "前方 ${fmtKm(d)}・" + where(e.ev), detail(e.ev)))
                     if (speak != null && check && said.once("ev:" + e.ev.id, now)) {
@@ -43,7 +43,7 @@ class Brain(private val repo: DataRepo, private val prefs: Prefs, private val sp
                     }
                 }
                 if (prefs.ev(EventKind.JAM)) {
-                    val j = sticky.jam(lat, lon, if (check) repo.road.jamAhead(lat, lon, heading!!, ahead, prefs.jamKmh) else null, check)
+                    val j = sticky.jam(lat, lon, if (check) repo.road.jamAhead(lat, lon, heading!!, ahead, prefs.jamKmh) else null, check, repo.road.hasShapes)
                     if (j != null) {
                         if (j.closed) lines.add(0, EventLine("封閉", "前方 ${fmtKm(j.fromM)} 道路封閉", "請注意改道"))
                         else {
@@ -66,6 +66,8 @@ class Brain(private val repo: DataRepo, private val prefs: Prefs, private val sp
                 lat == null -> "要有位置才知道前方路況"
                 (!moving || speedKmh < 5) && lines.isEmpty() -> "開動後顯示前方路況"
                 !repo.roadOk && repo.roadUpdated == 0L -> "路況資料還沒拿到"
+                lines.isEmpty() && repo.road.hasShapes && repo.road.pathAhead(lat, lon, heading!!, 300.0) == null ->
+                    "你在一般道路上，交通部只有國道、省道、快速道路的即時路況"
                 else -> "前方沒有狀況"
             }
             DriveState.roadNote = when {

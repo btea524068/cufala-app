@@ -205,16 +205,21 @@ class SettingsActivity : Activity() {
     }
 
     private fun pickBt() {
+        TestHooks.fakeBonded?.let { fake -> chooseBt(fake.map { it.first }.toTypedArray(), fake.map { it.second }); return }
         if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 9); return
         }
         val bonded = try { getSystemService(BluetoothManager::class.java).adapter?.bondedDevices?.toList() ?: emptyList() } catch (e: SecurityException) { emptyList() }
-        if (bonded.isEmpty()) { Toast.makeText(this, "找不到配對過的藍牙裝置，先把手機跟車子配對", Toast.LENGTH_LONG).show(); return }
+        if (bonded.isEmpty()) { toast(this, "找不到配對過的藍牙裝置，先把手機跟車子配對"); return }
         val names = bonded.map { (try { it.name } catch (e: SecurityException) { null }) ?: it.address }.toTypedArray()
-        val chosen = BooleanArray(bonded.size) { bonded[it].address in prefs.btDevices }
+        chooseBt(names, bonded.map { it.address })
+    }
+
+    private fun chooseBt(names: Array<String>, addrs: List<String>) {
+        val chosen = BooleanArray(addrs.size) { addrs[it] in prefs.btDevices }
         AlertDialog.Builder(this).setTitle("哪個是車上的藍牙？").setMultiChoiceItems(names, chosen) { _, i, b -> chosen[i] = b }
             .setPositiveButton("好") { _, _ ->
-                prefs.btDevices = bonded.filterIndexed { i, _ -> chosen[i] }.map { it.address }.toSet()
+                prefs.btDevices = addrs.filterIndexed { i, _ -> chosen[i] }.toSet()
                 prefs.put("btNames", names.filterIndexed { i, _ -> chosen[i] }.joinToString("、"))
                 render()
             }.setNegativeButton("取消", null).show()
@@ -223,7 +228,7 @@ class SettingsActivity : Activity() {
     override fun onRequestPermissionsResult(rc: Int, p: Array<out String>, r: IntArray) {
         super.onRequestPermissionsResult(rc, p, r)
         if (rc == 9 && r.firstOrNull() == PackageManager.PERMISSION_GRANTED) pickBt()
-        else if (rc == 9) Toast.makeText(this, "要允許「附近的裝置」才能看到車上藍牙", Toast.LENGTH_LONG).show()
+        else if (rc == 9) toast(this, "要允許「附近的裝置」才能看到車上藍牙")
     }
 
     // ---------- 資料金鑰 ----------
@@ -283,7 +288,7 @@ class SettingsActivity : Activity() {
         val opts = listOf(if (hasBuiltin) "用內建的" else "用內建的（這版沒有）", "用我自己的")
         val cur = if (prefs.str(key, if (hasBuiltin) "builtin" else "own") == "own" || !hasBuiltin) 1 else 0
         l.addView(ui.choice(opts, cur) { i ->
-            if (i == 0 && !hasBuiltin) { Toast.makeText(this, "這版還沒有內建金鑰，請填你自己的", Toast.LENGTH_LONG).show(); render() }
+            if (i == 0 && !hasBuiltin) { toast(this, "這版還沒有內建金鑰，請填你自己的"); render() }
             else prefs.put(key, if (i == 0) "builtin" else "own")
         })
     }

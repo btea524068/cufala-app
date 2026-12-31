@@ -28,13 +28,15 @@ class RoadWeatherTest {
         assertEquals(3, sh.size); assertEquals(3, live.size)
         val rb = RoadBrain(); rb.sections = sh
         rb.live = mapOf("F:0003" to (30 to 4))
-        val s = sh["F:0003"]!!
-        // start 1 km before the section start, heading along its first segment
-        val b = Geo.bearing(s.pts[0], s.pts[1], s.pts[2], s.pts[3])
-        val (la, lo) = Geo.move(s.pts[0], s.pts[1], (b + 180) % 360, 300.0)
+        // the car on section 0001 (the one before), driving along it: the slow 0003 comes next on the same road
+        val s = sh["F:0001"]!!
+        val i = 23
+        val b = Geo.bearing(s.pts[2 * i], s.pts[2 * i + 1], s.pts[2 * i + 2], s.pts[2 * i + 3])
+        val la = s.pts[2 * i]; val lo = s.pts[2 * i + 1]
         val j = rb.jamAhead(la, lo, b, 10.0, 40)
         println("jam: $j")
         assertNotNull(j); assertEquals(30, j!!.speed)
+        assertTrue("starts about where 0003 begins: ${j.fromM}", j.fromM in 200.0..600.0)
         assertNull(rb.jamAhead(la, lo, (b + 180) % 360, 10.0, 40))
     }
 

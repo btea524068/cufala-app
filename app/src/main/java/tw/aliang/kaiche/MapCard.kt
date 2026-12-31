@@ -38,13 +38,16 @@ class GlanceMap(ctx: Context) : MapView(ctx) {
 
 /** Draws the car (arrow), speed cameras (red circle with the limit) and road events ahead (coloured dots). */
 class DriveLayer : Overlay() {
+    private var lastLog = ""
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pt = Point()
     override fun draw(c: Canvas, mapView: MapView, shadow: Boolean) { if (!shadow) draw(c, mapView.projection) }
 
     override fun draw(c: Canvas, pj: Projection) {
         val dens = 3f
+        var drawn = 0
         for (cam in DriveState.cams) {
+            drawn++
             pj.toPixels(GeoPoint(cam.lat, cam.lon), pt)
             p.style = Paint.Style.FILL; p.color = Color.WHITE
             c.drawCircle(pt.x.toFloat(), pt.y.toFloat(), 11 * dens, p)
@@ -55,6 +58,8 @@ class DriveLayer : Overlay() {
         }
         val lat = DriveState.lat ?: return; val lon = DriveState.lon ?: return
         pj.toPixels(GeoPoint(lat, lon), pt)
+        val t = "map cams=$drawn zoom=${pj.zoomLevel.toInt()} car=${if (DriveState.heading == null) "dot" else "arrow"}"
+        if (t != lastLog) { lastLog = t; android.util.Log.i("KaicheUI", t) }
         val x = pt.x.toFloat(); val y = pt.y.toFloat()
         p.style = Paint.Style.FILL
         p.color = Color.parseColor("#554EA1FF"); c.drawCircle(x, y, 20 * dens, p)

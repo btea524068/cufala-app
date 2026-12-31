@@ -88,50 +88,66 @@ object TdxParse {
 class RoadBrain {
     var events: List<RoadEvent> = emptyList()
     var sections: Map<String, Section> = emptyMap()
+        set(v) { if (v !== field) { field = v; net = null } }
     var live: Map<String, Pair<Int, Int>> = emptyMap()
+    @Volatile private var net: RoadNet? = null
 
-    fun eventsAhead(lat: Double, lon: Double, heading: Double, aheadKm: Double, kinds: Set<EventKind>): List<EventAhead> =
-        events.mapNotNull { e ->
+    private fun net(): RoadNet = net ?: RoadNet(sections.values).also { net = it }
+
+    /** The road ahead of the car on 國道/省道/快速道路, or null when the car is on another road (or no shapes yet). */
+    fun pathAhead(lat: Double, lon: Double, heading: Double, lengthM: Double): Path? =
+        if (sections.isEmpty()) null else net().follow(lat, lon, heading, lengthM)
+
+    /** True once the road shapes are loaded, so "ahead" can follow the road instead of a straight line. */
+    val hasShapes get() = sections.isNotEmpty()
+
+    /**
+     * Events on the road the car is driving, in front of it, within [aheadKm] measured along the road.
+     * With the road shapes: only events lying on that road (within [ON_ROAD_M]) and on its side of travel.
+     * On a road without shapes (一般道路, 小巷) nothing is ahead, since TDX reports events only for
+     * 國道, 省道 and 快速道路. Without any shapes yet (first start, no network) a narrow straight-ahead look is used.
+     */
+    fun eventsAhead(lat: Double, lon: Double, heading: Double, aheadKm: Double, kinds: Set<EventKind>): List<EventAhead> {
+        if (hasShapes) {
+            val path = pathAhead(lat, lon, heading, aheadKm * 1000) ?: return emptyList()
+            return events.mapNotNull { e ->
+                if (e.kind !in kinds) return@mapNotNull null
+                if (Geo.dist(lat, lon, e.lat, e.lon) > aheadKm * 1000 + 500) return@mapNotNull null
+                val h = path.locate(e.lat, e.lon) ?: return@mapNotNull null
+                if (h.off > ON_ROAD_M || h.along < -50 || h.along > aheadKm * 1000) return@mapNotNull null
+                if (e.dir != null && Geo.angleDiff(e.dir, h.bearing) > 100) return@mapNotNull null
+                EventAhead(e, maxOf(0.0, h.along))
+            }.sortedBy { it.distM }
+        }
+        return events.mapNotNull { e ->
             if (e.kind !in kinds) return@mapNotNull null
             val (along, cross) = Geo.alongCross(lat, lon, heading, e.lat, e.lon)
             if (along < -50 || along > aheadKm * 1000) return@mapNotNull null
-            if (cross > 150 + along * 0.05) return@mapNotNull null
+            if (cross > 60 + along * 0.02) return@mapNotNull null
             if (e.dir != null && Geo.angleDiff(e.dir, heading) > 100) return@mapNotNull null
             EventAhead(e, maxOf(0.0, along))
         }.sortedBy { it.distM }
+    }
 
-    /** Slow or closed sections on the road ahead, going the same way as the car. */
+    /** Slow or closed sections on the road ahead (followed along the road), going the same way as the car. */
     fun jamAhead(lat: Double, lon: Double, heading: Double, aheadKm: Double, jamKmh: Int): JamAhead? {
-        val r = aheadKm * 1000
-        val dLat = r / 111000.0; val dLon = r / (111000.0 * Math.cos(Math.toRadians(lat)))
+        val path = pathAhead(lat, lon, heading, aheadKm * 1000) ?: return null
         var from = Double.MAX_VALUE; var to = -1.0; var sum = 0; var cnt = 0; var closed = false
-        var touched = false
-        for ((id, sp) in live) {
+        val counted = HashSet<String>()
+        for (j in path.secOf.indices) {
+            val id = path.secOf[j]
+            val sp = live[id] ?: continue
             val speed = sp.first; val level = sp.second
             val isClosed = level == -1 || speed == -1 && level < 0
             if (!isClosed && (speed <= 0 || speed >= jamKmh)) continue
-            val s = sections[id] ?: continue
-            if (s.maxLat < lat - dLat || s.minLat > lat + dLat || s.maxLon < lon - dLon || s.minLon > lon + dLon) continue
-            var hit = false
-            val p = s.pts
-            var i = 0
-            while (i + 3 < p.size) {
-                val segB = Geo.bearing(p[i], p[i + 1], p[i + 2], p[i + 3])
-                if (Geo.angleDiff(segB, heading) <= 45) {
-                    for (k in intArrayOf(i, i + 2)) {
-                        val (along, cross) = Geo.alongCross(lat, lon, heading, p[k], p[k + 1])
-                        if (along in 0.0..r && cross <= 60 + along * 0.08) {
-                            hit = true; from = minOf(from, along); to = maxOf(to, along)
-                        }
-                    }
-                }
-                i += 2
-            }
-            if (hit) { touched = true; if (isClosed) closed = true else { sum += speed; cnt++ } }
+            from = minOf(from, path.cum[j]); to = maxOf(to, path.cum[j])
+            if (counted.add(id)) { if (isClosed) closed = true else { sum += speed; cnt++ } }
         }
-        if (!touched) return null
+        if (to < 0) return null
         return JamAhead(from, to, if (cnt > 0) sum / cnt else 0, closed)
     }
+
+    companion object { const val ON_ROAD_M = 60.0 }
 }
 
 /** Remembers what was already said so each thing is spoken once. */
@@ -161,8 +177,10 @@ class StickyAhead(
     private val passedM: Double = 100.0,
     private val awayM: Double = 800.0,
     private val unseenM: Double = 5000.0,
+    private val changedM: Double = 300.0,
 ) {
-    private class Kept(val ev: RoadEvent, var odoSeen: Double, var distSeen: Double, var minDist: Double)
+    private var jamMisses = 0
+    private class Kept(val ev: RoadEvent, var odoSeen: Double, var distSeen: Double, var minDist: Double, var misses: Int = 0)
     private class KeptJam(var jam: JamAhead, var odoSeen: Double)
 
     private val kept = LinkedHashMap<String, Kept>()
@@ -191,12 +209,15 @@ class StickyAhead(
      * The heading is not used: in a bend or at a turn it points anywhere.
      */
     @Suppress("UNUSED_PARAMETER")
-    fun events(lat: Double, lon: Double, heading: Double?, fresh: List<EventAhead>?, listed: Set<String>): List<EventAhead> {
+    fun events(lat: Double, lon: Double, heading: Double?, fresh: List<EventAhead>?, listed: Set<String>, followsRoad: Boolean = false): List<EventAhead> {
         step(lat, lon)
-        if (fresh != null) for (f in fresh) {
-            val k = kept[f.ev.id]
-            if (k == null) kept[f.ev.id] = Kept(f.ev, odo, f.distM, f.distM)
-            else { k.odoSeen = odo; k.distSeen = f.distM }
+        if (fresh != null) {
+            for (f in fresh) {
+                val k = kept[f.ev.id]
+                if (k == null) kept[f.ev.id] = Kept(f.ev, odo, f.distM, f.distM)
+                else { k.odoSeen = odo; k.distSeen = f.distM; k.misses = 0 }
+            }
+            for (k in kept.values) if (fresh.none { it.ev.id == k.ev.id }) k.misses++
         }
         val out = ArrayList<EventAhead>()
         val it = kept.values.iterator()
@@ -207,7 +228,8 @@ class StickyAhead(
             val driven = odo - k.odoSeen
             val passed = (k.minDist <= CLOSE_M && straight > k.minDist + passedM) || driven > k.distSeen + 3 * passedM
             val away = straight > k.minDist + awayM
-            val lost = driven > unseenM
+            // following the road: no longer on the car's road (it turned off / changed road) for two looks and 300 m
+            val lost = if (followsRoad) k.misses >= 2 && driven > changedM else driven > unseenM
             if (k.ev.id !in listed || passed || away || lost) { it.remove(); continue }
             val shown = fresh?.firstOrNull { f -> f.ev.id == k.ev.id }?.distM ?: maxOf(straight, k.distSeen - driven)
             out.add(EventAhead(k.ev, shown))
@@ -218,13 +240,15 @@ class StickyAhead(
     companion object { const val CLOSE_M = 150.0 }
 
     /** Same for the slow section ahead; its distances count down with the metres driven. */
-    fun jam(lat: Double, lon: Double, fresh: JamAhead?, checked: Boolean): JamAhead? {
+    fun jam(lat: Double, lon: Double, fresh: JamAhead?, checked: Boolean, followsRoad: Boolean = false): JamAhead? {
         // events() already counted the step when both run on the same fix; count here only if it did not
         if (lastLat.isNaN() || lastLat != lat || lastLon != lon) step(lat, lon)
-        if (fresh != null) { jam = KeptJam(fresh, odo); return fresh }
+        if (fresh != null) { jam = KeptJam(fresh, odo); jamMisses = 0; return fresh }
         val k = jam ?: return null
+        if (checked) jamMisses++
         val gone = odo - k.odoSeen
-        if (gone > k.jam.toM + passedM || (checked && gone > unseenM)) { jam = null; return null }
+        val left = if (followsRoad) jamMisses >= 2 && gone > changedM else checked && gone > unseenM
+        if (gone > k.jam.toM + passedM || left) { jam = null; return null }
         return JamAhead(maxOf(0.0, k.jam.fromM - gone), maxOf(0.0, k.jam.toM - gone), k.jam.speed, k.jam.closed)
     }
 }

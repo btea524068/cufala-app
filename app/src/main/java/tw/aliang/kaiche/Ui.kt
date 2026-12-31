@@ -147,3 +147,10 @@ class Ui(val ctx: Context) {
         paint(sel)
     }
 }
+
+
+/** A short message at the bottom of the screen; also written to the log, so the automatic test can see it. */
+fun toast(ctx: android.content.Context, msg: String) {
+    android.util.Log.i("KaicheUI", "toast $msg")
+    android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show()
+}

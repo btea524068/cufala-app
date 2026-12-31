@@ -92,6 +92,8 @@ class Speaker(private val ctx: Context) {
     fun say(text: String, urgent: Boolean = false, beep: Boolean = true, vibrate: Long = 200) {
         lastSpoken = text
         Log.i(DataRepo.TAG, "SAY: $text")
+        if (beep && prefs.beep) Log.i(DataRepo.TAG, "BEEP")
+        if (vibrate > 0 && prefs.vibrate) Log.i(DataRepo.TAG, "BUZZ")
         if (beep && prefs.beep) try { tone?.startTone(if (urgent) ToneGenerator.TONE_PROP_BEEP2 else ToneGenerator.TONE_PROP_BEEP, 250) } catch (e: Exception) { }
         if (vibrate > 0 && prefs.vibrate) buzz(if (urgent) longArrayOf(0, 120, 80, 120, 80, 120) else longArrayOf(0, vibrate))
         if (!prefs.voice) return
@@ -102,6 +104,7 @@ class Speaker(private val ctx: Context) {
         synchronized(pending) { pending.add(id) }
         grab()
         val b = Bundle(); b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, prefs.voiceVol / 100f)
+        Log.i(DataRepo.TAG, "TTS vol=${prefs.voiceVol}: $text")
         val r = try { t.speak(text, if (urgent) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, b, id) } catch (e: Exception) { TextToSpeech.ERROR }
         if (r != TextToSpeech.SUCCESS) { Log.w(DataRepo.TAG, "duck: speak failed"); finished(id); return }
         // watchdog: never leave the music down longer than the queue can take

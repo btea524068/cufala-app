@@ -63,4 +63,34 @@ class StickyAheadTest {
         for (m in listOf(-900.0, -1100.0, -1300.0, -1500.0)) r = s.events(lat(m), 121.203, 180.0, emptyList(), ids)
         assertEquals("gone after driving past it", 0, r.size)
     }
+
+    // ---- following the road (TDX shapes loaded): "fresh" is what lies on the car's own road ahead ----
+
+    @Test fun followingTheRoad_keptWhileOnIt_goneSoonAfterChangingRoad() {
+        val s = StickyAhead(); val ids = setOf("a")
+        s.events(lat(0.0), 121.20, 180.0, listOf(EventAhead(E, 1000.0)), ids, followsRoad = true)
+        // stopped at a light (not looked at): kept
+        assertEquals(1, s.events(lat(-100.0), 121.20, null, null, ids, true).size)
+        // took an exit: the road the car is on no longer has it. One look and a few metres: still kept (could be a GPS jump)
+        assertEquals(1, s.events(lat(-150.0), 121.2005, 90.0, emptyList(), ids, true).size)
+        // two looks and over 300 m on the other road: gone
+        var r = s.events(lat(-150.0), 121.2030, 90.0, emptyList(), ids, true)
+        r = s.events(lat(-150.0), 121.2050, 90.0, emptyList(), ids, true)
+        assertEquals("gone after changing road", 0, r.size)
+    }
+
+    @Test fun followingTheRoad_oneMissedLookIsForgiven() {
+        val s = StickyAhead(); val ids = setOf("a")
+        s.events(lat(0.0), 121.20, 180.0, listOf(EventAhead(E, 1000.0)), ids, true)
+        s.events(lat(-400.0), 121.20, 180.0, emptyList(), ids, true)          // one bad GPS look
+        val r = s.events(lat(-500.0), 121.20, 180.0, listOf(EventAhead(E, 500.0)), ids, true)
+        assertEquals(1, r.size)
+    }
+
+    @Test fun followingTheRoad_jamGoesAfterChangingRoad() {
+        val s = StickyAhead()
+        assertNotNull(s.jam(lat(0.0), 121.20, JamAhead(2000.0, 3000.0, 20, false), true, true))
+        assertNotNull(s.jam(lat(-100.0), 121.2010, null, true, true))
+        assertNull(s.jam(lat(-100.0), 121.2050, null, true, true))
+    }
 }

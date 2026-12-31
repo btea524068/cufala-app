@@ -84,7 +84,9 @@ class DataRepo private constructor(private val ctx: Context) {
         override var token: String get() = prefs.str("tdxTok"); set(v) = prefs.put("tdxTok", v)
         override var tokenFor: String get() = prefs.str("tdxTokFor"); set(v) = prefs.put("tdxTokFor", v)
         override var tokenExp: Long get() = prefs.sp.getLong("tdxTokExp", 0L); set(v) = prefs.put("tdxTokExp", v)
-    })
+    }, authUrl = TestHooks.base("tdxbase")?.let { it + "auth/realms/TDXConnect/protocol/openid-connect/token" } ?: TdxClient.AUTH,
+        apiBase = TestHooks.base("tdxbase")?.let { it + "api/basic/" } ?: TdxClient.API)
+
     val tdxBlockedUntil get() = tdxClient.blockedUntil
 
     private fun tdx(path: String): String {
@@ -102,21 +104,8 @@ class DataRepo private constructor(private val ctx: Context) {
 
     private var lastRoadTry = 0L
 
-    private fun fakeRoad(): String? = try {
-        val on = Runtime.getRuntime().exec(arrayOf("getprop", "debug.kaiche.fakeroad")).inputStream.bufferedReader().readText().trim() == "1"
-        val f = File(ctx.getExternalFilesDir(null), "fake_road.json")
-        if (on && f.exists()) f.readText() else null
-    } catch (e: Exception) { null }
-
     /** [force] skips the "not again within a minute" check (used right after a new key is saved). */
     fun refreshRoad(force: Boolean = false) {
-        // test phone only: road events from a file instead of TDX (needs "adb shell setprop debug.kaiche.fakeroad 1",
-        // which nobody can set on a normal phone, so this never runs for real drives)
-        fakeRoad()?.let { t ->
-            road.events = TdxParse.events(t); road.live = emptyMap(); roadOk = true
-            roadUpdated = System.currentTimeMillis(); roadStatus = "正常"
-            Log.i(TAG, "road: test events ${road.events.size}"); return
-        }
         if (prefs.tdxPair() == null) {
             road.events = emptyList(); road.live = emptyMap(); roadOk = false
             roadStatus = "要在設定 → 資料金鑰填 TDX 金鑰才有路況"; return
@@ -132,17 +121,16 @@ class DataRepo private constructor(private val ctx: Context) {
                 if (it.road.startsWith("國道")) wantF else if (isExpress(it.road)) prefs.roadExpress else prefs.roadHighway
             }
             road.events = ev
+            // road shapes: needed to follow the road ahead for events, cameras and congestion (kept a week)
+            val shapes = HashMap<String, Section>()
+            if (wantF) shapes += TdxParse.shapes(cached("shape_f.json", 7 * 86400_000L) { tdx("v2/Road/Traffic/SectionShape/Freeway") }, "F:")
+            if (wantH) shapes += TdxParse.shapes(cached("shape_h.json", 7 * 86400_000L) { tdx("v2/Road/Traffic/SectionShape/Highway") }, "H:")
+            if (shapes.keys != road.sections.keys) road.sections = shapes
             if (prefs.ev(EventKind.JAM)) {
-                val shapes = HashMap<String, Section>(); val live = HashMap<String, Pair<Int, Int>>()
-                if (wantF) {
-                    shapes += TdxParse.shapes(cached("shape_f.json", 7 * 86400_000L) { tdx("v2/Road/Traffic/SectionShape/Freeway") }, "F:")
-                    live += TdxParse.live(tdx("v2/Road/Traffic/Live/Freeway"), "F:")
-                }
-                if (wantH) {
-                    shapes += TdxParse.shapes(cached("shape_h.json", 7 * 86400_000L) { tdx("v2/Road/Traffic/SectionShape/Highway") }, "H:")
-                    live += TdxParse.live(tdx("v2/Road/Traffic/Live/Highway"), "H:")
-                }
-                road.sections = shapes; road.live = live
+                val live = HashMap<String, Pair<Int, Int>>()
+                if (wantF) live += TdxParse.live(tdx("v2/Road/Traffic/Live/Freeway"), "F:")
+                if (wantH) live += TdxParse.live(tdx("v2/Road/Traffic/Live/Highway"), "H:")
+                road.live = live
             } else { road.live = emptyMap() }
             roadUpdated = System.currentTimeMillis(); roadOk = true
             roadStatus = "正常"
@@ -157,7 +145,8 @@ class DataRepo private constructor(private val ctx: Context) {
     // ---------- CWA weather ----------
     private fun cwa(id: String, extra: String): String {
         val key = prefs.cwaKey() ?: throw IllegalStateException("nokey")
-        return Net.get("https://opendata.cwa.gov.tw/api/v1/rest/datastore/$id?Authorization=${Net.enc(key)}&format=JSON$extra", timeoutMs = 30000)
+        val base = TestHooks.base("cwabase") ?: "https://opendata.cwa.gov.tw/"
+        return Net.get(base + "api/v1/rest/datastore/$id?Authorization=${Net.enc(key)}&format=JSON$extra", timeoutMs = 30000)
     }
 
     fun counties(): List<String> {

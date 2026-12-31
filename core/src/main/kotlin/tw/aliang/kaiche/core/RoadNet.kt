@@ -1,0 +1,162 @@
+package tw.aliang.kaiche.core
+
+/**
+ * The road the car is on and where it goes next, built from the TDX section shapes (國道, 省道, 快速道路).
+ *
+ * "Ahead" means ahead along this road: from the point the car is on, follow the road in the driving
+ * direction through its bends and onto the next section, the way it carries straight on at a junction.
+ * An event 2 km away in a straight line but on another road (a road alongside, a road crossing below,
+ * the other carriageway) is not on it, and an event round a bend is.
+ *
+ * When the car is not on one of these roads (一般道路, 小巷) there is no path: nothing is "ahead".
+ */
+class RoadNet(sections: Collection<Section>) {
+    private class Seg(val s: Section, val i: Int)   // from point i to i+1 (indices into pairs)
+
+    private val secs = sections.toList()
+    private val grid = HashMap<Long, MutableList<Seg>>()
+
+    private fun cell(lat: Double, lon: Double): Long = (Math.floor(lat / CELL).toLong() shl 32) xor (Math.floor(lon / CELL).toLong() and 0xffffffffL)
+
+    init {
+        for (s in secs) {
+            val p = s.pts; val n = p.size / 2
+            for (i in 0 until n - 1) {
+                val a = cell(p[2 * i], p[2 * i + 1]); val b = cell(p[2 * i + 2], p[2 * i + 3])
+                grid.getOrPut(a) { ArrayList() }.add(Seg(s, i))
+                if (b != a) grid.getOrPut(b) { ArrayList() }.add(Seg(s, i))
+            }
+        }
+    }
+
+    val isEmpty get() = secs.isEmpty()
+
+    private fun around(lat: Double, lon: Double): Sequence<Long> = sequence {
+        val la = Math.floor(lat / CELL).toLong(); val lo = Math.floor(lon / CELL).toLong()
+        for (dy in -1..1) for (dx in -1..1) yield(((la + dy) shl 32) xor ((lo + dx) and 0xffffffffL))
+    }
+
+    /** Distance from a point to segment a-b in metres, and how far along it (0..1) the nearest point is. */
+    private fun toSeg(lat: Double, lon: Double, aLat: Double, aLon: Double, bLat: Double, bLon: Double): Pair<Double, Double> {
+        val k = Math.cos(Math.toRadians(lat)) * 111320.0; val m = 110540.0
+        val ax = (aLon - lon) * k; val ay = (aLat - lat) * m
+        val bx = (bLon - lon) * k; val by = (bLat - lat) * m
+        val dx = bx - ax; val dy = by - ay
+        val l2 = dx * dx + dy * dy
+        val t = if (l2 < 1e-6) 0.0 else (-(ax * dx + ay * dy) / l2).coerceIn(0.0, 1.0)
+        val px = ax + t * dx; val py = ay + t * dy
+        return Math.sqrt(px * px + py * py) to t
+    }
+
+    /**
+     * The road the car is on: the nearest piece of road within [maxM] metres that runs the way the car
+     * is heading (within [maxAngle] degrees). Null on roads TDX has no shapes for.
+     */
+    fun follow(lat: Double, lon: Double, heading: Double, lengthM: Double, maxM: Double = 40.0, maxAngle: Double = 40.0): Path? {
+        var best: Seg? = null; var bestRev = false; var bestScore = Double.MAX_VALUE; var bestT = 0.0
+        for (c in around(lat, lon)) for (g in grid[c] ?: continue) {
+            val p = g.s.pts; val i = g.i
+            val (d, t) = toSeg(lat, lon, p[2 * i], p[2 * i + 1], p[2 * i + 2], p[2 * i + 3])
+            if (d > maxM) continue
+            val b = Geo.bearing(p[2 * i], p[2 * i + 1], p[2 * i + 2], p[2 * i + 3])
+            for (rev in booleanArrayOf(false, true)) {
+                val ang = Geo.angleDiff(if (rev) b + 180 else b, heading)
+                if (ang > maxAngle) continue
+                // prefer a shape drawn the way traffic goes, then the nearest, then the best lined up
+                val score = d + ang * 0.5 + if (rev) 15 else 0
+                if (score < bestScore) { bestScore = score; best = g; bestRev = rev; bestT = t }
+            }
+        }
+        val g = best ?: return null
+        return trace(lat, lon, g, bestRev, bestT, lengthM)
+    }
+
+    private fun trace(lat: Double, lon: Double, start: Seg, rev0: Boolean, t0: Double, lengthM: Double): Path {
+        val la = ArrayList<Double>(); val lo = ArrayList<Double>(); val cum = ArrayList<Double>()
+        val used = ArrayList<Pair<String, Boolean>>()
+        val sec = ArrayList<String>()
+        var s = start.s; var rev = rev0
+        fun add(a: Double, b: Double) {
+            if (la.isNotEmpty()) {
+                val d = Geo.dist(la.last(), lo.last(), a, b); if (d < 0.5) return
+                cum.add(cum.last() + d)
+            } else cum.add(0.0)
+            la.add(a); lo.add(b); sec.add(s.id)
+        }
+        val p0 = s.pts; val i = start.i
+        // the point on the road level with the car
+        add(p0[2 * i] + (p0[2 * i + 2] - p0[2 * i]) * t0, p0[2 * i + 1] + (p0[2 * i + 3] - p0[2 * i + 1]) * t0)
+        var k = if (rev) i else i + 1          // next point to walk to
+        val visited = HashSet<String>()
+        while (true) {
+            visited.add(s.id); used.add(s.id to !rev)
+            val p = s.pts; val n = p.size / 2
+            while (k in 0 until n && cum.last() < lengthM) {
+                add(p[2 * k], p[2 * k + 1]); k += if (rev) -1 else 1
+            }
+            if (cum.last() >= lengthM || la.size < 2) break
+            // end of this section: carry on along the road that continues it most nearly straight. TDX sections
+            // overlap a little (the next one starts some way before this one ends), so look for any piece of
+            // another section near the end point, not only its first point.
+            val eLat = la.last(); val eLon = lo.last()
+            val inB = Geo.bearing(la[la.size - 2], lo[lo.size - 2], eLat, eLon)
+            var nxt: Seg? = null; var nRev = false; var nScore = Double.MAX_VALUE
+            for (c in around(eLat, eLon)) for (g in grid[c] ?: continue) {
+                if (g.s.id in visited) continue
+                val q = g.s.pts; val j = g.i
+                val (d, _) = toSeg(eLat, eLon, q[2 * j], q[2 * j + 1], q[2 * j + 2], q[2 * j + 3])
+                if (d > JOIN_M) continue
+                val b = Geo.bearing(q[2 * j], q[2 * j + 1], q[2 * j + 2], q[2 * j + 3])
+                for (r in booleanArrayOf(false, true)) {
+                    val ang = Geo.angleDiff(if (r) b + 180 else b, inB)
+                    if (ang > MAX_TURN) continue
+                    val score = ang + d * 0.3 + if (r) 10 else 0   // drawn against traffic: only if nothing better
+                    if (score < nScore) { nScore = score; nxt = g; nRev = r }
+                }
+            }
+            val ng = nxt ?: break
+            s = ng.s; rev = nRev
+            sec[sec.size - 1] = s.id
+            // walk on from the far end of that piece, skipping points already behind the car's path
+            k = if (rev) ng.i else ng.i + 1
+            while (k in 0 until s.pts.size / 2) {
+                val (al, _) = Geo.alongCross(la[la.size - 2], lo[lo.size - 2], inB, s.pts[2 * k], s.pts[2 * k + 1])
+                if (al > Geo.dist(la[la.size - 2], lo[lo.size - 2], eLat, eLon) + 0.5) break
+                k += if (rev) -1 else 1
+            }
+        }
+        return Path(la.toDoubleArray(), lo.toDoubleArray(), cum.toDoubleArray(), used, sec)
+    }
+
+    companion object {
+        const val CELL = 0.004          // about 400 m
+        const val JOIN_M = 35.0         // section ends this close count as joined
+        const val MAX_TURN = 55.0       // a continuation bending more than this is a ramp or another road
+    }
+}
+
+/** A stretch of road ahead of the car: points with the metres driven to reach each one. */
+/** [sections]: each section driven through, true = along its drawing direction; [secOf]: the section each point lies on. */
+class Path(val lat: DoubleArray, val lon: DoubleArray, val cum: DoubleArray, val sections: List<Pair<String, Boolean>>, val secOf: List<String>) {
+    val length get() = if (cum.isEmpty()) 0.0 else cum.last()
+
+    /** Where a point lies against this road: metres along it and metres off to the side, and the road's direction there. */
+    data class Hit(val along: Double, val off: Double, val bearing: Double)
+
+    fun locate(pLat: Double, pLon: Double): Hit? {
+        if (lat.size < 2) return null
+        var best: Hit? = null
+        val k = Math.cos(Math.toRadians(pLat)) * 111320.0; val m = 110540.0
+        for (i in 0 until lat.size - 1) {
+            val ax = (lon[i] - pLon) * k; val ay = (lat[i] - pLat) * m
+            val bx = (lon[i + 1] - pLon) * k; val by = (lat[i + 1] - pLat) * m
+            val dx = bx - ax; val dy = by - ay
+            val l2 = dx * dx + dy * dy
+            val t = if (l2 < 1e-6) 0.0 else (-(ax * dx + ay * dy) / l2).coerceIn(0.0, 1.0)
+            val px = ax + t * dx; val py = ay + t * dy
+            val d = Math.sqrt(px * px + py * py)
+            if (best == null || d < best.off) best = Hit(cum[i] + t * (cum[i + 1] - cum[i]), d, Geo.bearing(lat[i], lon[i], lat[i + 1], lon[i + 1]))
+        }
+        return best
+    }
+}

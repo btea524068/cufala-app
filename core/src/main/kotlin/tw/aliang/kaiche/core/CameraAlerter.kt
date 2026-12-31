@@ -69,6 +69,11 @@ object Speak {
  * in front of the car, and (if it has a direction) watches the car's direction of travel.
  */
 class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings = AlertSettings()) {
+    /**
+     * The road ahead along 國道/省道/快速道路 (from the TDX shapes), so a camera round a bend is found as early as
+     * one on a straight road, at its distance along the road. Null on other roads: then the straight look is used.
+     */
+    var road: ((lat: Double, lon: Double, heading: Double, lengthM: Double) -> Path?)? = null
     // camera id -> time it was announced; forgotten after 10 minutes so a return trip is announced again
     private val first = HashMap<Int, Long>(); private val second = HashMap<Int, Long>()
     private var lastOver = 0L
@@ -93,7 +98,15 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
     /** Cameras ahead on the road the car is on, nearest first, within [range] metres. */
     fun aheadAll(lat: Double, lon: Double, heading: Double, range: Double, checkDir: Boolean = true): List<CameraAhead> {
         val out = ArrayList<CameraAhead>()
+        val path = try { road?.invoke(lat, lon, heading, range) } catch (e: Exception) { null }
         for (c in index.near(lat, lon, range)) {
+            // along the road the car is on (bends included)
+            val h = path?.locate(c.lat, c.lon)
+            if (h != null && h.off <= 40.0 && h.along >= -15 && h.along <= range) {
+                if (checkDir && settings.sameDirectionOnly && c.heading != null && Geo.angleDiff(c.heading, h.bearing) > 60) continue
+                out.add(CameraAhead(c, maxOf(0.0, h.along))); continue
+            }
+            // straight ahead (roads without shapes, and the first stretch before a bend)
             val (along, cross) = Geo.alongCross(lat, lon, heading, c.lat, c.lon)
             if (along < -15 || along > range) continue
             // lateral tolerance grows a little with distance (curves)

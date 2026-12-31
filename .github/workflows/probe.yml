@@ -1,0 +1,21 @@
+name: probe
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/probe.yml', 'ci/probe.sh']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ci/probe.sh
+      - name: save
+        if: always()
+        run: |
+          cd probe_out && git init -q && git config user.name ci && git config user.email ci@example.com
+          git checkout -q -b probe && git add . && git commit -qm probe
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:probe
