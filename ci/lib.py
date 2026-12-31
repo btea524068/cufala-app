@@ -72,7 +72,7 @@ def progress():
     with open("shots/results.json", "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=1)
     sh("adb logcat -d -v time -s Kaiche KaicheUI AndroidRuntime TESTPLAYER > shots/logcat_app_tail.txt")
-    cmd = ("rm -rf /tmp/prog && mkdir -p /tmp/prog && cp shots/results.json shots/logcat_app_tail.txt shots/*.png /tmp/prog/ 2>/dev/null; cp tdx_requests.log /tmp/prog/ 2>/dev/null; "
+    cmd = ("rm -rf /tmp/prog && mkdir -p /tmp/prog && cp shots/results.json shots/logcat_app_tail.txt shots/*.png /tmp/prog/ 2>/dev/null; cp tdx_requests.log ui-test.txt tdx_real/capture.txt /tmp/prog/ 2>/dev/null; "
            "cd /tmp/prog && git init -q && git checkout -q -b progress && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm progress && "
            f"git push -qf https://x-access-token:{tok}@github.com/{repo} progress")
     subprocess.Popen(cmd, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
