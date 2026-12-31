@@ -29,9 +29,13 @@ class BtReceiver : BroadcastReceiver() {
         when (action) {
             BluetoothDevice.ACTION_ACL_CONNECTED -> if (prefs.autoBt && !DriveState.running) {
                 Log.i(DataRepo.TAG, "car bluetooth connected")
-                // Showing the floating window first lets Android allow a start from the background.
-                if (Settings.canDrawOverlays(ctx)) try { TempOverlay.flash(ctx) } catch (e: Exception) { }
-                DriveService.start(ctx)
+                // Android lets an app start from the background (with location) only while one of its windows is
+                // visible on screen, so show the small "啟動中" window first and start once it has been drawn.
+                if (Settings.canDrawOverlays(ctx)) {
+                    val pr = goAsync()
+                    try { TempOverlay.flash(ctx) { DriveService.start(ctx); pr.finish() } }
+                    catch (e: Exception) { Log.w(DataRepo.TAG, "overlay: $e"); DriveService.start(ctx); pr.finish() }
+                } else DriveService.start(ctx)
             }
             BluetoothDevice.ACTION_ACL_DISCONNECTED -> if (prefs.btStop && DriveState.running) DriveService.stop(ctx)
         }
@@ -48,7 +52,7 @@ class ActionReceiver : BroadcastReceiver() {
 
 /** A tiny visible window for a couple of seconds while the service starts. */
 object TempOverlay {
-    fun flash(ctx: Context) {
+    fun flash(ctx: Context, whenShown: () -> Unit = {}) {
         val wm = ctx.getSystemService(android.view.WindowManager::class.java)
         val v = android.widget.TextView(ctx).apply {
             text = ctx.getString(R.string.app_name) + " 啟動中"; setTextColor(android.graphics.Color.WHITE); textSize = 14f
@@ -58,7 +62,12 @@ object TempOverlay {
             android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
             android.graphics.PixelFormat.TRANSLUCENT)
         p.gravity = android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL
+        val h = android.os.Handler(android.os.Looper.getMainLooper())
+        var done = false
+        val go = Runnable { if (!done) { done = true; Log.i(DataRepo.TAG, "starting with the window shown"); whenShown() } }
+        v.viewTreeObserver.addOnDrawListener { h.postDelayed(go, 300) }
         wm.addView(v, p)
-        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ try { wm.removeView(v) } catch (e: Exception) { } }, 3000)
+        h.postDelayed(go, 1500)   // in case no draw is reported
+        h.postDelayed({ try { wm.removeView(v) } catch (e: Exception) { } }, 4000)
     }
 }
