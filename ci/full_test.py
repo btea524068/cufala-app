@@ -17,6 +17,7 @@ import json as _json   # names starting with _ are not brought in by "from lib i
 PROPS = {"tdxbase": "http://10.0.2.2:8765/", "cwabase": "http://10.0.2.2:8765/", "testbt": "1", "fakebt": "1", "cambase": "off"}
 TDX_ID, TDX_SECRET, CWA_KEY = "test-client-id", "test-client-secret", "CWA-TEST-0000-KEY"
 mem = []   # app memory over the run
+E15A_OK = [False]   # the app downloaded the newest police camera list
 
 
 def memory():
@@ -599,6 +600,7 @@ while time.time() < end:
         break
     time.sleep(2)
 shot("測速資料_立即更新")
+E15A_OK[0] = res.startswith("更新好了")
 record("E15a", "測速資料「立即更新」從警政署開放資料下載", "資料金鑰分頁按「立即更新」（連真的警政署網站）", res.startswith("更新好了"), f"更新前：{before}；結果：{res or '兩分鐘沒結果'}")
 adb("shell cmd connectivity airplane-mode enable")
 time.sleep(4)
@@ -877,7 +879,34 @@ time.sleep(2)
 print("PART drives: building real routes", flush=True)
 # ====================================================================== real roads for the drives
 SH = Shapes([("tdx_real/v2_Road_Traffic_SectionShape_Freeway.json", "F:"), ("tdx_real/v2_Road_Traffic_SectionShape_Highway.json", "H:")])
-CAMS = cameras()
+# the same camera list the app uses now: 「立即更新」 above downloaded the newest 警政署 list, so read it from the app
+def police_cameras():
+    """Download the newest 警政署 list from the same place and in the same way the app's 「立即更新」 does."""
+    import urllib.request
+    url = "https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/EA5E6FCD-B82D-43B7-A5CF-E9893253187E/resource/833E7733-CBC9-4D08-8ACD-140349CA96E0/download"
+    try:
+        meta = _json.loads(urllib.request.urlopen("https://data.gov.tw/api/v2/rest/dataset/7320", timeout=30).read().decode("utf-8"))
+        for d in (meta.get("result") or meta).get("distribution", []):
+            u = d.get("resourceDownloadUrl", "")
+            if "csv" in (d.get("resourceFormat", "") + u).lower() and u.startswith("https://"):
+                url = u; break
+    except Exception as e:
+        print("dataset meta:", e, flush=True)
+    try:
+        return urllib.request.urlopen(url, timeout=60).read().decode("utf-8-sig")
+    except Exception as e:
+        print("camera download:", e, flush=True)
+        return ""
+
+
+_app_cams = police_cameras() if E15A_OK[0] else ""
+if _app_cams.count("\n") > 1000:
+    open("shots/app_cameras.csv", "w", encoding="utf-8").write(_app_cams)
+    CAMS = cameras("shots/app_cameras.csv")
+    print("cameras from the app's downloaded list:", len(CAMS), flush=True)
+else:
+    CAMS = cameras()
+    print("cameras from the list shipped in the app:", len(CAMS), flush=True)
 for c in CAMS:
     c["type"] = road_type(c)
 print("shapes", len(SH.secs), "cameras", len(CAMS), flush=True)
@@ -1056,8 +1085,11 @@ def cam_check(code, name, cam, route, before_m, kmh, first, second, how):
     fm, sm, fd, sd = first_second(w, cam, before_m)
     said_ = [s for s in w.said() if "測速" in s]
     wrong = w.wrong_alerts()
-    ok = fm is not None and abs(fd - first) <= 60 and (second == 0 and sm is None or second > 0 and sm is not None and abs(sd - second) <= 60) and not wrong
-    record(code, name, how, ok, f"{cam['addr']}（限速 {cam['limit']}）：第一次在 {fd} 公尺報、第二次 {sd} 公尺；語音：{'／'.join(said_)[:120]}" + (f"；報錯的測速：{'、'.join(wrong)}" if wrong else ""))
+    def spoken(m):
+        return f"{m / 1000:g}公里" if m >= 1000 else f"{m}公尺"
+    heard = any(spoken(first) in x for x in said_) and (second == 0 or any(spoken(second) in x for x in said_))
+    ok = fm is not None and abs(fd - first) <= 60 and (second == 0 and sm is None or second > 0 and sm is not None and abs(sd - second) <= 60) and not wrong and heard
+    record(code, name, how + f"；語音要說「{spoken(first)}」" + (f"和「{spoken(second)}」" if second else ""), ok, f"{cam['addr']}（限速 {cam['limit']}）：第一次在 {fd} 公尺報、第二次 {sd} 公尺；語音：{'／'.join(said_)[:120]}" + (f"；報錯的測速：{'、'.join(wrong)}" if wrong else ""))
     return w
 
 
@@ -2083,7 +2115,7 @@ print("PART E11-E14 stacked roads, repeats, next camera", flush=True)
 # 臺北市 建國南路 northbound: the real camera 建國南路2段179號前 (平面, 南向北, 限速 50) is under 建國高架. The police list
 # has no camera on the elevated road going the same way, so a test camera is added on the 高架 right above it
 # (限速 70, marked 測試用 in its address) through the camera update, the same way the app gets the real list.
-LOW = next((c for c in CAMS if c["addr"].startswith("建國南路2段179號前")), None)
+LOW = next((c for c in cameras() if c["addr"].startswith("建國南路2段179號前")), None)   # the list the stand-in server serves
 UP = {"city": "臺北市", "region": "大安區", "addr": "測試用 建國高架道北上和平東路上方", "dept": "測試", "branch": "測試",
       "lon": LOW["lon"] if LOW else 121.53792, "lat": (LOW["lat"] - 60 / 111320.0) if LOW else 25.0272, "dir": "南向北", "limit": 70}
 

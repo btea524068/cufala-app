@@ -23,7 +23,7 @@ class CameraScaleTest {
             assertNull(k, Dir.parse(k))
     }
 
-    /** Drive toward every camera the way it watches, 1 fix per second, and check both alerts fire at the set distances. */
+    /** Drive toward every camera the way it watches, 1 fix per second, and check both alerts fire at the set distances (not after). */
     @Test fun everyCameraAnnouncedOnApproach() {
         var ok = 0; var miss = 0; val fails = ArrayList<String>()
         for (c in cams) {
@@ -44,8 +44,9 @@ class CameraScaleTest {
                 d -= speed / 3.6; t += 1000
             }
             val step = speed / 3.6 + 2
-            val good = gotFirst != null && gotFirst!! <= first && gotFirst!! > first - step &&
-                gotSecond != null && gotSecond!! <= second && gotSecond!! > second - step && (c.limit == 0 || gotOver)
+            // spoken within the last fix before the set distance: never more than a few metres past it
+            val good = gotFirst != null && gotFirst!! <= first + step && gotFirst!! > first - 3 &&
+                gotSecond != null && gotSecond!! <= second + step && gotSecond!! > second - 3 && (c.limit == 0 || gotOver)
             if (good) ok++ else { miss++; if (fails.size < 25) fails.add("${c.id} ${c.city} ${c.address} first=$gotFirst second=$gotSecond over=$gotOver") }
         }
         println("approach test: ok=$ok miss=$miss of ${cams.size}")

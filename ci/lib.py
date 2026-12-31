@@ -767,11 +767,11 @@ def dir_parse(t):
     return found[0] if len(found) == 1 else None
 
 
-def cameras():
-    """The app's own camera list (警政署 open data shipped in the app)."""
+def cameras(path="app/src/main/assets/cameras.csv"):
+    """The app's own camera list (警政署 open data shipped in the app, or the newer list the app downloaded)."""
     import csv
     out = []
-    with open("app/src/main/assets/cameras.csv", encoding="utf-8-sig") as f:
+    with open(path, encoding="utf-8-sig") as f:
         rows = list(csv.reader(f))
     for r in rows[2:]:
         try:

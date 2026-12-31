@@ -99,6 +99,7 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
 
     fun reset() { first.clear(); second.clear(); track.clear(); current = null; next = null; lastOver = 0; overSince = -1; overNow = false; levelAsk = false; level = LevelChoice.AUTO; lastLevelAsk = -10_000_000L }
 
+    private var lastFixMs = 0L
     fun maxFirst() = settings.firstM.values.maxOrNull() ?: 1000
 
     /** Cameras ahead on the road the car is on, nearest first, within [range] metres. */
@@ -188,6 +189,11 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
     fun update(lat: Double, lon: Double, heading: Double, speedKmh: Double, nowMs: Long): List<Alert> {
         val out = ArrayList<Alert>()
         remember(lat, lon, heading)
+        // The next GPS fix comes about one fix-interval later, so speak when the car will pass the set distance
+        // before then: the alert then comes at (or just before) the set distance, never well past it.
+        val gapS = if (lastFixMs > 0) ((nowMs - lastFixMs) / 1000.0).coerceIn(0.5, 3.0) else 1.0
+        lastFixMs = nowMs
+        val lead = speedKmh / 3.6 * gapS
         val a = ahead(lat, lon, heading, speedKmh)
         current = a
         next = aheadAll(lat, lon, heading, 5000.0).firstOrNull { Level.allowed(it.cam, level) && it.cam.id != a?.cam?.id && it.distM > (a?.distM ?: -1.0) + 50 }
@@ -211,8 +217,8 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
         val stack = listOf(a.cam) + others
         val f = stack.maxOf { settings.firstM[it.road] ?: 500 }
         val s = stack.maxOf { settings.secondM[it.road] ?: 0 }
-        if (a.distM <= f && !first.has(id, heading) && a.distM > s) { first.put(id, said); others.forEach { first.put(it.id, said) }; out.add(Alert.CameraFirst(a, others)) }
-        else if (s > 0 && a.distM <= s && !second.has(id, heading)) { second.put(id, said); first.put(id, said); others.forEach { first.put(it.id, said); second.put(it.id, said) }; out.add(Alert.CameraSecond(a, others)) }
+        if (a.distM - lead <= f && !first.has(id, heading) && a.distM - lead > s) { first.put(id, said); others.forEach { first.put(it.id, said) }; out.add(Alert.CameraFirst(a, others)) }
+        else if (s > 0 && a.distM - lead <= s && !second.has(id, heading)) { second.put(id, said); first.put(id, said); others.forEach { first.put(it.id, said); second.put(it.id, said) }; out.add(Alert.CameraSecond(a, others)) }
         if (overNow && a.distM <= f && nowMs - lastOver > 8000) {
             lastOver = nowMs; out.add(Alert.Overspeed(lim, speedKmh.toInt()))
         }
