@@ -1315,6 +1315,8 @@ if ev1:
     if poly_len(opp) > 2000:
         _, f2 = SH.follow((ev1["lat"], ev1["lon"]), (ev1["dir"] + 180) % 360, 400)
         r_o = opp + f2[1:]
+        # only the event itself (the test event on the other carriageway would be on this side's road)
+        ctl("/ctl/events", [] if real_ev else [fake_event("TEST-ON-ROAD", "事故", ev1["desc"], (ev1["lat"], ev1["lon"]), dir_word(ev1["dir"]))])
         fresh_app(); begin(r_o, back=False)
         found = {}
         bgo = Bg()
@@ -1330,8 +1332,10 @@ if ev1:
         w = drive_route(r_o, 90, on_step=look_o)
         bgo.wait(60)
         shot("對向車道開過")
-        record("F2b", "開在對向車道經過同一則事故，不報", "照真實路形在對向車道開過那則事故", "x" not in found and not any(ev1["kind"] in s for s in w.said()),
-               "沒報" if "x" not in found else "報了：" + found["x"])
+        said_ev = [s for s in w.said() if ev1["kind"] in s]
+        record("F2b", "開在對向車道經過同一則事故，不報", "照真實路形在對向車道開過那則事故", "x" not in found and not said_ev,
+               ("沒報" if "x" not in found else "路況卡有：" + found["x"]) + ("；語音：" + "；".join(said_ev) if said_ev else ""))
+        ctl("/ctl/events", extra + ([fake_event("TEST-ON-ROAD", "事故", ev1["desc"], (ev1["lat"], ev1["lon"]), dir_word(ev1["dir"]))] if not real_ev else []))
     # F9b changing road: leave the 國道 before the event (off the road to the side): it goes away within a few hundred metres
     fresh_app(); begin(r_ev, back=False)
     w = drive_route(r_ev, 90, end_m=EV_AT - 2500)
@@ -1347,13 +1351,31 @@ else:
     for c_ in ("F1", "F2", "F3", "F5", "F9"):
         record(c_, "前方路況", "找事件", False, "沒有可用的路況資料")
 # ---- F4: small lanes and city streets: nothing from the 國道 is "ahead"
+LANE_WHY = []
+
+
 def lane_route():
-    """Real lanes in 彰化市 old town (OSRM), off every 國道/省道/快速道路 shape."""
-    for a, b in (((24.0790, 120.5420), (24.0748, 120.5368)), ((24.0812, 120.5395), (24.0770, 120.5452)), ((24.0725, 120.5440), (24.0768, 120.5395))):
+    """Real lanes and small streets (OSRM driving routes): mostly off every 國道/省道/快速道路 shape (crossing one is fine)."""
+    tries = (((24.0790, 120.5420), (24.0748, 120.5368)), ((24.0812, 120.5395), (24.0770, 120.5452)), ((24.0725, 120.5440), (24.0768, 120.5395)),
+             ((24.0858, 120.5385), (24.0832, 120.5440)), ((24.0548, 120.4352), (24.0518, 120.4318)), ((25.0555, 121.2105), (25.0605, 121.2155)))
+    for a, b in tries:
         r = osrm(a, b)
-        if r and poly_len(r) > 600 and not any(SH.match(q, None, 15) for q in r):
+        if not r:
+            LANE_WHY.append(f"{a}->{b}: 路線規劃沒回應"); continue
+        L = poly_len(r)
+        on = [q for q in sample_pts(r, 20) if SH.match(q, None, 15)]
+        LANE_WHY.append(f"{a}->{b}: {int(L)} m，{len(on)} 個點在省道上")
+        if L > 600 and len(on) <= 3:
             return r
     return None
+
+
+def sample_pts(r, step):
+    out = []
+    m = 0.0
+    while m <= poly_len(r):
+        out.append(poly_at(r, m)[0]); m += step
+    return out
 
 
 r_lane = lane_route()
@@ -1379,7 +1401,7 @@ if r_lane:
            not any("測試 " in x for x in rc) and any("一般道路" in x for x in rc) and not any("事故" in s for s in w.said()), "／".join(rc[1:4])[:140])
     record("E10c", "巷子裡不報附近大路上的測速", "同一趟，檢查有沒有報不在這條巷子上的測速", not w.wrong_alerts(), "；".join(w.wrong_alerts()) or f"報了 {len(w.cams())} 次，都在這條路上")
 else:
-    record("F4", "在一般道路、小巷時不亂報", "找巷弄路線", False, "路線規劃連不上，沒有巷弄路線")
+    record("F4", "在一般道路、小巷時不亂報", "找巷弄路線", False, "沒有合適的巷弄路線：" + "；".join(LANE_WHY))
 
 # ---- F6 congestion, F7 closure (on the same real road), F8 settings
 if ev1:
