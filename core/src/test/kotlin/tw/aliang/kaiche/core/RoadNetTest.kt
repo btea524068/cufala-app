@@ -140,4 +140,40 @@ class RoadNetTest {
         val r = al.aheadAll(cl, co, 180.0, 1300.0)
         assertEquals(1, r.size); assertTrue("${r[0].distM}", Math.abs(r[0].distM - 900) < 40)
     }
+
+    /** An interchange where the road splits in two (Y): what lies past the split is not "ahead" until the car is on one way. */
+    @Test fun forkAhead_neitherWayIsAssumed() {
+        // main road south 2 km, then it splits: the main way keeps south, a branch bears 30° to the south-west
+        val main = line(24.80, 121.30, 180.0, 20)
+        val (fl, fo) = last(main)
+        val keep = line(fl, fo, 180.0, 30)
+        val branch = line(fl, fo, 210.0, 30)
+        val b = RoadBrain()
+        b.sections = mapOf("F:M" to sec("F:M", main), "F:K" to sec("F:K", keep), "F:B" to sec("F:B", branch))
+        val (kl, ko) = at(keep, 8)      // 800 m past the split on the main way
+        val (bl, bo) = at(branch, 8)    // 800 m past the split on the branch
+        b.events = listOf(ev("KEEP", kl, ko, 180.0), ev("BRANCH", bl, bo, 210.0), ev("BEFORE", at(main, 15).first, at(main, 15).second, 180.0))
+        // 1 km before the split: only what is before the split
+        val (cl, co) = at(main, 10)
+        assertEquals(listOf("BEFORE"), b.eventsAhead(cl, co, 180.0, 10.0, all).map { it.ev.id })
+        val path = b.pathAhead(cl, co, 180.0, 5000.0)!!
+        assertTrue("the road ahead stops at the split (${path.forkAt})", path.forkAt != null && Math.abs(path.forkAt!! - 1000) < 60)
+        // on the branch, 200 m after the split: the branch event, not the main-way one
+        val (ol, oo) = at(branch, 2)
+        assertEquals(listOf("BRANCH"), b.eventsAhead(ol, oo, 210.0, 10.0, all).map { it.ev.id })
+        // cameras the same: one on each way past the split is not said before the split
+        val cams = listOf(Camera(1, kl, ko, 100, 180.0, "主線", "", RoadType.FREEWAY), Camera(2, bl, bo, 90, 210.0, "匝道", "", RoadType.FREEWAY))
+        val al = CameraAlerter(CameraIndex(cams)); al.road = { a, o, h, len -> b.pathAhead(a, o, h, len) }
+        val (al1, ao1) = at(main, 18)   // 200 m before the split: both cameras are about 1 km ahead in a straight-ish line
+        assertTrue(al.aheadAll(al1, ao1, 180.0, 1300.0).none { it.cam.id == 2 })
+        assertEquals(listOf(2), al.aheadAll(ol, oo, 210.0, 1300.0).map { it.cam.id })
+    }
+
+    /** A road's two carriageways drawn as separate sections next to each other are not a fork. */
+    @Test fun parallelSectionsAreNotAFork() {
+        val b = brain(emptyList())
+        val p = b.pathAhead(24.90, 121.30, 180.0, 5000.0)!!
+        assertNull(p.forkAt)
+        assertTrue(p.length > 4900)
+    }
 }

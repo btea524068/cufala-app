@@ -71,7 +71,8 @@ def progress():
         return
     with open("shots/results.json", "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=1)
-    cmd = ("rm -rf /tmp/prog && mkdir -p /tmp/prog && cp shots/results.json shots/*.png /tmp/prog/ 2>/dev/null; cp tdx_requests.log /tmp/prog/ 2>/dev/null; "
+    sh("adb logcat -d -v time -s Kaiche KaicheUI AndroidRuntime TESTPLAYER > shots/logcat_app_tail.txt")
+    cmd = ("rm -rf /tmp/prog && mkdir -p /tmp/prog && cp shots/results.json shots/logcat_app_tail.txt shots/*.png /tmp/prog/ 2>/dev/null; cp tdx_requests.log /tmp/prog/ 2>/dev/null; "
            "cd /tmp/prog && git init -q && git checkout -q -b progress && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm progress && "
            f"git push -qf https://x-access-token:{tok}@github.com/{repo} progress")
     subprocess.Popen(cmd, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -784,6 +785,8 @@ def road_type(c):
     a = c["addr"]
     if c["city"].startswith("國道") or "國道公路警察" in c["dept"] or re.search(r"^(國道|國[0-9一二三四五六七八十]+號)|高速公路|中山高|北二高", a):
         return "FREEWAY"
+    if re.search(r"高架下|高架道下|橋下|平面|側車道", a):
+        return "GENERAL"
     if re.search(r"快速道路|快速公路|台6[1-8]|臺6[1-8]|台7[2-8]|臺7[2-8]|台8[2-8]|臺8[2-8]|高架|環快|快速", a):
         return "EXPRESSWAY"
     return "GENERAL"

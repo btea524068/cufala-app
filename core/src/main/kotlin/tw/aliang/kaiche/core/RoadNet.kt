@@ -88,6 +88,7 @@ class RoadNet(sections: Collection<Section>) {
         add(p0[2 * i] + (p0[2 * i + 2] - p0[2 * i]) * t0, p0[2 * i + 1] + (p0[2 * i + 3] - p0[2 * i + 1]) * t0)
         var k = if (rev) i else i + 1          // next point to walk to
         val visited = HashSet<String>()
+        var forkAt: Double? = null
         while (true) {
             visited.add(s.id); used.add(s.id to !rev)
             val p = s.pts; val n = p.size / 2
@@ -101,6 +102,7 @@ class RoadNet(sections: Collection<Section>) {
             val eLat = la.last(); val eLon = lo.last()
             val inB = Geo.bearing(la[la.size - 2], lo[lo.size - 2], eLat, eLon)
             var nxt: Seg? = null; var nRev = false; var nScore = Double.MAX_VALUE
+            val cands = ArrayList<Pair<Seg, Boolean>>()
             for (c in around(eLat, eLon)) for (g in grid[c] ?: continue) {
                 if (g.s.id in visited) continue
                 val q = g.s.pts; val j = g.i
@@ -110,11 +112,16 @@ class RoadNet(sections: Collection<Section>) {
                 for (r in booleanArrayOf(false, true)) {
                     val ang = Geo.angleDiff(if (r) b + 180 else b, inB)
                     if (ang > MAX_TURN) continue
+                    if (!r) cands.add(g to r)
                     val score = ang + d * 0.3 + if (r) 10 else 0   // drawn against traffic: only if nothing better
                     if (score < nScore) { nScore = score; nxt = g; nRev = r }
                 }
             }
             val ng = nxt ?: break
+            // a fork (an interchange where the road splits): the two ways part within a few hundred metres.
+            // Which one the car takes isn't known yet, so the road ahead ends here; past the split it is found
+            // again once the car is on one of them.
+            if (cands.any { (g, _) -> g.s.id != ng.s.id && apart(ng, nRev, g, false) > FORK_APART_M }) { forkAt = cum.last(); break }
             s = ng.s; rev = nRev
             sec[sec.size - 1] = s.id
             // walk on from the far end of that piece, skipping points already behind the car's path
@@ -125,19 +132,42 @@ class RoadNet(sections: Collection<Section>) {
                 k += if (rev) -1 else 1
             }
         }
-        return Path(la.toDoubleArray(), lo.toDoubleArray(), cum.toDoubleArray(), used, sec)
+        return Path(la.toDoubleArray(), lo.toDoubleArray(), cum.toDoubleArray(), used, sec, forkAt)
+    }
+
+    /** How far apart two continuations are about [FORK_LOOK_M] metres on (each along its own section). */
+    private fun apart(a: Seg, ra: Boolean, b: Seg, rb: Boolean): Double {
+        val pa = ahead(a, ra, FORK_LOOK_M); val pb = ahead(b, rb, FORK_LOOK_M)
+        return Geo.dist(pa.first, pa.second, pb.first, pb.second)
+    }
+
+    private fun ahead(g: Seg, rev: Boolean, m: Double): Pair<Double, Double> {
+        val p = g.s.pts; val n = p.size / 2
+        var k = if (rev) g.i + 1 else g.i
+        var la = p[2 * k]; var lo = p[2 * k + 1]; var left = m
+        while (true) {
+            val nk = if (rev) k - 1 else k + 1
+            if (nk !in 0 until n) return la to lo
+            val d = Geo.dist(la, lo, p[2 * nk], p[2 * nk + 1])
+            if (d >= left) { val t = left / d; return (la + (p[2 * nk] - la) * t) to (lo + (p[2 * nk + 1] - lo) * t) }
+            left -= d; la = p[2 * nk]; lo = p[2 * nk + 1]; k = nk
+        }
     }
 
     companion object {
         const val CELL = 0.004          // about 400 m
         const val JOIN_M = 35.0         // section ends this close count as joined
         const val MAX_TURN = 55.0       // a continuation bending more than this is a ramp or another road
+        const val FORK_LOOK_M = 250.0   // a fork: two continuations this far on are ...
+        const val FORK_APART_M = 60.0   // ... more than this apart (a road's own two carriageways stay closer)
     }
 }
 
 /** A stretch of road ahead of the car: points with the metres driven to reach each one. */
 /** [sections]: each section driven through, true = along its drawing direction; [secOf]: the section each point lies on. */
-class Path(val lat: DoubleArray, val lon: DoubleArray, val cum: DoubleArray, val sections: List<Pair<String, Boolean>>, val secOf: List<String>) {
+/** The road ahead of the car. [forkAt]: metres along where it splits and which way the car goes is not known yet (null = no split). */
+class Path(val lat: DoubleArray, val lon: DoubleArray, val cum: DoubleArray, val sections: List<Pair<String, Boolean>>, val secOf: List<String>,
+           val forkAt: Double? = null) {
     val length get() = if (cum.isEmpty()) 0.0 else cum.last()
 
     /** Where a point lies against this road: metres along it and metres off to the side, and the road's direction there. */

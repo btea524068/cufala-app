@@ -112,9 +112,11 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
                 if (checkDir && settings.sameDirectionOnly && c.heading != null && Geo.angleDiff(c.heading, h.bearing) > 60) continue
                 out.add(CameraAhead(c, maxOf(0.0, h.along))); continue
             }
-            // straight ahead (roads without shapes, and the first stretch before a bend)
+            // straight ahead: only where the road ahead isn't known (roads without shapes, or past a fork), so a
+            // camera on another road the car isn't on is never announced
             val (along, cross) = Geo.alongCross(lat, lon, heading, c.lat, c.lon)
             if (along < -15 || along > range) continue
+            if (path != null && along <= path.length) continue
             // lateral tolerance grows a little with distance (curves)
             val tol = 35.0 + along * 0.06
             if (cross > tol) continue

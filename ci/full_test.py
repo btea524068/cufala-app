@@ -36,12 +36,21 @@ def stop_drive():
 
 
 def start_drive():
-    start_main()
-    to_top()
-    if find("^結束陪駕$"):
-        return True
-    tap("^開始陪駕$")
-    time.sleep(3)
+    """Press 開始陪駕 like a person, and look that it really started (the screen can still be moving as data loads)."""
+    for _ in range(3):
+        start_main()
+        to_top()
+        if service_running():
+            return True
+        time.sleep(1)
+        n = scroll_find("^開始陪駕$")
+        if n:
+            time.sleep(1)
+            n = find("^開始陪駕$") or n
+            tap_xy(*center(n))
+        time.sleep(3)
+        if service_running():
+            return True
     return service_running()
 
 
@@ -709,10 +718,16 @@ clear_log()
 bt(CAR, True)
 time.sleep(6)
 started = service_running()
-nt = notif_shade_has("點一下開始陪駕") if not started else None
+nt = (notif_shade_has("點一下開始陪駕") or ("點一下開始陪駕" in adb("shell dumpsys notification --noredact") and {"text": "點一下開始陪駕"})) if not started else None
 if nt:
     adb("shell cmd statusbar expand-notifications"); time.sleep(2)
-    n = find("點一下開始陪駕")
+    n = None
+    for _ in range(4):
+        n = find("點一下開始陪駕")
+        if n:
+            break
+        swipe_down(600); time.sleep(1.5)
+    shot("藍牙_點一下開始陪駕的通知")
     if n:
         tap_xy(*center(n))
     time.sleep(6)
