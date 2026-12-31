@@ -1742,13 +1742,16 @@ if cam_fw:
         l, t_, r_, b_ = bar["b"]; tap_xy(l + int((r_ - l) * 0.8), (t_ + b_) // 2)
 
 # ====================================================================== H5 music turned down while talking, always back up (with music playing)
-adb(f"shell am start -n {TP}/.PlayerActivity")
-time.sleep(2)
-adb("shell cmd media_session dispatch play")
-time.sleep(2)
+def tp_play():
+    """A song playing in the test player (like tapping a song in a music app)."""
+    adb(f"shell am force-stop {YTM}")
+    adb(f"shell am broadcast -n {TP}/.ButtonReceiver -a tw.aliang.testplayer.PLAY -f 0x20")
+    time.sleep(2)
+
+
 if cam_fw:
     fresh_app()
-    adb("shell cmd media_session dispatch play"); time.sleep(1)
+    tp_play()
     begin(r_fw)
     clear_log()
     w = drive_route(r_fw, cam_fw["limit"] + 20, clear=False)
@@ -1761,7 +1764,7 @@ if cam_fw:
     open_settings("提醒")
     set_switch("講話時音樂先調小聲", False)
     fresh_app()
-    adb("shell cmd media_session dispatch play"); time.sleep(1)
+    tp_play()
     begin(r_fw)
     w = drive_route(r_fw, 100, start_m=1200, end_m=2700)
     time.sleep(6)
@@ -1772,7 +1775,7 @@ if cam_fw:
 
 # ====================================================================== I floating window (music playing, navigation-like screen in front)
 fresh_app()
-adb("shell cmd media_session dispatch play"); time.sleep(1)
+tp_play()
 base = r_fw or r_ev
 begin(base)
 time.sleep(3)
@@ -1996,7 +1999,7 @@ print("PART C7/C9/C11/I9-I12", flush=True)
 # ====================================================================== main-screen cards in detail, floating window states
 if ev1:
     ctl("/ctl/events", extra if real_ev else extra + [fake_event("TEST-ON-ROAD", "事故", ev1["desc"], (ev1["lat"], ev1["lon"]), dir_word(ev1["dir"]))])
-    adb("shell cmd media_session dispatch play")
+    tp_play()
     fresh_app(); begin(r_ev, back=False)
     w = drive_route(r_ev, 90, end_m=1200)
     t = main_texts()
@@ -2213,7 +2216,7 @@ if r_fw:
     long_r = longer2 if poly_len(longer2) > 30000 else None
 mem.clear()
 if long_r:
-    adb("shell cmd media_session dispatch play")
+    tp_play()
     fresh_app(); begin(long_r, back=True)
     t_start = time.time()
     alive = []

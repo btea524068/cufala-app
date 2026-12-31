@@ -122,6 +122,8 @@ class PlayerActivity : Activity() {
 
 class ButtonReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, i: Intent) {
+        // the test machine starts a song directly, as a person would by tapping one in the app
+        if (i.action == "tw.aliang.testplayer.PLAY") { Player.init(ctx); Player.start("tapped a song"); return }
         @Suppress("DEPRECATION") val k = i.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return
         if (k.action != KeyEvent.ACTION_DOWN) return
         Log.i("TESTPLAYER", "button ${k.keyCode}")
