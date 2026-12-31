@@ -982,7 +982,8 @@ class Watch:
         bad = []
         for e in self.cams():
             h = locate(self.route, e[2])
-            cam = next((c for c in CAMS if abs(c["lat"] - e[2][0]) < 1e-6 and abs(c["lon"] - e[2][1]) < 1e-6), None)
+            cam = min(CAMS, key=lambda c: dist((c["lat"], c["lon"]), e[2]))
+            cam = cam if dist((cam["lat"], cam["lon"]), e[2]) < 60 else None
             if h[1] > 45 or (cam and cam["dir"] is not None and angdiff(cam["dir"], h[2]) > 60):
                 bad.append(f"{cam['addr'] if cam else e[2]}（離路 {int(h[1])} 公尺）")
         return bad
@@ -1039,8 +1040,8 @@ print("PART E cameras", flush=True)
 
 def first_second(w, cam, before_m):
     """Where (metres before the camera) the first and second alerts came."""
-    f = [e for e in w.cams() if e[3] == "CameraFirst" and dist(e[2], (cam["lat"], cam["lon"])) < 5]
-    s_ = [e for e in w.cams() if e[3] == "CameraSecond" and dist(e[2], (cam["lat"], cam["lon"])) < 5]
+    f = [e for e in w.cams() if e[3] == "CameraFirst" and dist(e[2], (cam["lat"], cam["lon"])) < 60]
+    s_ = [e for e in w.cams() if e[3] == "CameraSecond" and dist(e[2], (cam["lat"], cam["lon"])) < 60]
     fm = before_m - w.m_at(f[0][1]) if f else None
     sm = before_m - w.m_at(s_[0][1]) if s_ else None
     return fm, sm, (f[0][4] if f else None), (s_[0][4] if s_ else None)
@@ -1102,13 +1103,13 @@ if cam_fw:
         r_opp = opp + fw2[1:]
         fresh_app(); begin(r_opp)
         w = drive_route(r_opp, 100)
-        hit = [e for e in w.cams() if dist(e[2], (cam_fw["lat"], cam_fw["lon"])) < 5]
+        hit = [e for e in w.cams() if dist(e[2], (cam_fw["lat"], cam_fw["lon"])) < 60]
         record("E5", "只報同方向的測速（對向的不報）", "開對向車道經過同一支測速", not hit, "沒報" if not hit else "報了")
         open_settings("提醒")
         set_switch("只報跟我同方向的測速", False)
         fresh_app(); begin(r_opp)
         w = drive_route(r_opp, 100)
-        hit = [e for e in w.cams() if dist(e[2], (cam_fw["lat"], cam_fw["lon"])) < 5]
+        hit = [e for e in w.cams() if dist(e[2], (cam_fw["lat"], cam_fw["lon"])) < 60]
         record("E5b", "關掉「只報同方向」時兩個方向都報", "關掉開關，再開對向車道", bool(hit), "有報" if hit else "沒報")
         open_settings("提醒")
         set_switch("只報跟我同方向的測速", True)
@@ -2130,11 +2131,11 @@ if two_way:
     back_r = list(reversed(r2))
     fresh_app(); begin(r2, back=False)
     w1 = drive_route(r2, 45, stops={400: 20})
-    n1 = len([e for e in w1.cams() if dist(e[2], (c2["lat"], c2["lon"])) < 5])
+    n1 = len([e for e in w1.cams() if dist(e[2], (c2["lat"], c2["lon"])) < 60])
     w2 = drive_route(back_r, 45)
-    n2 = len([e for e in w2.cams() if dist(e[2], (c2["lat"], c2["lon"])) < 5])
+    n2 = len([e for e in w2.cams() if dist(e[2], (c2["lat"], c2["lon"])) < 60])
     w3 = drive_route(r2, 45)
-    n3 = len([e for e in w3.cams() if dist(e[2], (c2["lat"], c2["lon"])) < 5])
+    n3 = len([e for e in w3.cams() if dist(e[2], (c2["lat"], c2["lon"])) < 60])
     record("E13", "同方向 10 分鐘內不重複報；回頭從另一邊經過雙向測速會再報", f"彰化真實路線經過雙向測速「{c2['addr']}」：去、回頭、再去一次（都在 10 分鐘內）",
            n1 >= 1 and n2 >= 1 and n3 == 0, f"去 {n1} 次、回頭 {n2} 次、再去 {n3} 次")
     stop_drive()
