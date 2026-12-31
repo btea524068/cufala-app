@@ -1,21 +1,32 @@
 name: probe
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/probe.yml', 'ci/probe.sh']
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: bash ci/probe.sh
+      - name: Real TDX data with the key from the repo secrets
+        env:
+          TDX_CLIENT_ID: ${{ secrets.TDX_CLIENT_ID }}
+          TDX_CLIENT_SECRET: ${{ secrets.TDX_CLIENT_SECRET }}
+        run: |
+          bash ci/capture_data.sh
+          mkdir -p probe_out && cp tdx_real/capture.txt probe_out/
+          python3 - <<'PY' >> probe_out/capture.txt
+          import json,glob
+          for f in sorted(glob.glob('tdx_real/v*.json')):
+              try:
+                  d=json.load(open(f,encoding='utf-8'))
+                  print(f, {k:(len(v) if isinstance(v,list) else '') for k,v in d.items()} if isinstance(d,dict) else len(d))
+              except Exception as e: print(f,'not json',str(e)[:80])
+          PY
       - name: save
         if: always()
         run: |
           cd probe_out && git init -q && git config user.name ci && git config user.email ci@example.com
           git checkout -q -b probe && git add . && git commit -qm probe
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:probe
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" probe
