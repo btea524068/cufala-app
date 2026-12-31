@@ -921,7 +921,9 @@ def general_route(before_m=1200, after_m=300, area=None, exclude=()):
         if not r:
             continue
         h = locate(r, p)
-        if h and h[1] < 25 and angdiff(h[2], c["dir"]) < 30 and h[0] > before_m * 0.7:
+        # the street runs straight for the last 700 m before the camera (a camera just round a corner is a different case)
+        straight = h and h[0] > 800 and all(angdiff(poly_at(r, h[0] - k)[1], c["dir"]) < 20 for k in range(50, 700, 50))
+        if h and h[1] < 25 and angdiff(h[2], c["dir"]) < 30 and h[0] > before_m * 0.7 and straight:
             if not any(SH.match(q, None, 15) for q in r[:: max(1, len(r) // 30)]):
                 return c, r
     return None, None

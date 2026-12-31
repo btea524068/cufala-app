@@ -55,10 +55,11 @@ object Speak {
         }
     }
 
-    /** Round to a number that sounds natural when spoken: 1000 -> 1公里, 680 -> 700公尺. */
+    /** Round to a number that sounds natural when spoken: 1000 -> 1公里, 680 -> 700公尺, 141 -> 150公尺. */
     fun dist(m: Double): String = when {
         m >= 950 -> { val km = Math.round(m / 100.0) / 10.0; (if (km == Math.floor(km)) km.toInt().toString() else km.toString()) + "公里" }
-        m >= 100 -> "${(Math.round(m / 100.0) * 100)}公尺"
+        m >= 500 -> "${(Math.round(m / 100.0) * 100)}公尺"
+        m >= 100 -> "${(Math.round(m / 50.0) * 50)}公尺"    // close in, 141 m is said as 150, not 100
         else -> "${(Math.round(m / 10.0) * 10)}公尺"
     }
 }
