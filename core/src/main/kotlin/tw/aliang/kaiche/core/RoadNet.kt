@@ -52,7 +52,8 @@ class RoadNet(sections: Collection<Section>) {
      * The road the car is on: the nearest piece of road within [maxM] metres that runs the way the car
      * is heading (within [maxAngle] degrees). Null on roads TDX has no shapes for.
      */
-    fun follow(lat: Double, lon: Double, heading: Double, lengthM: Double, maxM: Double = 40.0, maxAngle: Double = 40.0): Path? {
+    /** [throughForks]: at a split carry on along the straighter way instead of stopping (for weather, which is regional). */
+    fun follow(lat: Double, lon: Double, heading: Double, lengthM: Double, maxM: Double = 40.0, maxAngle: Double = 40.0, throughForks: Boolean = false): Path? {
         var best: Seg? = null; var bestRev = false; var bestScore = Double.MAX_VALUE; var bestT = 0.0
         for (c in around(lat, lon)) for (g in grid[c] ?: continue) {
             val p = g.s.pts; val i = g.i
@@ -68,10 +69,10 @@ class RoadNet(sections: Collection<Section>) {
             }
         }
         val g = best ?: return null
-        return trace(lat, lon, g, bestRev, bestT, lengthM)
+        return trace(lat, lon, g, bestRev, bestT, lengthM, throughForks)
     }
 
-    private fun trace(lat: Double, lon: Double, start: Seg, rev0: Boolean, t0: Double, lengthM: Double): Path {
+    private fun trace(lat: Double, lon: Double, start: Seg, rev0: Boolean, t0: Double, lengthM: Double, throughForks: Boolean = false): Path {
         val la = ArrayList<Double>(); val lo = ArrayList<Double>(); val cum = ArrayList<Double>()
         val used = ArrayList<Pair<String, Boolean>>()
         val sec = ArrayList<String>()
@@ -121,7 +122,7 @@ class RoadNet(sections: Collection<Section>) {
             // a fork (an interchange where the road splits): the two ways part within a few hundred metres.
             // Which one the car takes isn't known yet, so the road ahead ends here; past the split it is found
             // again once the car is on one of them.
-            if (cands.any { (g, _) -> g.s.id != ng.s.id && apart(ng, nRev, g, false) > FORK_APART_M }) { forkAt = cum.last(); break }
+            if (!throughForks && cands.any { (g, _) -> g.s.id != ng.s.id && apart(ng, nRev, g, false) > FORK_APART_M }) { forkAt = cum.last(); break }
             s = ng.s; rev = nRev
             sec[sec.size - 1] = s.id
             // walk on from the far end of that piece, skipping points already behind the car's path

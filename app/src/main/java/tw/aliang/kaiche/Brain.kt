@@ -80,7 +80,7 @@ class Brain(private val repo: DataRepo, private val prefs: Prefs, private val sp
             val cells = ArrayList<Pair<String, String>>()
             val aheadW = maxOf(ahead, 20.0)
             val hasWx = repo.weatherUpdated > 0
-            val wpath = if (lat != null && lon != null && heading != null) repo.road.pathAhead(lat, lon, heading, aheadW * 1000) else null
+            val wpath = if (lat != null && lon != null && heading != null) repo.road.pathAhead(lat, lon, heading, aheadW * 1000, throughForks = true) else null
             val v = if (lat != null && lon != null && hasWx) repo.weather.view(lat, lon, heading, aheadW, prefs.dest()?.substringBefore("|"), wpath) else null
             cells.add("現在這裡" to when {
                 lat == null -> locNote

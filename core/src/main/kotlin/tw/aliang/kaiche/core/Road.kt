@@ -95,8 +95,8 @@ class RoadBrain {
     private fun net(): RoadNet = net ?: RoadNet(sections.values).also { net = it }
 
     /** The road ahead of the car on 國道/省道/快速道路, or null when the car is on another road (or no shapes yet). */
-    fun pathAhead(lat: Double, lon: Double, heading: Double, lengthM: Double): Path? =
-        if (sections.isEmpty()) null else net().follow(lat, lon, heading, lengthM)
+    fun pathAhead(lat: Double, lon: Double, heading: Double, lengthM: Double, throughForks: Boolean = false): Path? =
+        if (sections.isEmpty()) null else net().follow(lat, lon, heading, lengthM, throughForks = throughForks)
 
     /** True once the road shapes are loaded, so "ahead" can follow the road instead of a straight line. */
     val hasShapes get() = sections.isNotEmpty()

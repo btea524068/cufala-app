@@ -158,6 +158,9 @@ class RoadNetTest {
         assertEquals(listOf("BEFORE"), b.eventsAhead(cl, co, 180.0, 10.0, all).map { it.ev.id })
         val path = b.pathAhead(cl, co, 180.0, 5000.0)!!
         assertTrue("the road ahead stops at the split (${path.forkAt})", path.forkAt != null && Math.abs(path.forkAt!! - 1000) < 60)
+        // weather looks on past the split (it covers a few km either side anyway)
+        val wpath = b.pathAhead(cl, co, 180.0, 5000.0, throughForks = true)!!
+        assertNull(wpath.forkAt); assertTrue(wpath.length > 4900)
         // on the branch, 200 m after the split: the branch event, not the main-way one
         val (ol, oo) = at(branch, 2)
         assertEquals(listOf("BRANCH"), b.eventsAhead(ol, oo, 210.0, 10.0, all).map { it.ev.id })
