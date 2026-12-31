@@ -38,6 +38,7 @@ class NavView(ctx: Context) : View(ctx) {
         )
     }
 
+    private var lastLog = 0L
     override fun onDraw(c: Canvas) {
         c.drawColor(Color.parseColor("#A9AAA8"))
         val r = rects()
@@ -49,8 +50,10 @@ class NavView(ctx: Context) : View(ctx) {
         c.drawText("↱ 1.1 公里  中正東路", r["turn"]!!.left + 40, r["turn"]!!.top + 120, p)
         c.drawText("50 / 34", r["speed"]!!.left + 20, r["speed"]!!.centerY(), p)
         c.drawText("和平西路", r["street"]!!.centerX() - 140, r["street"]!!.centerY() + 25, p)
-        if (!logged) {
-            logged = true
+        // written every few seconds (the test log is cleared between steps)
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (!logged || now - lastLog > 3000) {
+            logged = true; lastLog = now; postInvalidateDelayed(3000)
             val loc = IntArray(2); getLocationOnScreen(loc)
             for ((k, v) in r) Log.i("FAKENAV", "rect $k ${(v.left + loc[0]).toInt()},${(v.top + loc[1]).toInt()},${(v.right + loc[0]).toInt()},${(v.bottom + loc[1]).toInt()}")
         }

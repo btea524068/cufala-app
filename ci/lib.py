@@ -416,6 +416,7 @@ def rects_hit(box, rects):
 
 
 def nav_rects():
+    time.sleep(3.5)
     log = adb("logcat -d -s FAKENAV:I")
     out = {}
     for k, a, b2, c, d in re.findall(r"rect (\w+) (\d+),(\d+),(\d+),(\d+)", log):
