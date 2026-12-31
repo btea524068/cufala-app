@@ -26,7 +26,14 @@ class SettingsActivity : Activity() {
         render()
     }
 
-    override fun onPause() { super.onPause(); DriveService.instance?.reload() }
+    private var placesAtStart = ""
+    private fun places() = prefs.home + ";" + prefs.dests.joinToString(",") + ";" + prefs.destSel
+    override fun onResume() { super.onResume(); placesAtStart = places() }
+    override fun onPause() {
+        super.onPause(); DriveService.instance?.reload()
+        // home or a destination changed: get their forecasts now, not at the next scheduled update
+        if (places() != placesAtStart) { placesAtStart = places(); val r = DataRepo.get(this); Thread { r.refreshWeather(force = true) }.start() }
+    }
 
     private fun render() {
         val root = ui.v(16) {

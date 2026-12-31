@@ -1701,7 +1701,7 @@ start_main()
 time.sleep(6)
 t = main_texts()
 hc = next((s + " " + t[k + 1] for k, s in enumerate(t) if s.startswith("家・") and k + 1 < len(t)), "")
-record("G7d", "改「家」的縣市和地名", "家改成彰化縣、地名 Lukang，回主畫面看", "家・Lukang" in hc, hc)
+record("G7d", "改「家」的縣市和地名，回主畫面馬上有新縣市的預報", "家改成彰化縣、地名 Lukang，回主畫面看", "家・Lukang" in hc and "°" in hc, hc)
 
 print("PART H/I/D", flush=True)
 # ====================================================================== H how alerts are given (on the 國道 camera)
