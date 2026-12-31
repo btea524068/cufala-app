@@ -2027,8 +2027,8 @@ if ev1:
            any(k == "現在這裡" for k in cells) and any(k.startswith("前方") for k in cells) and any(k.startswith("家・") for k in cells),
            "；".join(f"{k}={v}" for k, v in cells.items())[:150] + (f"（{wnote}）" if wnote else ""))
     try:
-        j = t.index("音樂")
-        mus = t[j + 1:j + 7]
+        j = t.index("上一首")
+        mus = t[j - 2:j + 3]
     except ValueError:
         mus = []
     record("C11", "音樂卡：歌名・歌手、用哪個 App 播、上一首／暫停／下一首", "播著測試歌時看音樂卡",
@@ -2049,10 +2049,13 @@ if cam_fw:
             seen_b.setdefault("over", []).append(b)
             if len(seen_b["over"]) == 3:
                 shot("懸浮窗_超速")
+    # first within the limit (getting near: orange), then the same stretch over the limit (red)
+    w = drive_route(r_fw, cam_fw["limit"] - 10, start_m=1200, on_step=look_o)
+    fresh_app(); begin(r_fw)
     w = drive_route(r_fw, cam_fw["limit"] + 25, start_m=1200, on_step=look_o)
     near = seen_b.get("near", "")
     cm = re.search(r"cam=(\S+) limit=(\d+)", near)
-    record("I9", "快到測速：限速圈＋距離，邊框變橘", "開向國道測速時每秒看懸浮窗", bool(cm) and cm.group(2) == str(cam_fw["limit"]),
+    record("I9", "快到測速：限速圈＋距離，邊框變橘", f"用時速 {cam_fw['limit'] - 10} 開向國道測速，每秒看懸浮窗", bool(cm) and cm.group(2) == str(cam_fw["limit"]),
            f"顯示「{cm.group(1).replace('_', ' ')}」限速 {cm.group(2)}，邊框橘色" if cm else "沒出現")
     ov = seen_b.get("over", [])
     record("I10", "超速：顯示「超速」，邊框紅色閃", f"用時速 {cam_fw['limit'] + 25} 開（限速 {cam_fw['limit']}）", len(ov) >= 3 and "red" in ov and "darkred" in ov,
