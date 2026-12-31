@@ -261,9 +261,9 @@ class SettingsActivity : Activity() {
             val ready = { prefs.tdxPair() != null }
             val auto = autoTest(st, ready) { repo.testTdx() }
             addView(ui.t("Client Id", 14f, C.sub).apply { setPadding(0, ui.dp(8), 0, 0) })
-            addView(ui.edit(prefs.str("tdxId"), "貼上 Client Id", true) { prefs.put("tdxId", prefs.clean(it)); main.removeCallbacks(auto); main.postDelayed(auto, 1500) })
+            addView(ui.edit(prefs.str("tdxId"), "貼上 Client Id", true) { prefs.put("tdxId", prefs.clean(it)); main.removeCallbacks(auto); st.text = "改了，1.5 秒後自動檢查…"; st.setTextColor(C.sub); main.postDelayed(auto, 1500) })
             addView(ui.t("Client Secret", 14f, C.sub).apply { setPadding(0, ui.dp(8), 0, 0) })
-            addView(ui.edit(prefs.str("tdxSecret"), "貼上 Client Secret", true) { prefs.put("tdxSecret", prefs.clean(it)); main.removeCallbacks(auto); main.postDelayed(auto, 1500) })
+            addView(ui.edit(prefs.str("tdxSecret"), "貼上 Client Secret", true) { prefs.put("tdxSecret", prefs.clean(it)); main.removeCallbacks(auto); st.text = "改了，1.5 秒後自動檢查…"; st.setTextColor(C.sub); main.postDelayed(auto, 1500) })
             addView(ui.t("兩格都貼好會自動檢查。", 12f, C.sub))
             addView(ui.btn("測試連線") { main.removeCallbacks(auto); runTest(st) { repo.testTdx() } }.apply { layoutParams = ui.lp(top = 8) })
             addView(st)
@@ -273,7 +273,7 @@ class SettingsActivity : Activity() {
             val st = ui.t(if (prefs.cwaKey() == null) "" else "目前：" + repo.weatherStatus, 14f, if (repo.weatherStatus == "正常") C.green else C.sub)
             val auto = autoTest(st, { prefs.cwaKey() != null }) { repo.testCwa() }
             addView(ui.t("授權碼", 14f, C.sub).apply { setPadding(0, ui.dp(8), 0, 0) })
-            addView(ui.edit(prefs.str("cwaKey"), "貼上 CWA- 開頭的授權碼", true) { prefs.put("cwaKey", prefs.clean(it)); main.removeCallbacks(auto); main.postDelayed(auto, 1500) })
+            addView(ui.edit(prefs.str("cwaKey"), "貼上 CWA- 開頭的授權碼", true) { prefs.put("cwaKey", prefs.clean(it)); main.removeCallbacks(auto); st.text = "改了，1.5 秒後自動檢查…"; st.setTextColor(C.sub); main.postDelayed(auto, 1500) })
             addView(ui.t("貼好會自動檢查。", 12f, C.sub))
             addView(ui.btn("測試連線") { main.removeCallbacks(auto); runTest(st) { repo.testCwa() } }.apply { layoutParams = ui.lp(top = 8) })
             addView(st)

@@ -200,7 +200,7 @@ class DataRepo private constructor(private val ctx: Context) {
                 KeyTest(true, "✓ 連得上，授權碼正確。天氣正在更新")
             } else KeyTest(false, "✗ 回應不正確，請確認授權碼整串都有貼上")
         }
-    } catch (e: Exception) { KeyTest(false, "✗ " + why(e)) }
+    } catch (e: Exception) { KeyTest(false, "✗ " + why(e)) }.also { Log.i(TAG, "cwatest ${it.ok} ${it.msg}") }
 
     /** Refresh whatever is stale; called when the screen opens, so it shows data before driving too. */
     fun refreshIfOld() {
