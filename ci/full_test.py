@@ -13,7 +13,7 @@ sys.path.insert(0, "ci")
 from lib import *          # noqa
 import lib
 
-PROPS = {"tdxbase": "http://10.0.2.2:8765/", "cwabase": "http://10.0.2.2:8765/", "testbt": "1", "fakebt": "1"}
+PROPS = {"tdxbase": "http://10.0.2.2:8765/", "cwabase": "http://10.0.2.2:8765/", "testbt": "1", "fakebt": "1", "cambase": "off"}
 TDX_ID, TDX_SECRET, CWA_KEY = "test-client-id", "test-client-secret", "CWA-TEST-0000-KEY"
 mem = []   # app memory over the run
 
@@ -2078,28 +2078,54 @@ if r_w:
     stop_drive()
 
 print("PART E11-E14 stacked roads, repeats, next camera", flush=True)
-# ====================================================================== E11/E12/I12 stacked roads (臺北市 建國高架 over 建國南路, real cameras in the app's list)
-LAT, LON = 25.026205, 121.53762
-stack = [c for c in CAMS if dist((c["lat"], c["lon"]), (LAT, LON)) < 400]
-print("stacked cameras:", [(c["addr"], c["limit"]) for c in stack], flush=True)
-lims = sorted({c["limit"] for c in stack})
+# ====================================================================== E11/E12/I12 stacked roads
+# 臺北市 建國南路 northbound: the real camera 建國南路2段179號前 (平面, 南向北, 限速 50) is under 建國高架. The police list
+# has no camera on the elevated road going the same way, so a test camera is added on the 高架 right above it
+# (限速 70, marked 測試用 in its address) through the camera update, the same way the app gets the real list.
+LOW = next((c for c in CAMS if c["addr"].startswith("建國南路2段179號前")), None)
+UP = {"city": "臺北市", "region": "大安區", "addr": "測試用 建國高架道北上和平東路上方", "dept": "測試", "branch": "測試",
+      "lon": LOW["lon"] if LOW else 121.53792, "lat": (LOW["lat"] - 60 / 111320.0) if LOW else 25.0272, "dir": "南向北", "limit": 70}
+
+
+def cam_update(base):
+    setprop("cambase", base)
+    open_settings("資料金鑰")
+    n = scroll_find("^立即更新$")
+    if n:
+        tap_xy(*center(n))
+    end = time.time() + 90
+    r = ""
+    while time.time() < end:
+        r = next((s for s in texts() if s.startswith("更新好了") or s.startswith("更新失敗") or s.startswith("下載到的資料不完整")), "")
+        if r:
+            break
+        time.sleep(2)
+    return r
+
+
+ctl("/ctl/cams", [UP])
+upd = cam_update("http://10.0.2.2:8765/")
+print("camera update with the test camera:", upd, flush=True)
+LAT, LON = (LOW["lat"], LOW["lon"]) if LOW else (25.027754, 121.53792)
+lims = [50, 70]
 
 
 def stacked_pass(on_step=None, back=False):
     fresh_app()
-    geo(LON, LAT + 1400 / 111320.0)
+    geo(LON, LAT - 1400 / 111320.0)
     start_drive()
     if back:
         adb(f"shell am start -n {TP}/.FakeNavActivity")
     time.sleep(2)
     clear_log()
-    drive(line_south(LAT, LON, 1300, 18, 85), 1.0, on_step)
+    drive(line_north(LAT, LON, 1300, 18, 85), 1.0, on_step)
     time.sleep(2)
     return [s for s in said() if "測速" in s]
 
 
 s0 = stacked_pass()
-record("E12", "沒選哪一層時，兩層的限速一起報", "在建國高架和底下建國南路重疊的地方往南開，不選", len(lims) >= 2 and all(str(x) in " ".join(s0) for x in lims), "；".join(s0)[:150])
+record("E12", "沒選哪一層時，兩層的限速一起報", "建國南路北上、上面是建國高架（高架上的測速是測試用加的），不選哪一層，照路開",
+       all(str(x) in " ".join(s0) for x in lims) and "高架" in " ".join(s0) and "平面" in " ".join(s0), "；".join(s0)[:150] or "沒報")
 picked = {}
 
 
@@ -2119,9 +2145,8 @@ def step_up(i):
 
 
 s1 = stacked_pass(step_up)
-hi, lo = (max(lims), min(lims)) if lims else (0, 0)
 record("E11a", "在主畫面問「你在哪一層」，卡片整張在畫面內，選「高架/國道上」只報高架的", "同一段，在主畫面按「高架/國道上」",
-       bool(picked.get("up")) and any(str(hi) in s for s in s1) and not any(f"限速 {lo}" in s or f"限速{lo}" in s for s in s1), "；".join(s1)[:150] or "沒報")
+       bool(picked.get("up")) and any("70" in s for s in s1) and not any("50" in s for s in s1), "；".join(s1)[:150] or "沒報")
 
 
 def step_down(i):
@@ -2136,9 +2161,9 @@ def step_down(i):
 
 s2 = stacked_pass(step_down, back=True)
 record("I12", "懸浮窗上有高架或平面的選擇按鈕", "回到導航畫面開同一段", bool(picked.get("down")), "懸浮窗出現選擇並按「平面道路」" if picked.get("down") else "懸浮窗沒出現選擇")
-record("E11b", "選「平面道路」只報平面的", "看語音", bool(picked.get("down")) and any(str(lo) in s for s in s2) and not any(f"限速 {hi}" in s or f"限速{hi}" in s for s in s2), "；".join(s2)[:150] or "沒報")
+record("E11b", "選「平面道路」只報平面的", "看語音", bool(picked.get("down")) and any("50" in s for s in s2) and not any("70" in s for s in s2), "；".join(s2)[:150] or "沒報")
 # 3 minutes away from the stacked spot, then back: both levels again (asks again)
-far = move((LAT, LON), 180, 3000)
+far = move((LAT, LON), 0, 3000)
 for k in range(200 // 2):
     geo(far[1] - k * 0.00005, far[0]); time.sleep(2)
 clear_log()
@@ -2150,10 +2175,13 @@ def step_again(i):
         asked_again["yes"] = i
 
 
-drive(line_south(LAT, LON, 1300, 18, 85), 1.0, step_again)
+geo(LON, LAT - 1400 / 111320.0); time.sleep(3)
+drive(line_north(LAT, LON, 1300, 18, 85), 1.0, step_again)
 s3 = [s for s in said() if "測速" in s]
 record("E11c", "離開 3 分鐘以上後回到兩層都報", "選完平面後離開 3 分多鐘，再開回同一段", bool(asked_again) and all(str(x) in " ".join(s3) for x in lims), "；".join(s3)[:150] or "沒報")
 stop_drive()
+ctl("/ctl/cams", [])
+print("camera update back to the real list:", cam_update("off"), flush=True)
 
 # ====================================================================== E13 repeats, E14 next camera (city street camera watching both ways, real route)
 two_way = None

@@ -44,7 +44,9 @@ class DataRepo private constructor(private val ctx: Context) {
     fun updateCameras(): String {
         return try {
             var url = "https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/EA5E6FCD-B82D-43B7-A5CF-E9893253187E/resource/833E7733-CBC9-4D08-8ACD-140349CA96E0/download"
-            try {
+            val testBase = TestHooks.base("cambase")
+            if (testBase != null) url = testBase + "cameras.csv"
+            else try {
                 val meta = JSONObject(Net.get("https://data.gov.tw/api/v2/rest/dataset/7320"))
                 val dist = (meta.optJSONObject("result") ?: meta).optJSONArray("distribution")
                 if (dist != null) for (i in 0 until dist.length()) {

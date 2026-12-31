@@ -24,7 +24,7 @@ PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8765
 GOOD_ID, GOOD_SECRET = "test-client-id", "test-client-secret"
 TOKEN = "test-token-%d" % int(time.time())
 
-state = {"extra_events": [], "fail429": 0, "retry_after": 30, "live": {}, "cwa": {"rain": [], "obs": [], "warn": []}}
+state = {"extra_events": [], "fail429": 0, "retry_after": 30, "live": {}, "cwa": {"rain": [], "obs": [], "warn": []}, "cams": []}
 GOOD_CWA = "CWA-TEST-0000-KEY"
 lock = threading.Lock()
 log = open("tdx_requests.log", "a", buffering=1)
@@ -71,6 +71,8 @@ class H(BaseHTTPRequestHandler):
                 elif u.path == "/ctl/cwa":
                     state["cwa"] = {"rain": [], "obs": [], "warn": [], "nofc": []}
                     state["cwa"].update(json.loads(raw or "{}"))
+                elif u.path == "/ctl/cams":
+                    state["cams"] = json.loads(raw or "[]")
                 elif u.path == "/ctl/reset":
                     state.update({"extra_events": [], "fail429": 0, "live": {}, "cwa": {"rain": [], "obs": [], "warn": [], "nofc": []}})
             return self.reply(200, {"ok": True})
@@ -83,6 +85,19 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         u = urlparse(self.path)
+        if u.path == "/cameras.csv":
+            # the app's own police camera list, plus any test cameras (marked 測試用 in their address)
+            txt = open("app/src/main/assets/cameras.csv", encoding="utf-8-sig").read().rstrip("\n")
+            for c in state.get("cams", []):
+                txt += "\n" + ",".join(str(c[k]) for k in ("city", "region", "addr", "dept", "branch", "lon", "lat", "dir", "limit"))
+            body = txt.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            log.write("%.3f GET /cameras.csv extra=%d -> 200\n" % (time.time(), len(state.get("cams", []))))
+            return
         if u.path.startswith("/api/v1/rest/datastore/"):
             return self.cwa(u)
         if not u.path.startswith("/api/basic/"):
