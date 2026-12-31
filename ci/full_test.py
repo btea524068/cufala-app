@@ -522,7 +522,7 @@ while time.time() < end:
 shot("氣象署_正確授權碼")
 record("G8b", "氣象署授權碼正確：「✓ 連得上」", "貼上正確的授權碼（測試伺服器提供的真實氣象資料），等結果", cw.startswith("✓"), cw or "沒反應")
 # the same with the real CWA server and the public test key from data.gov.tw (real network, real answer)
-setprop("cwabase", "")
+setprop("cwabase", "off")   # anything but the stand-in address means the real server (an empty value is not stored)
 adb(f"shell am force-stop {P}")
 open_settings("資料金鑰")
 swipe_up(700)
@@ -539,6 +539,7 @@ while time.time() < end:
     time.sleep(1)
 shot("氣象署_真的伺服器")
 real_ok = bool(kaiche_log("cwatest true"))
+real_req = [l for l in mock_log() if "O-A" in l or "W-C" in l]
 record("G8c", "直接連中央氣象署真的伺服器也成功", "改連真的 opendata.cwa.gov.tw，貼上資料開放平臺公開的測試授權碼", real_ok and cw.startswith("✓"), (cw or "沒反應") + ("" if real_ok else "；" + "；".join(kaiche_log("cwatest "))))
 setprop("cwabase", PROPS["cwabase"])
 type_box(edit_below("授權碼"), "")

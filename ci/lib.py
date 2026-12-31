@@ -485,6 +485,9 @@ def mock_log():
 
 def setprop(k, v):
     adb(f"shell setprop debug.kaiche.{k} '{v}'")
+    got = adb(f"shell getprop debug.kaiche.{k}").strip()
+    if got != str(v):
+        print(f"setprop {k}: wanted '{v}', got '{got}'", flush=True)
 
 
 R = 6371000.0
