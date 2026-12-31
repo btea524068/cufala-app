@@ -9,10 +9,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 340
     env:
-      APP_VERSION_NAME: "1.1"
-      APP_VERSION_CODE: "2"
+      APP_VERSION_NAME: "1.2"
+      APP_VERSION_CODE: "3"
     steps:
       - name: Free disk space for the emulator
         run: |
@@ -27,12 +27,18 @@ jobs:
         run: |
           set -o pipefail
           gradle -p core test --console=plain 2>&1 | tee core-test.txt
+          mkdir -p core-results && cp core/build/test-results/test/*.xml core-results/
       - name: Build APK
         run: |
           set -eo pipefail
           gradle assembleRelease --console=plain --stacktrace 2>&1 | tee build.txt
           mkdir -p out && cp app/build/outputs/apk/release/*.apk out/kaiche.apk && cp testplayer/build/outputs/apk/release/*.apk out/testplayer.apk
           pip install pillow >/dev/null 2>&1 || echo no-pillow
+      - name: Record real road and weather data, start the stand-in server
+        run: |
+          bash ci/capture_data.sh
+          nohup python3 ci/mock_server.py > mock_server.txt 2>&1 &
+          sleep 3; curl -s http://127.0.0.1:8765/ctl/reset; echo
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -49,14 +55,15 @@ jobs:
           ram-size: 4096M
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
-          script: python3 ci/ui_test.py 2>&1 | tee ui-test.txt
+          script: python3 -u ci/full_test.py 2>&1 | tee ui-test.txt
       - name: Publish results
         if: always()
         run: |
           mkdir -p res
           cp -r out res/ 2>/dev/null || true
           cp -r shots res/ 2>/dev/null || true
-          for f in core-test.txt build.txt ui-test.txt; do cp $f res/ 2>/dev/null || true; done
+          for f in core-test.txt build.txt ui-test.txt mock_server.txt tdx_requests.log; do cp $f res/ 2>/dev/null || true; done
+          cp -r tdx_real/capture.txt tdx_real/captured_at.txt res/ 2>/dev/null || true
           cp -r core/build/test-results res/ 2>/dev/null || true
           cd res && git init -q && git checkout -q -b kaiche-build && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm "build ${{ github.sha }}" && \
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" kaiche-build

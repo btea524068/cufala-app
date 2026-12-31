@@ -74,8 +74,13 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
      * one on a straight road, at its distance along the road. Null on other roads: then the straight look is used.
      */
     var road: ((lat: Double, lon: Double, heading: Double, lengthM: Double) -> Path?)? = null
-    // camera id -> time it was announced; forgotten after 10 minutes so a return trip is announced again
-    private val first = HashMap<Int, Long>(); private val second = HashMap<Int, Long>()
+    // camera id -> when it was announced and which way the car was going; forgotten after 10 minutes.
+    // Passing the same camera the other way (a camera watching both ways, on the way back) is announced again.
+    private class Said(val atMs: Long, val heading: Double)
+    private val first = HashMap<Int, MutableList<Said>>(); private val second = HashMap<Int, MutableList<Said>>()
+    private fun HashMap<Int, MutableList<Said>>.has(id: Int, heading: Double) = this[id]?.any { Geo.angleDiff(it.heading, heading) < 90 } == true
+    private fun HashMap<Int, MutableList<Said>>.put(id: Int, s: Said) { getOrPut(id) { ArrayList() }.add(s) }
+    private fun HashMap<Int, MutableList<Said>>.forget(nowMs: Long) { values.forEach { l -> l.removeIf { nowMs - it.atMs > 600_000 } }; entries.removeIf { it.value.isEmpty() } }
     private var lastOver = 0L
     private var overSince = -1L
     var current: CameraAhead? = null; private set
@@ -151,13 +156,14 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
         if (!over) overSince = -1 else if (overSince < 0) overSince = nowMs
         overNow = over && nowMs - overSince >= 3000
         if (a == null || speedKmh < settings.minSpeedKmh) return out
-        first.entries.removeIf { nowMs - it.value > 600_000 }; second.entries.removeIf { nowMs - it.value > 600_000 }
+        first.forget(nowMs); second.forget(nowMs)
+        val said = Said(nowMs, heading)
         val id = a.cam.id
         val stack = listOf(a.cam) + others
         val f = stack.maxOf { settings.firstM[it.road] ?: 500 }
         val s = stack.maxOf { settings.secondM[it.road] ?: 0 }
-        if (a.distM <= f && id !in first && a.distM > s) { first[id] = nowMs; others.forEach { first[it.id] = nowMs }; out.add(Alert.CameraFirst(a, others)) }
-        else if (s > 0 && a.distM <= s && id !in second) { second[id] = nowMs; first[id] = nowMs; others.forEach { first[it.id] = nowMs; second[it.id] = nowMs }; out.add(Alert.CameraSecond(a, others)) }
+        if (a.distM <= f && !first.has(id, heading) && a.distM > s) { first.put(id, said); others.forEach { first.put(it.id, said) }; out.add(Alert.CameraFirst(a, others)) }
+        else if (s > 0 && a.distM <= s && !second.has(id, heading)) { second.put(id, said); first.put(id, said); others.forEach { first.put(it.id, said); second.put(it.id, said) }; out.add(Alert.CameraSecond(a, others)) }
         if (overNow && a.distM <= f && nowMs - lastOver > 8000) {
             lastOver = nowMs; out.add(Alert.Overspeed(lim, speedKmh.toInt()))
         }

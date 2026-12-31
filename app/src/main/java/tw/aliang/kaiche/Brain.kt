@@ -80,7 +80,8 @@ class Brain(private val repo: DataRepo, private val prefs: Prefs, private val sp
             val cells = ArrayList<Pair<String, String>>()
             val aheadW = maxOf(ahead, 20.0)
             val hasWx = repo.weatherUpdated > 0
-            val v = if (lat != null && lon != null && hasWx) repo.weather.view(lat, lon, heading, aheadW, prefs.dest()?.substringBefore("|")) else null
+            val wpath = if (lat != null && lon != null && heading != null) repo.road.pathAhead(lat, lon, heading, aheadW * 1000) else null
+            val v = if (lat != null && lon != null && hasWx) repo.weather.view(lat, lon, heading, aheadW, prefs.dest()?.substringBefore("|"), wpath) else null
             cells.add("現在這裡" to when {
                 lat == null -> locNote
                 !hasWx -> repo.weatherStatus
@@ -119,7 +120,8 @@ class Brain(private val repo: DataRepo, private val prefs: Prefs, private val sp
             }
             if (warns.isNotEmpty()) cells.add("特報" to warns.joinToString("、"))
             DriveState.weatherCells = cells
-            DriveState.weatherNote = if (!hasWx || repo.weatherStatus != "正常") "" else "${ago(repo.weatherUpdated)}更新"
+            // when the newest try failed, say so (with the time of the data still shown) instead of looking current
+            DriveState.weatherNote = if (!hasWx) "" else if (repo.weatherStatus != "正常") repo.weatherStatus else "${ago(repo.weatherUpdated)}更新"
             DriveState.changed()
         } catch (e: Exception) { Log.e(DataRepo.TAG, "brain", e) }
     }

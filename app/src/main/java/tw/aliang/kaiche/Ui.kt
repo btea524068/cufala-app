@@ -135,7 +135,7 @@ class Ui(val ctx: Context) {
     fun choice(options: List<String>, sel: Int, f: (Int) -> Unit): LinearLayout = h {
         layoutParams = lp(top = 6)
         val views = ArrayList<TextView>()
-        fun paint(i: Int) = views.forEachIndexed { j, tv -> tv.background = round(if (i == j) C.green else C.card2, 10f); tv.setTextColor(if (i == j) Color.BLACK else C.text) }
+        fun paint(i: Int) = views.forEachIndexed { j, tv -> tv.background = round(if (i == j) C.green else C.card2, 10f); tv.setTextColor(if (i == j) Color.BLACK else C.text); tv.isSelected = i == j }
         options.forEachIndexed { i, o ->
             val b = t(o, 15f, C.text, true).apply {
                 gravity = Gravity.CENTER; setPadding(dp(6), dp(10), dp(6), dp(10))

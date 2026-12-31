@@ -1,0 +1,874 @@
+#!/usr/bin/env python3
+"""
+Helpers for the hands-on test of 粗發啦！ (ci/full_test.py) on the emulator: presses the real buttons on every screen,
+the way 阿量 uses the app, and writes shots/結果.txt (each check: how it was done, pass or fail)
+plus a screenshot for each step.
+Keys: never real ones. The CWA demo key from data.gov.tw is used for the weather; TDX is tested with a
+wrong key (must say so clearly); the correct-key and 429 handling are covered by the core unit tests.
+"""
+import json
+import math, os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+
+P = "tw.aliang.kaiche"
+TP = "tw.aliang.testplayer"
+os.makedirs("shots", exist_ok=True)
+results = []
+W, H = 1080, 2400
+SB, NB = 0, 0
+
+
+def sh(cmd, timeout=90):
+    try:
+        return subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout).stdout
+    except subprocess.TimeoutExpired:
+        return ""
+
+
+def adb(c, timeout=90):
+    return sh("adb " + c, timeout)
+
+
+def adb2(c, timeout=180):
+    try:
+        r = subprocess.run("adb " + c, shell=True, capture_output=True, text=True, timeout=timeout)
+        return r.stdout + r.stderr
+    except subprocess.TimeoutExpired:
+        return "timeout"
+
+
+n_shot = [0]
+pending_shots = []
+
+
+def shot(name):
+    n_shot[0] += 1
+    fn = f"shots/{n_shot[0]:03d}_{name}.png"
+    sh(f"adb exec-out screencap -p > {fn}")
+    pending_shots.append(os.path.basename(fn))
+    return fn
+
+
+def record(no, name, how, ok, detail="", shots=None):
+    """One check. Screenshots taken since the previous check are its evidence (plus any named in shots)."""
+    ev = list(dict.fromkeys(pending_shots + (shots or [])))
+    pending_shots.clear()
+    results.append({"no": no, "name": name, "how": how, "ok": bool(ok), "detail": detail, "shots": ev,
+                    "time": time.strftime("%H:%M:%S")})
+    print(("PASS " if ok else "FAIL ") + f"{no} {name} :: {detail}", flush=True)
+
+
+def dump():
+    for _ in range(3):
+        adb("shell uiautomator dump /sdcard/u.xml", 30)
+        x = adb("shell cat /sdcard/u.xml", 30)
+        if "<hierarchy" in x:
+            try:
+                root = ET.fromstring(x[x.index("<hierarchy"):])
+                out = []
+                sysbox = [n for n in root.iter("node") if n.get("package", "") != P and re.search(r"isn.t responding|沒有回應", n.get("text", ""))]
+                if sysbox:
+                    for w in root.iter("node"):
+                        if w.get("text", "") in ("Wait", "等待"):
+                            l, t, r, bt = map(int, re.findall(r"\d+", w.get("bounds")))
+                            print("emulator system box closed:", sysbox[0].get("text"))
+                            adb(f"shell input tap {(l + r) // 2} {(t + bt) // 2}")
+                            time.sleep(2)
+                            break
+                    continue
+                for n in root.iter("node"):
+                    b = re.findall(r"\d+", n.get("bounds", "[0,0][0,0]"))
+                    l, t, r, bt = map(int, b)
+                    out.append({"text": n.get("text", ""), "desc": n.get("content-desc", ""), "pkg": n.get("package", ""),
+                                "click": n.get("clickable") == "true", "cls": n.get("class", ""), "b": (l, t, r, bt),
+                                "checked": n.get("checked") == "true", "selected": n.get("selected") == "true",
+                                "enabled": n.get("enabled") != "false", "res": n.get("resource-id", "")})
+                return out
+            except Exception as e:
+                print("dump parse", e)
+        time.sleep(1)
+    return []
+
+
+def texts(nodes=None):
+    nodes = nodes if nodes is not None else dump()
+    return [n["text"] or n["desc"] for n in nodes if (n["text"] or n["desc"])]
+
+
+def find(pattern, nodes=None, exact=False):
+    nodes = nodes if nodes is not None else dump()
+    for n in nodes:
+        s = n["text"] or n["desc"]
+        if not s:
+            continue
+        if (s == pattern) if exact else re.search(pattern, s):
+            l, t, r, b = n["b"]
+            if r > l and b > t:
+                return n
+    return None
+
+
+def center(n):
+    l, t, r, b = n["b"]
+    return (l + r) // 2, (t + b) // 2
+
+
+def tap_xy(x, y):
+    adb(f"shell input tap {x} {y}")
+
+
+def tap(pattern, exact=False, scroll=True):
+    for i in range(8):
+        nodes = dump()
+        n = find(pattern, nodes, exact)
+        if n:
+            x, y = center(n)
+            # keep away from the bars: scroll a bit first if the target sits under them
+            if y < SB + 10 or y > H - NB - 10:
+                swipe_up(400) if y > H / 2 else swipe_down(400)
+                continue
+            tap_xy(x, y)
+            return True
+        if not scroll:
+            return False
+        swipe_up(700)
+    return False
+
+
+def swipe_up(dist=900):
+    y0 = int(H * 0.7)
+    adb(f"shell input swipe {W // 2} {y0} {W // 2} {max(y0 - dist, SB + 50)} 350")
+    time.sleep(0.8)
+
+
+def swipe_down(dist=900):
+    y0 = int(H * 0.3)
+    adb(f"shell input swipe {W // 2} {y0} {W // 2} {min(y0 + dist, H - NB - 50)} 350")
+    time.sleep(0.8)
+
+
+def to_top():
+    for _ in range(6):
+        swipe_down(1500)
+
+
+def wait_for(pattern, secs=15, exact=False):
+    end = time.time() + secs
+    while time.time() < end:
+        nodes = dump()
+        if find(pattern, nodes, exact):
+            return nodes
+        time.sleep(1)
+    return None
+
+
+def scroll_find(pattern):
+    """Look for text anywhere on the page by scrolling through it from the top."""
+    to_top()
+    for _ in range(10):
+        nodes = dump()
+        n = find(pattern, nodes)
+        if n:
+            return n
+        swipe_up(900)
+    return None
+
+
+def page_texts():
+    """All text on a scrolling page, top to bottom."""
+    to_top()
+    seen = []
+    last = None
+    for _ in range(12):
+        t = texts()
+        for s in t:
+            if s not in seen:
+                seen.append(s)
+        if t == last:
+            break
+        last = t
+        swipe_up(900)
+    return seen
+
+
+def bars_check(label, edge="both"):
+    """No text or button of the app may sit under the status bar or the three navigation buttons.
+    A scrolling page clips its content at the bars, so when scrolled to the top we check the top edge,
+    and when scrolled to the bottom we check the bottom edge (things half-scrolled out are clipped, not covered)."""
+    time.sleep(1.5)  # let a fling and the end-of-page stretch settle
+    bad = []
+    nodes = dump()
+    for n in nodes:
+        if n["pkg"] != P:
+            continue
+        if not (n["text"] or n["desc"] or n["click"]):
+            continue
+        l, t, r, b = n["b"]
+        if b - t < 2 or r - l < 2:
+            continue
+        if (edge in ("both", "top") and t < SB - 1) or (edge in ("both", "bottom") and b > H - NB + 1):
+            bad.append(f"「{(n['text'] or n['desc'] or n['cls'])[:12]}」{n['b']}")
+    return bad
+
+
+def bars_check_page(label):
+    to_top()
+    bad = bars_check(label, "top")
+    for _ in range(10):
+        swipe_up(900)
+    bad += bars_check(label, "bottom")
+    return bad
+
+
+def service_running():
+    out = adb(f"shell dumpsys activity services {P}")
+    return "DriveService" in out and "app=ProcessRecord" in out
+
+
+def overlay_shown():
+    out = adb("shell dumpsys window windows")
+    for block in out.split("Window #"):
+        if P in block and ("TYPE_APPLICATION_OVERLAY" in block or "ty=APPLICATION_OVERLAY" in block or "type=2038" in block or "ty=2038" in block):
+            if "isVisible=true" in block or "mViewVisibility=0x0" in block or "isOnScreen=true" in block:
+                return True
+    return False
+
+
+def overlay_pos_raw():
+    log = adb("logcat -d -s KaicheUI:I")
+    lines = [l for l in log.splitlines() if "overlay" in l]
+    return lines[-1] if lines else ""
+
+
+def overlay_pos():
+    log = adb("logcat -d -s KaicheUI:I")
+    lines = [l for l in log.splitlines() if "overlay" in l]
+    if not lines or "hidden" in lines[-1]:
+        return {}
+    pos = {}
+    for k, x, y in re.findall(r"(\w+)=(-?\d+),(-?\d+)(?![,\d])", lines[-1]):
+        pos[k] = (int(x), int(y))
+    m = re.search(r"box=(-?\d+),(-?\d+),(-?\d+),(-?\d+)", lines[-1])
+    if m:
+        pos["box"] = tuple(map(int, m.groups()))
+    m = re.search(r"wrapped=(\d+)", lines[-1])
+    pos["wrapped"] = int(m.group(1)) if m else 0
+    return pos
+
+
+_logn = [0]
+
+
+def clear_log():
+    os.makedirs("shots", exist_ok=True)
+    _logn[0] += 1
+    sh(f"adb logcat -d > shots/logcat_part{_logn[0]:02d}.txt")
+    adb("logcat -c")
+
+
+def said():
+    log = adb("logcat -d -s Kaiche:V")
+    return [l.split("SAY:", 1)[1].strip() for l in log.splitlines() if "SAY:" in l]
+
+
+def crashes():
+    log = adb("logcat -d -b crash")
+    return [l for l in log.splitlines() if P in l or "FATAL" in l]
+
+
+def start_main():
+    # back to the main screen even when another page of the app (with a dialog) is on top
+    if "Not Responding" in focus():
+        settle_sysui(90)
+    adb(f"shell am start -n {P}/.MainActivity -f 0x34000000")
+    time.sleep(3)
+
+
+def home():
+    adb("shell input keyevent KEYCODE_HOME")
+    time.sleep(2)
+
+
+def geo(lon, lat):
+    adb(f"emu geo fix {lon:.6f} {lat:.6f}")
+
+
+def drive(points, every=1.0, on_step=None):
+    """One GPS fix a second, like a phone. Long checks must run in the background (Bg) so the car never stalls;
+    if a step still runs late, the pace restarts from there instead of rushing fixes out (which would look like a GPS jump)."""
+    t0 = time.time()
+    k0 = 0
+    for i, (lon, lat) in enumerate(points):
+        geo(lon, lat)
+        if on_step:
+            on_step(i)
+        due = t0 + (i + 1 - k0) * every
+        if time.time() - due > 2 * every:
+            t0, k0 = time.time(), i + 1
+            continue
+        time.sleep(max(0.05, due - time.time()))
+
+
+import threading as _th
+
+
+class Bg:
+    """Runs a slow screen check in the background while the car keeps driving; one at a time."""
+
+    def __init__(self):
+        self.t = None
+
+    def busy(self):
+        return self.t is not None and self.t.is_alive()
+
+    def run(self, fn):
+        if self.busy():
+            return False
+        self.t = _th.Thread(target=fn, daemon=True)
+        self.t.start()
+        return True
+
+    def wait(self, secs=60):
+        if self.t:
+            self.t.join(secs)
+
+
+def line_south(lat0, lon0, start_m, step_m, n):
+    return [(lon0, lat0 + (start_m - i * step_m) / 111320.0) for i in range(n)]
+
+
+def line_north(lat0, lon0, start_m, step_m, n):
+    return [(lon0, lat0 - (start_m - i * step_m) / 111320.0) for i in range(n)]
+
+
+def type_into(pattern_hint, text):
+    n = find(pattern_hint)
+    if not n:
+        return False
+    tap_xy(*center(n))
+    time.sleep(0.5)
+    adb("shell input keyevent KEYCODE_MOVE_END")
+    for _ in range(60):
+        adb("shell input keyevent KEYCODE_DEL")
+    adb(f"shell input text '{text}'")
+    adb("shell input keyevent KEYCODE_BACK")   # close the keyboard
+    time.sleep(0.5)
+    return True
+
+
+def bar_sizes():
+    global W, H, SB, NB
+    m = re.search(r"Override size: (\d+)x(\d+)", adb("shell wm size")) or re.search(r"(\d+)x(\d+)", adb("shell wm size"))
+    if m:
+        W, H = int(m.group(1)), int(m.group(2))
+    out = adb("shell dumpsys window")
+    sb, nb = [], []
+    for line in out.splitlines():
+        if "statusBars" in line or "navigationBars" in line:
+            for f in re.findall(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", line):
+                l, t, r, b = map(int, f)
+                if "statusBars" in line and t == 0 and 0 < b < H / 4:
+                    sb.append(b)
+                if "navigationBars" in line and b >= H - 5 and t > H / 2:
+                    nb.append(H - t)
+    print("bar lines:", [l.strip()[:160] for l in out.splitlines() if "statusBars" in l or "navigationBars" in l][:6], flush=True)
+    dens = int((re.search(r"(\d+)", adb("shell wm density").split(":")[-1]) or re.search("(420)", "420")).group(1))
+    SB = max(sb) if sb else round(24 * dens / 160)
+    NB = max(nb) if nb else round(48 * dens / 160)
+    print(f"screen {W}x{H} status bar {SB}px nav bar {NB}px", flush=True)
+
+
+def rects_hit(box, rects):
+    l, t, r, b = box
+    hits = []
+    for k, (L, T, R, B) in rects.items():
+        if l < R and r > L and t < B and b > T:
+            hits.append(k)
+    return hits
+
+
+def nav_rects():
+    log = adb("logcat -d -s FAKENAV:I")
+    out = {}
+    for k, a, b2, c, d in re.findall(r"rect (\w+) (\d+),(\d+),(\d+),(\d+)", log):
+        out[k] = (int(a), int(b2), int(c), int(d))
+    return out
+
+
+def overlay_box():
+    pos = overlay_pos()
+    return pos.get("box"), pos.get("wrapped", 0)
+
+
+
+def focus():
+    return adb("shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'")
+
+def settle_sysui(limit=150):
+    end = time.time() + limit
+    good = 0
+    restarted = 0
+    while time.time() < end:
+        f = focus()
+        stuck = "Not Responding" in f or "Application Error" in f
+        if stuck:
+            good = 0
+            print("emulator System UI stuck:", f.strip().splitlines()[0][:160])
+            dump()   # taps Wait on the box if it shows
+            if restarted < 2:
+                adb("root"); time.sleep(3); adb("wait-for-device")
+                adb("shell pkill -f com.android.systemui")
+                restarted += 1
+                time.sleep(15)
+        else:
+            good += 1
+            if good >= 4:
+                print("emulator System UI ready")
+                return True
+        time.sleep(3)
+    print("emulator System UI not ready after", limit, "s")
+    return False
+
+
+
+# ====================================================================== real roads and real data
+import json as _json
+import urllib.request as _ur
+
+MOCK = "http://127.0.0.1:8765"
+
+
+def ctl(path, obj=None):
+    """Tell the stand-in TDX/CWA server what to do (add test events, slow a section, answer 429 ...)."""
+    data = _json.dumps(obj if obj is not None else {}, ensure_ascii=False).encode("utf-8")
+    try:
+        return _ur.urlopen(_ur.Request(MOCK + path, data=data, method="POST"), timeout=10).read().decode()
+    except Exception as e:
+        print("ctl", path, e)
+        return ""
+
+
+def mock_log():
+    try:
+        with open("tdx_requests.log", encoding="utf-8") as f:
+            return f.read().splitlines()
+    except Exception:
+        return []
+
+
+def setprop(k, v):
+    adb(f"shell setprop debug.kaiche.{k} '{v}'")
+
+
+R = 6371000.0
+
+
+def dist(a, b):
+    """a, b = (lat, lon); metres."""
+    p1, p2 = math.radians(a[0]), math.radians(b[0])
+    dp, dl = p2 - p1, math.radians(b[1] - a[1])
+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * R * math.asin(min(1, math.sqrt(h)))
+
+
+def bearing(a, b):
+    p1, p2 = math.radians(a[0]), math.radians(b[0])
+    dl = math.radians(b[1] - a[1])
+    y = math.sin(dl) * math.cos(p2)
+    x = math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl)
+    return (math.degrees(math.atan2(y, x)) + 360) % 360
+
+
+def angdiff(a, b):
+    d = abs(a - b) % 360
+    return 360 - d if d > 180 else d
+
+
+def move(a, brg, m):
+    d = m / R
+    b = math.radians(brg)
+    p1, l1 = math.radians(a[0]), math.radians(a[1])
+    p2 = math.asin(math.sin(p1) * math.cos(d) + math.cos(p1) * math.sin(d) * math.cos(b))
+    l2 = l1 + math.atan2(math.sin(b) * math.sin(d) * math.cos(p1), math.cos(d) - math.sin(p1) * math.sin(p2))
+    return (math.degrees(p2), math.degrees(l2))
+
+
+def seg_dist(p, a, b):
+    """Distance from p to segment a-b in metres, and t along it."""
+    k = math.cos(math.radians(p[0])) * 111320.0
+    m = 110540.0
+    ax, ay = (a[1] - p[1]) * k, (a[0] - p[0]) * m
+    bx, by = (b[1] - p[1]) * k, (b[0] - p[0]) * m
+    dx, dy = bx - ax, by - ay
+    l2 = dx * dx + dy * dy
+    t = 0.0 if l2 < 1e-6 else max(0.0, min(1.0, -(ax * dx + ay * dy) / l2))
+    return math.hypot(ax + t * dx, ay + t * dy), t
+
+
+def poly_len(pts):
+    return sum(dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
+
+
+def poly_at(pts, m):
+    """Point m metres along a polyline, and the road's bearing there."""
+    for i in range(len(pts) - 1):
+        d = dist(pts[i], pts[i + 1])
+        if m <= d or i == len(pts) - 2:
+            t = 0 if d < 0.01 else min(1, m / d)
+            return (pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t), bearing(pts[i], pts[i + 1])
+        m -= d
+    return pts[-1], bearing(pts[-2], pts[-1])
+
+
+def locate(pts, p):
+    """Where p lies against the polyline: (metres along, metres off, bearing there)."""
+    best = None
+    acc = 0.0
+    for i in range(len(pts) - 1):
+        d, t = seg_dist(p, pts[i], pts[i + 1])
+        L = dist(pts[i], pts[i + 1])
+        if best is None or d < best[1]:
+            best = (acc + t * L, d, bearing(pts[i], pts[i + 1]))
+        acc += L
+    return best
+
+
+def sample(pts, kmh, from_m=0.0, to_m=None, stops=None):
+    """GPS fixes once a second along the road at kmh; stops = {metres: seconds standing still}."""
+    L = poly_len(pts)
+    to_m = L if to_m is None else min(to_m, L)
+    out = []
+    m = from_m
+    stops = dict(stops or {})
+    step = kmh / 3.6
+    while m <= to_m:
+        p, _ = poly_at(pts, m)
+        out.append((p[1], p[0]))   # (lon, lat) for geo()
+        for s in list(stops):
+            if s <= m:
+                out += [(p[1], p[0])] * stops.pop(s)
+        m += step
+    return out
+
+
+class Shapes:
+    """TDX section shapes (real), to build drives along real 國道 / 省道 / 快速道路 and find which way they run."""
+
+    def __init__(self, files):
+        self.secs = {}
+        for f, pre in files:
+            try:
+                d = _json.load(open(f, encoding="utf-8"))
+            except Exception as e:
+                print("shapes", f, e)
+                continue
+            for s in d.get("SectionShapes", []):
+                g = s.get("Geometry", "")
+                pts = []
+                for part in re.findall(r"\(([^()]*)\)", g):
+                    for xy in part.split(","):
+                        v = xy.split()
+                        if len(v) >= 2:
+                            pts.append((float(v[1]), float(v[0])))
+                if len(pts) >= 2:
+                    self.secs[pre + s["SectionID"]] = pts
+        self.grid = {}
+        for sid, pts in self.secs.items():
+            for i in range(len(pts) - 1):
+                for c in {self.cell(pts[i]), self.cell(pts[i + 1])}:
+                    self.grid.setdefault(c, []).append((sid, i))
+
+    @staticmethod
+    def cell(p):
+        return (int(math.floor(p[0] / 0.004)), int(math.floor(p[1] / 0.004)))
+
+    def near(self, p):
+        c = self.cell(p)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                yield from self.grid.get((c[0] + dy, c[1] + dx), [])
+
+    def match(self, p, heading=None, maxd=30.0, maxang=40.0):
+        """Nearest piece of road at p (running the way of heading if given): (sid, i, dist, bearing)."""
+        best = None
+        for sid, i in self.near(p):
+            pts = self.secs[sid]
+            d, _ = seg_dist(p, pts[i], pts[i + 1])
+            if d > maxd:
+                continue
+            b = bearing(pts[i], pts[i + 1])
+            if heading is not None and angdiff(b, heading) > maxang:
+                continue
+            if best is None or d < best[2]:
+                best = (sid, i, d, b)
+        return best
+
+    def follow(self, p, heading, length):
+        """The road from p onwards the way of heading, carried on through the next sections, like the app does."""
+        m = self.match(p, heading)
+        if not m:
+            return None, []
+        sid, i, _, _ = m
+        pts = self.secs[sid]
+        _, t = seg_dist(p, pts[i], pts[i + 1])
+        out = [(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t)]
+        used = [sid]
+        k = i + 1
+        visited = {sid}
+        while True:
+            pts = self.secs[sid]
+            while k < len(pts) and poly_len(out) < length:
+                if dist(out[-1], pts[k]) > 0.5:
+                    out.append(pts[k])
+                k += 1
+            if poly_len(out) >= length or len(out) < 2:
+                break
+            e = out[-1]
+            inb = bearing(out[-2], out[-1])
+            best = None
+            for s2, j in self.near(e):
+                if s2 in visited:
+                    continue
+                q = self.secs[s2]
+                d, _ = seg_dist(e, q[j], q[j + 1])
+                if d > 35:
+                    continue
+                a = angdiff(bearing(q[j], q[j + 1]), inb)
+                if a > 55:
+                    continue
+                if best is None or a + d * 0.3 < best[0]:
+                    best = (a + d * 0.3, s2, j)
+            if not best:
+                break
+            _, sid, j = best
+            visited.add(sid)
+            used.append(sid)
+            k = j + 1
+            q = self.secs[sid]
+            while k < len(q) and locate([out[-2], out[-1]], q[k])[0] <= dist(out[-2], out[-1]) + 0.5:
+                k += 1
+        return used, out
+
+    def back(self, p, heading, length):
+        """Road leading up to p (driving the way of heading): walk the shapes backwards from p."""
+        m = self.match(p, heading)
+        if not m:
+            return []
+        sid, i, _, _ = m
+        pts = self.secs[sid]
+        _, t = seg_dist(p, pts[i], pts[i + 1])
+        out = [(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t)]
+        k = i
+        visited = {sid}
+        while True:
+            pts = self.secs[sid]
+            while k >= 0 and poly_len(out) < length:
+                if dist(out[-1], pts[k]) > 0.5:
+                    out.append(pts[k])
+                k -= 1
+            if poly_len(out) >= length or len(out) < 2:
+                break
+            e = out[-1]
+            inb = bearing(out[-2], out[-1])   # walking backwards
+            best = None
+            for s2, j in self.near(e):
+                if s2 in visited:
+                    continue
+                q = self.secs[s2]
+                d, _ = seg_dist(e, q[j], q[j + 1])
+                if d > 35:
+                    continue
+                a = angdiff(bearing(q[j + 1], q[j]), inb)
+                if a > 55:
+                    continue
+                if best is None or a + d * 0.3 < best[0]:
+                    best = (a + d * 0.3, s2, j)
+            if not best:
+                break
+            _, sid, j = best
+            visited.add(sid)
+            k = j
+        return list(reversed(out))
+
+
+def osrm(a, b, via=None):
+    """A real driving route between two points (lat, lon) from the public OSRM router; None when it can't be reached."""
+    pts = [a] + (via or []) + [b]
+    coords = ";".join(f"{p[1]:.6f},{p[0]:.6f}" for p in pts)
+    url = f"https://router.project-osrm.org/route/v1/driving/{coords}?overview=full&geometries=geojson"
+    for _ in range(3):
+        try:
+            d = _json.loads(_ur.urlopen(url, timeout=30).read().decode())
+            g = d["routes"][0]["geometry"]["coordinates"]
+            return [(c[1], c[0]) for c in g]
+        except Exception as e:
+            print("osrm", e)
+            time.sleep(3)
+    return None
+
+
+DIRW = {"東北": 45.0, "東南": 135.0, "西南": 225.0, "西北": 315.0, "北": 0.0, "東": 90.0, "南": 180.0, "西": 270.0}
+
+
+def dir_parse(t):
+    """Same reading of 拍攝方向 / Direction as the app (Dir.parse)."""
+    if not t:
+        return None
+    t = t.replace(" ", "").replace("　", "")
+    if re.search("雙向|相向|多向|雙線", t):
+        return None
+    W_ = "(東北|東南|西南|西北|東|西|南|北)"
+    found = []
+    for m in re.finditer(W_ + "(向|往|至|到)" + W_, t):
+        found.append(DIRW[m.group(3)])
+    if not found:
+        if "北上" in t: found.append(0.0)
+        if "南下" in t: found.append(180.0)
+        for m in re.finditer("往" + W_, t): found.append(DIRW[m.group(1)])
+    if not found:
+        for m in re.finditer(W_ + "(向|行|側|線)", t): found.append(DIRW[m.group(1)])
+    if not found:
+        m = re.match("^" + W_ + "$", t)
+        if m: found.append(DIRW[m.group(1)])
+    found = list(dict.fromkeys(found))
+    return found[0] if len(found) == 1 else None
+
+
+def cameras():
+    """The app's own camera list (警政署 open data shipped in the app)."""
+    import csv
+    out = []
+    with open("app/src/main/assets/cameras.csv", encoding="utf-8-sig") as f:
+        rows = list(csv.reader(f))
+    for r in rows[2:]:
+        try:
+            city, region, addr, dept, br, lon, lat, direct, lim = r[:9]
+            out.append({"city": city, "addr": addr, "dept": dept, "lat": float(lat), "lon": float(lon),
+                        "dir": dir_parse(direct), "dirtext": direct, "limit": int(re.sub(r"\D", "", lim) or 0)})
+        except Exception:
+            pass
+    return out
+
+
+def road_type(c):
+    a = c["addr"]
+    if c["city"].startswith("國道") or "國道公路警察" in c["dept"] or re.search(r"^(國道|國[0-9一二三四五六七八十]+號)|高速公路|中山高|北二高", a):
+        return "FREEWAY"
+    if re.search(r"快速道路|快速公路|台6[1-8]|臺6[1-8]|台7[2-8]|臺7[2-8]|台8[2-8]|臺8[2-8]|高架|環快|快速", a):
+        return "EXPRESSWAY"
+    return "GENERAL"
+
+
+# ---------------------------------------------------------------------- settings page helpers
+def open_settings(tab=None):
+    start_main()
+    to_top()
+    tap("^設定$", scroll=False)
+    wait_for("資料金鑰", 8)
+    if tab:
+        to_top()
+        tap("^" + tab + "$", scroll=False)
+        time.sleep(1)
+
+
+def switch_state(label):
+    n = scroll_find("^" + re.escape(label))
+    return (n["checked"] if n else None), n
+
+
+def set_switch(label, on):
+    st, n = switch_state(label)
+    if n is None:
+        return False
+    if st != on:
+        tap_xy(*center(n))
+        time.sleep(0.8)
+        st2, _ = switch_state(label)
+        return st2 == on
+    return True
+
+
+def num_near(label):
+    """The number box on the same row as label."""
+    lab = scroll_find(label)
+    if not lab:
+        return None, None
+    nodes = dump()
+    lab = find(label, nodes)
+    if not lab:
+        return None, None
+    ly = (lab["b"][1] + lab["b"][3]) // 2
+    boxes = [n for n in nodes if "EditText" in n["cls"] and n["b"][1] - 20 <= ly <= n["b"][3] + 20]
+    return lab, boxes
+
+
+def set_num(box, value):
+    tap_xy(*center(box))
+    time.sleep(0.4)
+    adb("shell input keyevent KEYCODE_MOVE_END")
+    for _ in range(8):
+        adb("shell input keyevent KEYCODE_DEL")
+    if value != "":
+        adb(f"shell input text '{value}'")
+    adb("shell input keyevent KEYCODE_BACK")
+    time.sleep(0.6)
+
+
+def ui_log(pattern):
+    return [l for l in adb("logcat -d -s KaicheUI:I").splitlines() if re.search(pattern, l)]
+
+
+def kaiche_log(pattern):
+    return [l for l in adb("logcat -d -s Kaiche:V").splitlines() if re.search(pattern, l)]
+
+
+def tts():
+    """Sentences the speech engine was actually asked to say (with the volume used)."""
+    return [m.group(2) for m in re.finditer(r"TTS vol=(\d+): (.*)", adb("logcat -d -s Kaiche:I"))]
+
+
+def tts_vol():
+    return [int(m.group(1)) for m in re.finditer(r"TTS vol=(\d+): ", adb("logcat -d -s Kaiche:I"))]
+
+
+def top_activity():
+    return adb("shell dumpsys activity activities | grep -E 'topResumedActivity'")
+
+
+def notif_shade_has(pattern):
+    adb("shell cmd statusbar expand-notifications")
+    time.sleep(2)
+    n = find(pattern)
+    shot("通知列")
+    adb("shell cmd statusbar collapse")
+    time.sleep(1)
+    return n
+
+
+def edit_below(label):
+    """The text box right under a label (e.g. the Client Id box under 「Client Id」)."""
+    nodes = dump()
+    lab = find("^" + label + "$", nodes)
+    if not lab:
+        lab = scroll_find("^" + label + "$")
+        nodes = dump()
+        lab = find("^" + label + "$", nodes)
+    if not lab:
+        return None
+    boxes = sorted([n for n in nodes if "EditText" in n["cls"] and n["b"][1] >= lab["b"][1]], key=lambda n: n["b"][1])
+    return boxes[0] if boxes else None
+
+
+def type_box(box, text):
+    if not box:
+        return False
+    tap_xy(*center(box))
+    time.sleep(0.5)
+    adb("shell input keyevent KEYCODE_MOVE_END")
+    for _ in range(70):
+        adb("shell input keyevent KEYCODE_DEL")
+    if text:
+        adb(f"shell input text '{text}'")
+    adb("shell input keyevent KEYCODE_BACK")
+    time.sleep(0.5)
+    return True

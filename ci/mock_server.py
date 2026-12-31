@@ -69,7 +69,7 @@ class H(BaseHTTPRequestHandler):
                 elif u.path == "/ctl/live":
                     state["live"] = json.loads(raw or "{}")
                 elif u.path == "/ctl/cwa":
-                    state["cwa"] = {"rain": [], "obs": [], "warn": []}
+                    state["cwa"] = {"rain": [], "obs": [], "warn": [], "nofc": []}
                     state["cwa"].update(json.loads(raw or "{}"))
                 elif u.path == "/ctl/reset":
                     state.update({"extra_events": [], "fail429": 0, "live": {}, "cwa": {"rain": [], "obs": [], "warn": []}})
@@ -150,6 +150,10 @@ class H(BaseHTTPRequestHandler):
                         l.setdefault("hazardConditions", {}).setdefault("hazards", []).append(hz); break
                 else:
                     locs.append({"locationName": w["county"], "hazardConditions": {"hazards": [hz]}})
+        if ds == "F-D0047-089":
+            drop = set(c.get("nofc", []))
+            for L in rec.get("Locations", []):
+                L["Location"] = [x for x in L.get("Location", []) if x.get("LocationName") not in drop]
         if ds == "F-D0047-089" and "LocationName" in q:
             want = set(q["LocationName"][0].split(","))
             for L in rec.get("Locations", []):

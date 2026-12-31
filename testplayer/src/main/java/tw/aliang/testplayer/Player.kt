@@ -62,6 +62,7 @@ object Player {
 
     fun start(from: String) {
         if (playing) return
+        if (mode() == "2") { Log.i("TESTPLAYER", "refuses to play ($from)"); return }
         playing = true
         Log.i("TESTPLAYER", "PLAY from $from")
         session?.setPlaybackState(state(PlaybackState.STATE_PLAYING))
@@ -103,9 +104,11 @@ object Player {
     }
 
     /** Like some real apps: ignore a play button pressed while the app is closed (set on the test phone with setprop). */
-    fun ignoresClosedPlay(): Boolean = try {
-        Runtime.getRuntime().exec(arrayOf("getprop", "debug.testplayer.ignore")).inputStream.bufferedReader().readText().trim() == "1"
-    } catch (e: Exception) { false }
+    private fun mode(): String = try {
+        Runtime.getRuntime().exec(arrayOf("getprop", "debug.testplayer.ignore")).inputStream.bufferedReader().readText().trim()
+    } catch (e: Exception) { "" }
+    /** 1 = ignores the play button while closed (like some apps); 2 = never plays at all (broken app / nothing to play). */
+    fun ignoresClosedPlay(): Boolean = mode() == "1" || mode() == "2"
 }
 
 class PlayerActivity : Activity() {

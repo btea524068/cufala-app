@@ -66,6 +66,7 @@ class Overlay(private val ctx: Context) {
         sb.append("bubble=${if (bubble.isShown) 1 else 0} ")
         if (camRow.isShown) sb.append("cam=${camTv.text.toString().replace(' ', '_')} limit=${limitTv.text} ")
         if (DriveState.overspeed) sb.append("over=1 ")
+        sb.append("border=$borderName ")
         sb.append("music=${if (musicRow.isShown) 1 else 0} alpha=${lp?.alpha?.let { Math.round(it * 100) } ?: 100} size=${prefs.floatSize} ")
         sb.append("wrapped=$wrapped")
         val t = sb.toString().trim()
@@ -94,6 +95,7 @@ class Overlay(private val ctx: Context) {
         refresh()
     }
 
+    private var borderName = "none"
     fun hide() { root?.let { try { wm.removeView(it) } catch (e: Exception) { } }; root = null; lastPos = ""; android.util.Log.i("KaicheUI", "overlay hidden") }
 
     fun rebuild() { hide(); show() }
@@ -237,6 +239,7 @@ class Overlay(private val ctx: Context) {
         card.visibility = if (showCard) View.VISIBLE else View.GONE
         bubble.text = "${s.speed}\nkm/h"
         bubble.background = round(panel, 999f, dp(3f), if (border == Color.TRANSPARENT) panel else border)
+        borderName = when { over -> if (flash) "red" else "darkred"; s.camDist != null -> "orange"; alert != null -> "blue"; else -> "none" }
         card.background = round(if (over) Color.parseColor("#F05A1416") else panel, dp(14f).toFloat(), dp(if (over || s.camDist != null) 3f else 0f), border)
         speedTv.text = "${s.speed}"
         speedTv.setTextColor(if (over) Color.parseColor("#FF8A8A") else Color.WHITE)
