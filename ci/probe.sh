@@ -1,17 +1,25 @@
 #!/bin/bash
-# Can the test machine read real TDX road data without a key, CWA weather with the test key, and real driving routes?
+# Where can the test machine read REAL road data without a TDX key? (高公局、公路局、警廣 open data)
 mkdir -p probe_out; cd probe_out
-bash ../ci/capture_data.sh
-code=$(curl -s -m 30 -o osrm.json -w "%{http_code}" "https://router.project-osrm.org/route/v1/driving/120.5418,24.0809;120.5385,24.0780?overview=full&geometries=geojson")
-echo "osrm $code $(stat -c %s osrm.json)" | tee -a index.txt
-cp tdx_real/capture.txt . 2>/dev/null
-for f in tdx_real/*.json; do s=$(stat -c %s $f); head -c 3000 $f > $(basename $f).head; done
-python3 - <<'PY'
-import json,glob
-for f in glob.glob('tdx_real/*.json'):
-    try:
-        d=json.load(open(f)); print(f, {k:(len(v) if isinstance(v,(list,dict)) else v) for k,v in d.items()} if isinstance(d,dict) else type(d))
-    except Exception as e: print(f, 'not json', e)
-PY
-rm -rf tdx_real
+try() { code=$(curl -s -L -m 60 -o "$1" -w "%{http_code} %{content_type}" --compressed "$2"); echo "$1 <- $2 -> $code $(stat -c %s "$1" 2>/dev/null)" | tee -a index.txt; head -c 2500 "$1" > "$1.head"; }
+H=https://tisvcloud.freeway.gov.tw/history/motc20
+try f_section.xml $H/Section.xml
+try f_shape.xml $H/SectionShape.xml
+try f_live.xml $H/LiveTraffic.xml
+try f_link.xml $H/SectionLink.xml
+try f_news.xml $H/News.xml
+try f_cms.xml $H/CMS.xml
+try f_root.html $H/
+try f_incident.xml https://tisvcloud.freeway.gov.tw/history/motc20/LiveEvent.xml
+try f_hist.html https://tisvcloud.freeway.gov.tw/history/
+T=https://thbapp.thb.gov.tw/opendata
+try h_root.html $T/
+try h_section.xml $T/section/info/SectionInfo.xml
+try h_shape.xml $T/section/shape/SectionShape.xml
+try h_live.xml $T/section/livetrafficdata/LiveTrafficList.xml
+try h_shape2.xml https://thbapp.thb.gov.tw/opendata/section1/SectionShape.xml
+try pbs.json "https://od.moi.gov.tw/MOI/v1/pbs"
+try pbs2.json "https://data.moi.gov.tw/MoiOD/System/DownloadFile.aspx?DATA=36384FA8-FACF-432E-BB5B-5F015E7BC1BE"
+try dg.json "https://data.gov.tw/api/v2/rest/dataset/?q=%E5%8D%B3%E6%99%82%E8%B7%AF%E6%B3%81%E4%BA%8B%E4%BB%B6&limit=20"
+try dg2.json "https://data.gov.tw/api/v2/rest/dataset/?q=SectionShape&limit=20"
 ls -la
