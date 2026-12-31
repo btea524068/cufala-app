@@ -110,6 +110,7 @@ record("A2", "桌面名稱「粗發啦！」、圖示是「粗發」LOGO", "讀�
        bool(_label and _label.group(1) == "粗發啦！" and _adaptive),
        f"名稱「{_label.group(1) if _label else '?'}」；自適應圖示（前景、背景、深色主題單色）={_adaptive}；解析度 {','.join(d for d in _dens if d != '65534')} 加向量版")
 geo(121.2190, 25.0620)   # 大園
+lib.START_ON_PERMS[0] = True
 start_main()
 nodes = wait_for("權限設定", 15)
 shot("首次開啟_權限頁")
@@ -180,6 +181,13 @@ if b:
 time.sleep(3)
 shot("懸浮視窗權限_系統設定頁")
 in_settings = "com.android.settings" in top_activity()
+hint = ui_log("toast 在清單裡點「粗發啦！」")
+# Android 11 and later open the list of all apps: find 粗發啦！ in it, like a person would
+if not any("Switch" in n["cls"] for n in dump()):
+    item = scroll_find("^粗發啦！$")
+    if item:
+        tap_xy(*center(item)); time.sleep(2)
+        shot("懸浮視窗權限_粗發啦的開關")
 sw = None
 for _ in range(3):
     nodes = dump()
@@ -194,7 +202,7 @@ back_to_app()
 time.sleep(1)
 allowed = "allow" in adb(f"shell appops get {P} SYSTEM_ALERT_WINDOW").lower()
 record("B2", "顯示在其他應用程式上層：按「去開啟」跳到系統設定頁，開好回來打勾", "按「去開啟」，在系統設定頁打開開關，按返回",
-       b is not None and in_settings and allowed, f"跳到系統設定={in_settings}，開好={allowed}")
+       b is not None and in_settings and allowed, f"跳到系統設定={in_settings}，提示「在清單裡點粗發啦！」={bool(hint)}，開好={allowed}")
 
 # B3 notifications
 b = go_button_for(perm_names["B3"])
@@ -252,10 +260,12 @@ ai = top_activity()
 record("B6", "「應用程式資訊」跳到這個 App 的系統資訊頁", "按「應用程式資訊」", n is not None and "com.android.settings" in ai, ai.strip()[:100])
 back_to_app()
 t = texts()
-record("B12a", "全部開好後，權限頁每一項打勾、按鈕變「完成」", "權限都開了回到權限頁", len([s for s in page_texts() if s == "✓ 已開啟"]) == 5,
-       f"打勾 {len([s for s in page_texts() if s == '✓ 已開啟'])} 項")
+pt = page_texts()
+record("B12a", "全部開好後，權限頁每一項打勾、按鈕變「完成」", "權限都開了回到權限頁，從上捲到下", "去開啟" not in pt and "完成" in pt and "✓ 已開啟" in pt,
+       "每一項都是「✓ 已開啟」，最下面是「完成」" if "去開啟" not in pt else "還有「去開啟」：" + "、".join(pt[k - 2] for k, x in enumerate(pt) if x == "去開啟"))
 to_top()
 tap("^完成$", scroll=False)
+lib.START_ON_PERMS[0] = False
 time.sleep(2)
 t = main_texts()
 shot("全開_主畫面")

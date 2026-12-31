@@ -297,6 +297,14 @@ def start_main():
         settle_sysui(90)
     adb(f"shell am start -n {P}/.MainActivity -f 0x34000000")
     time.sleep(3)
+    if not START_ON_PERMS[0]:
+        nodes = dump()
+        if find("^權限設定$", nodes) and find("^(完成|先跳過，直接用)$", nodes):
+            n = find("^(完成|先跳過，直接用)$", nodes)
+            tap_xy(*center(n)); time.sleep(2)
+
+
+START_ON_PERMS = [False]   # True while a check wants to look at the permission page itself
 
 
 def home():

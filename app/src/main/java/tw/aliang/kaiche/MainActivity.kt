@@ -82,7 +82,7 @@ class MainActivity : Activity() {
         DriveState.appVisible = true; DriveState.changed()
         DriveState.listen(listener)
         // the permission page shows by itself only the very first time; after that it is never in the way
-        if (!prefs.bool("permShown", false)) renderPerms() else showMain()
+        if (!prefs.bool("permShown", false)) { prefs.put("permShown", true); renderPerms() } else if (onPermPage) renderPerms() else showMain()
         if (::map.isInitialized) map.onResume()
         main.post(previewTick)
     }
@@ -141,8 +141,11 @@ class MainActivity : Activity() {
                     requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 1)
                 } else appInfo()
             },
-            Perm("over", "顯示在其他應用程式上層", "讓懸浮小視窗能蓋在導航王上面。",
+            Perm("over", "顯示在其他應用程式上層", "讓懸浮小視窗能蓋在導航王上面。" +
+                    (if (Build.VERSION.SDK_INT >= 30) "\n按「去開啟」後手機會列出所有 App：點「粗發啦！」，再打開開關。" else ""),
                 "沒開：開導航王時看不到懸浮小視窗，提醒只用聲音", Settings.canDrawOverlays(this)) {
+                // Android 11 and later always open the list of all apps here, not this app's own switch
+                if (Build.VERSION.SDK_INT >= 30) toast(this, "在清單裡點「粗發啦！」，再打開開關")
                 go(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
             },
             Perm("noti", "通知", "開車時通知列會顯示「陪駕中」，系統比較不會把它關掉。",
