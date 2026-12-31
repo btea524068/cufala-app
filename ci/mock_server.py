@@ -72,7 +72,7 @@ class H(BaseHTTPRequestHandler):
                     state["cwa"] = {"rain": [], "obs": [], "warn": [], "nofc": []}
                     state["cwa"].update(json.loads(raw or "{}"))
                 elif u.path == "/ctl/reset":
-                    state.update({"extra_events": [], "fail429": 0, "live": {}, "cwa": {"rain": [], "obs": [], "warn": []}})
+                    state.update({"extra_events": [], "fail429": 0, "live": {}, "cwa": {"rain": [], "obs": [], "warn": [], "nofc": []}})
             return self.reply(200, {"ok": True})
         if u.path.endswith("/openid-connect/token"):
             f = parse_qs(raw)

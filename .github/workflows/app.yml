@@ -38,7 +38,7 @@ jobs:
         run: |
           bash ci/capture_data.sh
           nohup python3 ci/mock_server.py > mock_server.txt 2>&1 &
-          sleep 3; curl -s http://127.0.0.1:8765/ctl/reset; echo
+          sleep 3; curl -s -X POST http://127.0.0.1:8765/ctl/reset; echo
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

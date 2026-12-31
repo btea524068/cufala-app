@@ -66,7 +66,7 @@ class Brain(private val repo: DataRepo, private val prefs: Prefs, private val sp
                 lat == null -> "要有位置才知道前方路況"
                 (!moving || speedKmh < 5) && lines.isEmpty() -> "開動後顯示前方路況"
                 !repo.roadOk && repo.roadUpdated == 0L -> "路況資料還沒拿到"
-                lines.isEmpty() && repo.road.hasShapes && repo.road.pathAhead(lat, lon, heading!!, 300.0) == null ->
+                lines.isEmpty() && lon != null && heading != null && repo.road.hasShapes && repo.road.pathAhead(lat!!, lon, heading, 300.0) == null ->
                     "你在一般道路上，交通部只有國道、省道、快速道路的即時路況"
                 else -> "前方沒有狀況"
             }
