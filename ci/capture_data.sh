@@ -17,13 +17,14 @@ else
 fi
 for p in v1/Traffic/RoadEvent/LiveEvent/Freeway v1/Traffic/RoadEvent/LiveEvent/Highway v2/Road/Traffic/Live/Freeway v2/Road/Traffic/Live/Highway v2/Road/Traffic/SectionShape/Freeway v2/Road/Traffic/SectionShape/Highway; do
   n=$(echo $p | tr '/' '_').json
-  for t in 1 2 3; do
+  for t in 1 2 3 4 5 6; do
     code=$(curl -s -m 120 -o $n -w "%{http_code}" --compressed "${AUTH[@]}" "$B/$p?%24format=JSON")
     [ "$code" = 200 ] && break
-    sleep 10
+    # 429 = too many requests on this key: wait as TDX asks (about a minute) and try again
+    [ "$code" = 429 ] && sleep 65 || sleep 10
   done
   echo "TDX $p -> $code $(stat -c %s $n 2>/dev/null)" | tee -a capture.txt
-  sleep 3
+  sleep 5
 done
 K=rdec-key-123-45678-011121314
 C=https://opendata.cwa.gov.tw/api/v1/rest/datastore
