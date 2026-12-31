@@ -1,0 +1,153 @@
+package tw.aliang.kaiche.core
+
+data class CameraAhead(val cam: Camera, val distM: Double)
+
+/** Which level the driver says they are on, where an elevated road runs over a ground road. AUTO = not chosen. */
+enum class LevelChoice(val label: String) { AUTO("自動"), UPPER("高架/國道上"), LOWER("平面道路") }
+
+object Level {
+    /** +1 = upper level (elevated road, freeway), -1 = ground road, 0 = could be either. */
+    fun of(c: Camera): Int = when {
+        c.layer == Layer.UPPER -> 1
+        c.layer == Layer.LOWER -> -1
+        c.road == RoadType.FREEWAY -> 1
+        c.road == RoadType.GENERAL -> -1
+        else -> 0
+    }
+    fun word(c: Camera): String = when {
+        c.layer == Layer.UPPER -> "高架上"
+        c.layer == Layer.LOWER -> "平面道路"
+        c.road == RoadType.FREEWAY -> "國道上"
+        c.road == RoadType.GENERAL -> "平面道路"
+        else -> ""
+    }
+    fun allowed(c: Camera, choice: LevelChoice): Boolean = when (choice) {
+        LevelChoice.AUTO -> true
+        LevelChoice.UPPER -> of(c) >= 0
+        LevelChoice.LOWER -> of(c) <= 0
+    }
+}
+
+sealed class Alert {
+    abstract val speech: String
+    /**
+     * [others] are cameras on the other level of a two-level road at the same spot, said together with [c]
+     * while the driver has not said which level they are on.
+     */
+    data class CameraFirst(val c: CameraAhead, val others: List<Camera> = emptyList()) : Alert() {
+        override val speech get() = "前方${Speak.dist(c.distM)}測速照相" + Speak.limits(c.cam, others)
+    }
+    data class CameraSecond(val c: CameraAhead, val others: List<Camera> = emptyList()) : Alert() {
+        override val speech get() = "測速照相${Speak.dist(c.distM)}" + Speak.limits(c.cam, others)
+    }
+    data class Overspeed(val limit: Int, val speed: Int) : Alert() {
+        override val speech get() = "超速，限速$limit"
+    }
+}
+
+object Speak {
+    /** "，限速90" or, on a two-level road, "，高架上限速90，平面道路限速50". */
+    fun limits(cam: Camera, others: List<Camera>): String {
+        if (others.isEmpty()) return if (cam.limit > 0) "，限速${cam.limit}" else ""
+        return (listOf(cam) + others).distinctBy { Level.word(it) to it.limit }.joinToString("") { c ->
+            val w = Level.word(c).ifEmpty { "這條路" }
+            "，$w" + (if (c.limit > 0) "限速${c.limit}" else "有測速")
+        }
+    }
+
+    /** Round to a number that sounds natural when spoken: 1000 -> 1公里, 680 -> 700公尺. */
+    fun dist(m: Double): String = when {
+        m >= 950 -> { val km = Math.round(m / 100.0) / 10.0; (if (km == Math.floor(km)) km.toInt().toString() else km.toString()) + "公里" }
+        m >= 100 -> "${(Math.round(m / 100.0) * 100)}公尺"
+        else -> "${(Math.round(m / 10.0) * 10)}公尺"
+    }
+}
+
+/**
+ * Decides when to speak about speed cameras. Feed it GPS fixes in order.
+ * A camera counts as "ahead" when it sits within 35 m of the line the car is driving along,
+ * in front of the car, and (if it has a direction) watches the car's direction of travel.
+ */
+class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings = AlertSettings()) {
+    // camera id -> time it was announced; forgotten after 10 minutes so a return trip is announced again
+    private val first = HashMap<Int, Long>(); private val second = HashMap<Int, Long>()
+    private var lastOver = 0L
+    private var overSince = -1L
+    var current: CameraAhead? = null; private set
+    /** The camera after [current] within 5 km, for "下一支在 X 公里後". */
+    var next: CameraAhead? = null; private set
+    /** Driver's answer to "are you on the elevated road or the ground road". */
+    var level: LevelChoice = LevelChoice.AUTO
+        set(v) { field = v; justChosen = v != LevelChoice.AUTO }
+    private var justChosen = false
+    /** True while cameras on both levels (or a camera marked 高架/平面) are on the road ahead: show the level switch. */
+    var levelAsk = false; private set
+    private var lastLevelAsk = -10_000_000L
+    /** True only after the car has stayed over the limit for 3 seconds, so one jumpy GPS fix never counts as speeding. */
+    var overNow = false; private set
+
+    fun reset() { first.clear(); second.clear(); current = null; next = null; lastOver = 0; overSince = -1; overNow = false; levelAsk = false; level = LevelChoice.AUTO; lastLevelAsk = -10_000_000L }
+
+    fun maxFirst() = settings.firstM.values.maxOrNull() ?: 1000
+
+    /** Cameras ahead on the road the car is on, nearest first, within [range] metres. */
+    fun aheadAll(lat: Double, lon: Double, heading: Double, range: Double, checkDir: Boolean = true): List<CameraAhead> {
+        val out = ArrayList<CameraAhead>()
+        for (c in index.near(lat, lon, range)) {
+            val (along, cross) = Geo.alongCross(lat, lon, heading, c.lat, c.lon)
+            if (along < -15 || along > range) continue
+            // lateral tolerance grows a little with distance (curves)
+            val tol = 35.0 + along * 0.06
+            if (cross > tol) continue
+            if (checkDir && settings.sameDirectionOnly && c.heading != null && Geo.angleDiff(c.heading, heading) > 60) continue
+            out.add(CameraAhead(c, maxOf(0.0, along)))
+        }
+        out.sortBy { it.distM }
+        return out
+    }
+
+    /** Find the nearest camera ahead on the road the car is on (on the level the driver chose). */
+    fun ahead(lat: Double, lon: Double, heading: Double, speedKmh: Double): CameraAhead? =
+        aheadAll(lat, lon, heading, maxFirst() + 300.0).firstOrNull { Level.allowed(it.cam, level) }
+
+    /** Is there a doubt about which level the car is on (cameras on both levels, or one marked 高架/平面)? */
+    fun levelDoubt(lat: Double, lon: Double, heading: Double): Boolean {
+        val near = aheadAll(lat, lon, heading, maxFirst() + 300.0, checkDir = false)
+        if (near.any { it.cam.layer != Layer.ANY }) return true
+        val lv = near.map { Level.of(it.cam) }
+        return lv.contains(1) && lv.contains(-1)
+    }
+
+    /** Returns the alerts to speak for this fix (usually none). */
+    fun update(lat: Double, lon: Double, heading: Double, speedKmh: Double, nowMs: Long): List<Alert> {
+        val out = ArrayList<Alert>()
+        val a = ahead(lat, lon, heading, speedKmh)
+        current = a
+        next = aheadAll(lat, lon, heading, 5000.0).firstOrNull { Level.allowed(it.cam, level) && it.cam.id != a?.cam?.id && it.distM > (a?.distM ?: -1.0) + 50 }
+        val doubt = levelDoubt(lat, lon, heading)
+        if (doubt || justChosen) { lastLevelAsk = nowMs; justChosen = false }
+        // the switch stays up a little while after the doubt ends; the choice goes back to AUTO 3 minutes later
+        levelAsk = doubt || nowMs - lastLevelAsk < 30_000
+        if (!doubt && level != LevelChoice.AUTO && nowMs - lastLevelAsk > 180_000) level = LevelChoice.AUTO
+        // not told which level: say the cameras of both levels together, and judge speeding by the higher limit
+        val others = if (doubt && level == LevelChoice.AUTO && a != null)
+            aheadAll(lat, lon, heading, maxFirst() + 300.0).filter { it.cam.id != a.cam.id && Math.abs(it.distM - a.distM) < 300 && Level.of(it.cam) != Level.of(a.cam) }.map { it.cam }
+        else emptyList()
+        val lim = if (a == null) 0 else (others.map { it.limit } + a.cam.limit).maxOrNull() ?: 0
+        val over = lim > 0 && speedKmh > lim + settings.overKmh
+        if (!over) overSince = -1 else if (overSince < 0) overSince = nowMs
+        overNow = over && nowMs - overSince >= 3000
+        if (a == null || speedKmh < settings.minSpeedKmh) return out
+        first.entries.removeIf { nowMs - it.value > 600_000 }; second.entries.removeIf { nowMs - it.value > 600_000 }
+        val id = a.cam.id
+        val stack = listOf(a.cam) + others
+        val f = stack.maxOf { settings.firstM[it.road] ?: 500 }
+        val s = stack.maxOf { settings.secondM[it.road] ?: 0 }
+        if (a.distM <= f && id !in first && a.distM > s) { first[id] = nowMs; others.forEach { first[it.id] = nowMs }; out.add(Alert.CameraFirst(a, others)) }
+        else if (s > 0 && a.distM <= s && id !in second) { second[id] = nowMs; first[id] = nowMs; others.forEach { first[it.id] = nowMs; second[it.id] = nowMs }; out.add(Alert.CameraSecond(a, others)) }
+        if (overNow && a.distM <= f && nowMs - lastOver > 8000) {
+            lastOver = nowMs; out.add(Alert.Overspeed(lim, speedKmh.toInt()))
+        }
+        return out
+    }
+}
