@@ -43,8 +43,9 @@ pending_shots = []
 
 def shot(name):
     n_shot[0] += 1
-    fn = f"shots/{n_shot[0]:03d}_{name}.png"
-    sh(f"adb exec-out screencap -p > {fn}")
+    safe = re.sub(r"[\s/\\;:*?\"<>|'`$&()]+", "_", name).strip("_")   # a file name the shell and Windows both take
+    fn = f"shots/{n_shot[0]:03d}_{safe}.png"
+    sh(f"adb exec-out screencap -p > '{fn}'")
     pending_shots.append(os.path.basename(fn))
     return fn
 

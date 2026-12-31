@@ -2276,9 +2276,17 @@ if long_r:
     t_start = time.time()
     alive = []
 
+    place_log = {}
+
+    def read_places():
+        for ln in adb("logcat -d -v epoch -s Kaiche:I").splitlines():
+            m = re.match(r"\s*(\d+\.\d+).*?place (.+?) at [\d.]+,[\d.]+", ln)
+            if m:
+                place_log[float(m.group(1))] = m.group(2)
+
     def look_long(i, w):
         if i % 60 == 0:
-            memory(); alive.append(service_running())
+            memory(); alive.append(service_running()); read_places()
         if i % 300 == 150:
             start_main(); time.sleep(2)
             adb(f"shell am start -n {TP}/.FakeNavActivity")
@@ -2293,6 +2301,16 @@ if long_r:
         f.write("分鐘,記憶體MB\n")
         for t_, v in mem:
             f.write(f"{(t_ - t_start) / 60:.1f},{v}\n")
+    read_places()
+    pts = sorted(place_log.items())
+    gaps = [b[0] - a[0] for a, b in zip(pts, pts[1:])]
+    names = list(dict.fromkeys(v for _, v in pts))
+    with open("shots/所在地名紀錄.txt", "w", encoding="utf-8") as f:
+        for t_, v in pts:
+            f.write(time.strftime("%H:%M:%S", time.localtime(t_)) + "  " + v + "\n")
+    record("D4", "約每分鐘更新一次所在地名", "同一趟長途，記下每一次更新的時間和地名（完整紀錄在 所在地名紀錄.txt）",
+           len(pts) >= 25 and gaps and max(gaps) <= 95 and len(names) >= 3,
+           f"更新 {len(pts)} 次，間隔 {min(gaps):.0f}～{max(gaps):.0f} 秒，經過 {len(names)} 個地名，例如：{'、'.join(names[:4])}" if gaps else "沒有更新紀錄")
     wrong = w.wrong_alerts()
     record("M2", "連續開 30 分鐘以上不會停掉、記憶體不會一直漲", f"國道上照路來回連續開 {int(poly_len(long_r) / 1000)} 公里、時速 {kmh}（中間停 2 次），一直播歌、每 5 分鐘切回 App 再回導航，每分鐘記錄記憶體",
            mins >= 30 and all(alive) and service_running() and last <= m0 * 1.5 + 20, f"開了 {mins:.0f} 分鐘，陪駕一直在跑={all(alive)}；記憶體開始 {m0} MB、最高 {mx} MB、最後 {last} MB（每分鐘的數字在 記憶體.csv）")
