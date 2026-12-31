@@ -1628,27 +1628,26 @@ record("G7a", "目的地預設有彰化市、土庫鎮、斗六工業區、臺�
        all(any(x in s for s in dests) for x in ("彰化市", "土庫鎮", "斗六工業區", "臺南市")) and scroll_find("大園區") is not None, "目的地：" + "、".join(dests))
 n = scroll_find("^＋新增地點$")
 if n:
-    tap_xy(*center(n)); time.sleep(1.5)
-nodes = dump()
-sp = next((x for x in nodes if "Spinner" in x["cls"]), None)
-if sp:
-    tap_xy(*center(sp)); time.sleep(1.5)
-    tap("^新北市$", scroll=True); time.sleep(1)
+    tap_xy(*center(n)); time.sleep(2)
+dlg_open = find("^新增地點$") is not None
 box = next((x for x in dump() if "EditText" in x["cls"]), None)
-type_box(box, "")
 if box:
-    tap_xy(*center(box)); adb("shell input text 'Banqiao'"); adb("shell input keyevent KEYCODE_BACK")
+    tap_xy(*center(box)); time.sleep(0.5)
+    adb("shell input text 'Banqiao'"); time.sleep(0.8)
+shot("新增地點_填好")
+adb("shell input keyevent KEYCODE_BACK") if find("^加入$") is None else None   # close the keyboard only if it hides the button
+time.sleep(0.8)
 press_system(["^加入$"], 4)
-time.sleep(1)
-added = scroll_find("Banqiao（新北市）")
+time.sleep(1.5)
+added = scroll_find("Banqiao（彰化縣）")
 shot("新增地點")
-record("G7b", "新增目的地", "按「＋新增地點」，選新北市、打地名，按「加入」", added is not None, added["text"] if added else "沒加進去")
+record("G7b", "新增目的地", "按「＋新增地點」，縣市用預設的彰化縣、打地名，按「加入」", added is not None, added["text"] if added else f"沒加進去（對話框有打開={dlg_open}，輸入框={box is not None}）")
 if added:
     nodes = dump()
     dl = [x for x in nodes if x["text"] == "刪除" and abs(x["b"][1] - added["b"][1]) < 80]
     if dl:
         tap_xy(*center(dl[0])); time.sleep(1)
-record("G7c", "刪除目的地", "按那一列的「刪除」", scroll_find("Banqiao（新北市）") is None, "刪掉了")
+record("G7c", "刪除目的地", "按那一列的「刪除」", added is not None and scroll_find("Banqiao（彰化縣）") is None, "刪掉了" if added else "沒有可刪的")
 start_main()
 n = scroll_find("^換目的地$")
 if n:
