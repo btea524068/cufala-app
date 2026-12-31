@@ -97,14 +97,54 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
     /** True only after the car has stayed over the limit for 3 seconds, so one jumpy GPS fix never counts as speeding. */
     var overNow = false; private set
 
-    fun reset() { first.clear(); second.clear(); current = null; next = null; lastOver = 0; overSince = -1; overNow = false; levelAsk = false; level = LevelChoice.AUTO; lastLevelAsk = -10_000_000L }
+    fun reset() { first.clear(); second.clear(); track.clear(); current = null; next = null; lastOver = 0; overSince = -1; overNow = false; levelAsk = false; level = LevelChoice.AUTO; lastLevelAsk = -10_000_000L }
 
     fun maxFirst() = settings.firstM.values.maxOrNull() ?: 1000
 
     /** Cameras ahead on the road the car is on, nearest first, within [range] metres. */
+    // the car's last positions, to see how much it is turning (roads without TDX shapes: city streets)
+    private val track = ArrayDeque<DoubleArray>()
+
+    /** Degrees of turn per metre over the last ~200 m driven (+ = right), 0 when unknown or too jumpy. */
+    fun turnRate(): Double {
+        if (track.size < 3) return 0.0
+        var dist = 0.0
+        for (i in 1 until track.size) dist += Geo.dist(track[i - 1][0], track[i - 1][1], track[i][0], track[i][1])
+        if (dist < 80) return 0.0
+        var d = track.last()[2] - track.first()[2]
+        while (d > 180) d -= 360; while (d < -180) d += 360
+        val k = d / dist
+        return if (Math.abs(k) > 0.15) 0.0 else k     // sharper than that is a corner, not a bend
+    }
+
+    private fun remember(lat: Double, lon: Double, heading: Double) {
+        val l = track.lastOrNull()
+        if (l != null && Geo.dist(l[0], l[1], lat, lon) < 10) return
+        track.addLast(doubleArrayOf(lat, lon, heading))
+        var dist = 0.0
+        for (i in track.size - 1 downTo 1) dist += Geo.dist(track[i - 1][0], track[i - 1][1], track[i][0], track[i][1])
+        while (track.size > 2 && dist > 220) {
+            dist -= Geo.dist(track[0][0], track[0][1], track[1][0], track[1][1]); track.removeFirst()
+        }
+    }
+
+    /** Where the car is heading if it keeps turning as it is now: a line of points every 25 m. */
+    private fun arc(lat: Double, lon: Double, heading: Double, range: Double, k: Double): Path {
+        val n = (range / 25).toInt() + 1
+        val la = DoubleArray(n + 1); val lo = DoubleArray(n + 1); val cum = DoubleArray(n + 1)
+        la[0] = lat; lo[0] = lon; var h = heading
+        for (i in 1..n) {
+            val (a, b) = Geo.move(la[i - 1], lo[i - 1], h + k * 12.5, 25.0); la[i] = a; lo[i] = b
+            cum[i] = cum[i - 1] + 25; h += k * 25
+        }
+        return Path(la, lo, cum, emptyList(), List(n + 1) { "" })
+    }
+
     fun aheadAll(lat: Double, lon: Double, heading: Double, range: Double, checkDir: Boolean = true): List<CameraAhead> {
         val out = ArrayList<CameraAhead>()
         val path = try { road?.invoke(lat, lon, heading, range) } catch (e: Exception) { null }
+        val k = turnRate()
+        val bend = if (k != 0.0) arc(lat, lon, heading, range, k) else null
         for (c in index.near(lat, lon, range)) {
             // along the road the car is on (bends included)
             val h = path?.locate(c.lat, c.lon)
@@ -114,13 +154,18 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
             }
             // straight ahead: only where the road ahead isn't known (roads without shapes, or past a fork), so a
             // camera on another road the car isn't on is never announced
-            val (along, cross) = Geo.alongCross(lat, lon, heading, c.lat, c.lon)
+            val (along0, cross0) = Geo.alongCross(lat, lon, heading, c.lat, c.lon)
+            // on a street that bends gently, follow the bend the car is in now
+            val bh = bend?.locate(c.lat, c.lon)
+            val along = if (bh != null && bh.off < cross0) bh.along else along0
+            val cross = if (bh != null && bh.off < cross0) bh.off else cross0
+            val roadDir = if (bh != null && bh.off < cross0) bh.bearing else heading
             if (along < -15 || along > range) continue
-            if (path != null && along <= path.length) continue
-            // lateral tolerance grows a little with distance (curves)
+            if (path != null && along0 <= path.length) continue
+            // lateral tolerance grows a little with distance
             val tol = 35.0 + along * 0.06
             if (cross > tol) continue
-            if (checkDir && settings.sameDirectionOnly && c.heading != null && Geo.angleDiff(c.heading, heading) > 60) continue
+            if (checkDir && settings.sameDirectionOnly && c.heading != null && Geo.angleDiff(c.heading, roadDir) > 60) continue
             out.add(CameraAhead(c, maxOf(0.0, along)))
         }
         out.sortBy { it.distM }
@@ -142,6 +187,7 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
     /** Returns the alerts to speak for this fix (usually none). */
     fun update(lat: Double, lon: Double, heading: Double, speedKmh: Double, nowMs: Long): List<Alert> {
         val out = ArrayList<Alert>()
+        remember(lat, lon, heading)
         val a = ahead(lat, lon, heading, speedKmh)
         current = a
         next = aheadAll(lat, lon, heading, 5000.0).firstOrNull { Level.allowed(it.cam, level) && it.cam.id != a?.cam?.id && it.distM > (a?.distM ?: -1.0) + 50 }
