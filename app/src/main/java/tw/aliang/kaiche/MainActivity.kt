@@ -95,6 +95,7 @@ class MainActivity : Activity() {
     }
 
     /** Before the drive starts, the screen still shows weather, road and the map around the phone. */
+    private var placeAt: Pair<Double, Double>? = null
     private val previewTick = object : Runnable {
         override fun run() {
             if (!DriveState.running) bg.execute {
@@ -105,6 +106,16 @@ class MainActivity : Activity() {
                     if (loc != null) {
                         DriveState.lat = loc.latitude; DriveState.lon = loc.longitude
                         DriveState.cams = repo.cameras.near(loc.latitude, loc.longitude, 3000.0)
+                        // the place under the speed follows the phone before the drive too (not where the last drive ended)
+                        val moved = placeAt?.let { tw.aliang.kaiche.core.Geo.dist(it.first, it.second, loc.latitude, loc.longitude) > 500 } ?: true
+                        if (moved) {
+                            val name = try {
+                                @Suppress("DEPRECATION")
+                                val a = android.location.Geocoder(this@MainActivity, java.util.Locale.TAIWAN).getFromLocation(loc.latitude, loc.longitude, 1)?.firstOrNull()
+                                if (a == null) "" else listOfNotNull(a.adminArea, a.subAdminArea ?: a.locality, a.thoroughfare).distinct().joinToString("")
+                            } catch (e: Exception) { "" }
+                            if (name.isNotEmpty()) { DriveState.place = name; placeAt = loc.latitude to loc.longitude; android.util.Log.i(DataRepo.TAG, "place $name (before the drive)") }
+                        }
                     }
                     preview.run(loc?.latitude, loc?.longitude, null, 0, if (!hasLoc()) "沒有位置權限" else "還沒定位")
                 } catch (e: Exception) { android.util.Log.w(DataRepo.TAG, "preview: $e") }
@@ -422,10 +433,11 @@ class MainActivity : Activity() {
                 setPadding(0, ui.dp(8), 0, 0)
                 for ((label, value) in row) addView(ui.v(10) {
                     background = ui.round(C.card2, 12f)
-                    layoutParams = ui.lp(0, -1, 1f, end = 8)
+                    // a cell alone on the last row sizes to its own text (filling a row that has no other cell made it 1 px tall)
+                    layoutParams = ui.lp(0, if (row.size == 1) -2 else -1, 1f, end = 8)
                     addView(ui.t(label, 12f, C.sub)); addView(ui.t(value, 16f, bold = true))
                 })
-                if (row.size == 1) addView(ui.v { layoutParams = ui.lp(0, 1, 1f) })
+                if (row.size == 1) addView(ui.v { layoutParams = ui.lp(0, 0, 1f) })
             })
         }
         destTv.text = "目的地：" + (prefs.dest()?.substringAfter("|") ?: "沒選（看家和前方）")
