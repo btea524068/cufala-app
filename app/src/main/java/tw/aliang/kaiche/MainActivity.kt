@@ -327,16 +327,25 @@ class MainActivity : Activity() {
             runBtn = ui.btn("開始陪駕", C.green, Color.parseColor("#0B1A10")) {
                 if (DriveState.running) DriveService.stop(this@MainActivity) else startDrive()
                 main.postDelayed({ update() }, 600)
-            }.apply { textSize = 20f; layoutParams = ui.lp(top = 14); setPadding(0, ui.dp(18), 0, ui.dp(18)) }
-            addView(runBtn)
+            }.apply { textSize = 20f; setPadding(0, ui.dp(18), 0, ui.dp(18)) }
             spokenTv = ui.t("", 12f, C.sub).apply { setPadding(0, ui.dp(8), 0, ui.dp(8)) }
             addView(spokenTv)
         }
         val sv = ScrollView(this).apply { id = ID_SCROLL; addView(root) }
+        // 開始陪駕 / 結束陪駕 stays at the bottom of the screen, always in the same place: it never moves while the
+        // cards above it fill in, so a tap can't land on another button
+        val outer = ui.v {
+            setBackgroundColor(C.bg)
+            addView(sv, ui.lp(-1, 0, 1f))
+            addView(ui.v {
+                setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(10))
+                addView(runBtn, ui.lp())
+            }, ui.lp())
+        }
         mainRoot = sv
         lastEvents = null; lastCells = null
-        setContentView(sv)
-        fitBars(this, sv)
+        setContentView(outer)
+        fitBars(this, outer)
     }
 
     private fun pickLevel(c: LevelChoice) {
