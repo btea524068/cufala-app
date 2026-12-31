@@ -1572,12 +1572,25 @@ if r_w:
     stop_drive()
     # G4 warnings: a 大雨特報 for the county the car is in
     cty = None
-    try:
-        d = _json.load(open("tdx_real/cwa_O-A0001-001.json", encoding="utf-8"))
-        st0 = min(d["records"]["Station"], key=lambda s_: dist((float(s_["GeoInfo"]["Coordinates"][-1]["StationLatitude"]), float(s_["GeoInfo"]["Coordinates"][-1]["StationLongitude"])), at_dist(longer, 0)))
-        cty = st0["GeoInfo"]["CountyName"]
-    except Exception as e:
-        print("county", e)
+    best_c = None
+    for fn in ("tdx_real/cwa_O-A0001-001.json", "tdx_real/cwa_O-A0002-001.json"):
+        try:
+            d = _json.load(open(fn, encoding="utf-8"))
+        except Exception as e:
+            print("county", fn, e); continue
+        for st in (d.get("records") or {}).get("Station", []):
+            g = st.get("GeoInfo") or {}
+            for c_ in g.get("Coordinates") or []:
+                try:
+                    dd = dist((float(c_["StationLatitude"]), float(c_["StationLongitude"])), at_dist(longer, 0))
+                except Exception:
+                    continue
+                if g.get("CountyName") and (best_c is None or dd < best_c[0]):
+                    best_c = (dd, g["CountyName"])
+    cty = best_c[1] if best_c else None
+    print("county for warnings:", best_c, flush=True)
+    if not cty:
+        record("G4", "大雨豪雨、強風低溫特報語音提醒", "找車子所在的縣市", False, "從氣象署測站資料找不到縣市")
     if cty:
         ctl("/ctl/cwa", {"warn": [{"county": cty, "phen": "豪雨"}, {"county": cty, "phen": "陸上強風"}]})
         fresh_app(); begin(longer, back=False)
