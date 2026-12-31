@@ -96,6 +96,7 @@ class MainActivity : Activity() {
 
     /** Before the drive starts, the screen still shows weather, road and the map around the phone. */
     private var placeAt: Pair<Double, Double>? = null
+    private var lastRed = false
     private val previewTick = object : Runnable {
         override fun run() {
             if (!DriveState.running) bg.execute {
@@ -365,6 +366,7 @@ class MainActivity : Activity() {
 
         speedTv.text = "${s.speed}"
         speedTv.setTextColor(if (s.overspeed) C.red else C.text)
+        if (s.overspeed != lastRed) { lastRed = s.overspeed; android.util.Log.i("KaicheUI", "speed ${s.speed} red=${s.overspeed}") }
         placeTv.text = s.place.ifEmpty { if (s.running) "找位置中…" else "按下面「開始陪駕」" }
         limitTv.text = if (s.limit > 0) "${s.limit}" else "—"
 

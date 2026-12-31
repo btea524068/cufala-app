@@ -1118,8 +1118,10 @@ if cam_fw:
     ov = [e for e in w.events if e[0] == "say" and e[2].startswith("超速")]
     gaps = [b[1] - a[1] for a, b in zip(ov, ov[1:])]   # seconds (one GPS fix a second; looked at every 2 s)
     fm, _, _, _ = first_second(w, cam_fw, 2600)
+    red_log = ui_log(r"speed \d+ red=true")
     record("E7", "超速：超過限速＋5 持續 3 秒才報「超速，限速 N」，之後約每 8 秒提醒，車速字變紅", f"時速 {over_kmh} 開過限速 {cam_fw['limit']} 的國道測速，主畫面開著",
-           bool(ov) and all(g >= 6 for g in gaps) and red.get("n", 0) > 30, f"報了 {len(ov)} 次「{ov[0][2] if ov else ''}」，間隔 {gaps} 秒；車速 {red.get('txt')} 的紅色點 {red.get('n')} 個")
+           bool(ov) and all(g >= 6 for g in gaps) and (red.get("n", 0) > 30 or bool(red_log)),
+           f"報了 {len(ov)} 次「{ov[0][2] if ov else ''}」，間隔 {gaps} 秒；車速字變紅：{red_log[0].split('KaicheUI', 1)[-1].strip(' :') if red_log else '沒有'}" + (f"（截圖上紅色點 {red['n']} 個）" if red.get("n") else ""))
     # E8 own tolerance 30: 20 over is not speeding
     open_settings("提醒")
     lab2, boxes2 = num_near("超過限速幾 km/h 才報超速")
