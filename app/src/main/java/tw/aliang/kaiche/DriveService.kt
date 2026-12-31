@@ -156,9 +156,12 @@ class DriveService : Service(), LocationListener {
             DriveState.cams = repo.cameras.near(loc.latitude, loc.longitude, 3000.0)
         }
         if (SystemClock.elapsedRealtime() - lastGeo > 60_000) { lastGeo = SystemClock.elapsedRealtime(); exec.execute { geocode(loc) } }
+        // the direction follows every fix; the place name comes about once a minute
+        if (placeName.isNotEmpty()) DriveState.place = listOf(dirWord(headingDeg), placeName).filter { it.isNotEmpty() }.joinToString("・")
         DriveState.changed(); overlay?.refresh()
     }
 
+    @Volatile private var placeName = ""
     private fun dirWord(h: Double?): String {
         if (h == null) return ""
         val w = arrayOf("北向", "東北向", "東向", "東南向", "南向", "西南向", "西向", "西北向")
@@ -169,9 +172,12 @@ class DriveService : Service(), LocationListener {
         val name = try {
             @Suppress("DEPRECATION")
             val a = Geocoder(this, Locale.TAIWAN).getFromLocation(loc.latitude, loc.longitude, 1)?.firstOrNull()
-            if (a == null) "" else listOfNotNull(a.adminArea, a.subAdminArea ?: a.locality, a.thoroughfare).distinct().joinToString("")
+            // on a 國道 / 省道 / 快速道路 the nearest address is often a lane beside it, which would mislead: county and town only
+            val onMain = headingDeg?.let { h -> repo.road.pathAhead(loc.latitude, loc.longitude, h, 100.0) != null } == true
+            if (a == null) "" else listOfNotNull(a.adminArea, a.subAdminArea ?: a.locality, a.thoroughfare.takeIf { !onMain }).distinct().joinToString("")
         } catch (e: Exception) { "" }
-        DriveState.place = listOf(dirWord(headingDeg), name).filter { it.isNotEmpty() }.joinToString("・")
+        if (name.isNotEmpty()) placeName = name
+        DriveState.place = listOf(dirWord(headingDeg), placeName).filter { it.isNotEmpty() }.joinToString("・")
         Log.i(DataRepo.TAG, "place ${DriveState.place} at ${"%.5f".format(loc.latitude)},${"%.5f".format(loc.longitude)}")
         DriveState.changed()
     }

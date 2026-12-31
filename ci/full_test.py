@@ -1919,7 +1919,7 @@ if cam_fw:
     b = looks.get("快到測速", [])
     spd = [int(x) for x in re.findall(r"SPD (\d+)", adb("logcat -d -s Kaiche:D"))]
     sp_main = next((s for s in a if re.fullmatch(r"\d{2,3}", s)), "")
-    place = next((s for s in a if re.search(r"^(北|南|東|西|東北|東南|西南|西北)向", s)), "")
+    place = next((s for s in a if re.search(r"^(北|南|東|西|東北|東南|西南|西北)向・", s)), "")
     record("C2", "車速大字＋km/h", "時速 100 開國道時看主畫面", sp_main.isdigit() and 85 <= int(sp_main) <= 115, f"顯示 {sp_main} km/h")
     record("C3", "位置文字：方向＋縣市區路名", "同上", bool(place), place or "／".join(a[:6]))
     record("D3", "GPS 跳一下（超過 250 km/h）不採用", "開到一半送一個跳到 3 公里外的位置", spd and max(spd) <= 250 and not [s for s in w.said() if s.startswith("超速")],
@@ -1936,7 +1936,7 @@ if cam_fw:
     time.sleep(5)
     t = main_texts()
     shot("GPS關掉")
-    record("D5", "GPS 被關掉時寫「GPS 被關掉了」", "陪駕中把手機定位關掉", "GPS 被關掉了" in t, next((s for s in t if "GPS" in s), ""))
+    record("D5", "GPS 被關掉時寫「GPS 被關掉了」", "陪駕中把手機定位關掉", "GPS 被關掉了" in t, next((s for s in t if "被關掉" in s), "／".join(s for s in t if "GPS" in s)))
     adb("shell settings put secure location_mode 3")
     time.sleep(3)
     stop_drive()
