@@ -439,7 +439,7 @@ class MainActivity : Activity() {
                     layoutParams = ui.lp(0, if (row.size == 1) -2 else -1, 1f, end = 8)
                     addView(ui.t(label, 12f, C.sub)); addView(ui.t(value, 16f, bold = true))
                 })
-                if (row.size == 1) addView(ui.v { layoutParams = ui.lp(0, 0, 1f) })
+                if (row.size == 1) addView(ui.v { layoutParams = ui.lp(0, 0, 1f, end = 8) })
             })
         }
         destTv.text = "目的地：" + (prefs.dest()?.substringAfter("|") ?: "沒選（看家和前方）")
