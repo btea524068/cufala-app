@@ -2232,7 +2232,7 @@ if pair:
         if i == int(1100 / (90 / 3.6)):
             t = main_texts(); got["t"] = t; shot("主畫面_下一支測速")
     drive_route(rp, 90, end_m=1600, on_step=look_n)
-    nx = next((s for s in got.get("t", []) if s.startswith("下一支在")), "")
+    nx = next((s for s in got.get("t", []) if "下一支在" in s), "")
     gap = locate(rp, (cb["lat"], cb["lon"]))[0] - locate(rp, (ca["lat"], ca["lon"]))[0]
     record("E14", "「下一支在 N 公里後」", f"國道上兩支同方向測速相隔約 {gap / 1000:.1f} 公里，快到第一支時看測速卡", bool(nx), nx or "沒顯示")
     stop_drive()
@@ -2241,10 +2241,33 @@ else:
 
 print("PART M long drive", flush=True)
 # ====================================================================== M2 a long drive: 35 minutes on real roads, music on, back and forth to the app
-long_r = None
-if r_fw:
-    used, longer2 = SH.follow(at_dist(r_fw, 0), bearing(r_fw[0], r_fw[1]), 52000)
-    long_r = longer2 if poly_len(longer2) > 30000 else None
+def long_drive_route(min_m=45000):
+    """A long real 國道 drive: out along the road as far as it goes (up to 30 km), then back the other way, like a round trip."""
+    best = None
+    starts = [at_dist(r_fw, 0)] if r_fw else []
+    starts += [(c["lat"], c["lon"]) for c in CAMS if c["type"] == "FREEWAY" and c["dir"] is not None][:40]
+    for p0 in starts:
+        m0 = SH.match(p0, None, 30)
+        if not m0:
+            continue
+        h0 = m0[3]
+        _, out_ = SH.follow(p0, h0, 30000)
+        if poly_len(out_) < 12000:
+            continue
+        end = out_[-1]
+        _, back_ = SH.follow(end, (bearing(out_[-2], out_[-1]) + 180) % 360, 30000)
+        if poly_len(back_) < 8000:
+            continue
+        r = out_ + back_
+        if best is None or poly_len(r) > poly_len(best):
+            best = r
+        if poly_len(best) >= min_m:
+            break
+    return best
+
+
+long_r = long_drive_route()
+print("long drive", int(poly_len(long_r)) if long_r else None, flush=True)
 mem.clear()
 if long_r:
     tp_play()
@@ -2258,7 +2281,8 @@ if long_r:
         if i % 300 == 150:
             start_main(); time.sleep(2)
             adb(f"shell am start -n {TP}/.FakeNavActivity")
-    w = drive_route(long_r, 90, stops={8000: 60, 20000: 45}, on_step=look_long)
+    kmh = max(60, min(100, int(poly_len(long_r) / 1000 / 0.55)))   # about 33 minutes whatever the length
+    w = drive_route(long_r, kmh, stops={8000: 60, 20000: 45}, on_step=look_long)
     mins = (time.time() - t_start) / 60
     memory()
     m0 = mem[1][1] if len(mem) > 2 else (mem[0][1] if mem else 0)
@@ -2269,7 +2293,7 @@ if long_r:
         for t_, v in mem:
             f.write(f"{(t_ - t_start) / 60:.1f},{v}\n")
     wrong = w.wrong_alerts()
-    record("M2", "連續開 30 分鐘以上不會停掉、記憶體不會一直漲", f"國道上照路連續開 {int(poly_len(long_r) / 1000)} 公里（中間停 2 次），一直播歌、每 5 分鐘切回 App 再回導航，每分鐘記錄記憶體",
+    record("M2", "連續開 30 分鐘以上不會停掉、記憶體不會一直漲", f"國道上照路來回連續開 {int(poly_len(long_r) / 1000)} 公里、時速 {kmh}（中間停 2 次），一直播歌、每 5 分鐘切回 App 再回導航，每分鐘記錄記憶體",
            mins >= 30 and all(alive) and service_running() and last <= m0 * 1.5 + 20, f"開了 {mins:.0f} 分鐘，陪駕一直在跑={all(alive)}；記憶體開始 {m0} MB、最高 {mx} MB、最後 {last} MB（每分鐘的數字在 記憶體.csv）")
     record("E10d", "長途開下來每一則測速都在這條路上、同方向", "同一趟長途，檢查每一則測速提醒的位置", not wrong, "；".join(wrong) or f"報了 {len(w.cams())} 次，都在這條路上")
     stop_drive()
