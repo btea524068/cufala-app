@@ -57,6 +57,7 @@ class DataRepo private constructor(private val ctx: Context) {
             } catch (e: Exception) { Log.w(TAG, "dataset meta: $e") }
             val text = Net.get(url, timeoutMs = 30000)
             val n = CameraCsv.parse(text).size
+            Log.i(TAG, "cameras downloaded from $url: $n")
             if (n < 1000) return "下載到的資料不完整（$n 支），先用舊的"
             camFile.writeText(text)
             loadCameras()

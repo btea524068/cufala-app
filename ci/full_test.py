@@ -18,6 +18,7 @@ PROPS = {"tdxbase": "http://10.0.2.2:8765/", "cwabase": "http://10.0.2.2:8765/",
 TDX_ID, TDX_SECRET, CWA_KEY = "test-client-id", "test-client-secret", "CWA-TEST-0000-KEY"
 mem = []   # app memory over the run
 E15A_OK = [False]   # the app downloaded the newest police camera list
+E15A_URL = [""]     # ... from this address
 
 
 def memory():
@@ -601,6 +602,8 @@ while time.time() < end:
     time.sleep(2)
 shot("測速資料_立即更新")
 E15A_OK[0] = res.startswith("更新好了")
+_m = re.search(r"cameras downloaded from (\S+): \d+", adb("logcat -d -s Kaiche:I"))
+E15A_URL[0] = _m.group(1) if _m else ""
 record("E15a", "測速資料「立即更新」從警政署開放資料下載", "資料金鑰分頁按「立即更新」（連真的警政署網站）", res.startswith("更新好了"), f"更新前：{before}；結果：{res or '兩分鐘沒結果'}")
 adb("shell cmd connectivity airplane-mode enable")
 time.sleep(4)
@@ -889,19 +892,13 @@ print("PART drives: building real routes", flush=True)
 SH = Shapes([("tdx_real/v2_Road_Traffic_SectionShape_Freeway.json", "F:"), ("tdx_real/v2_Road_Traffic_SectionShape_Highway.json", "H:")])
 # the same camera list the app uses now: 「立即更新」 above downloaded the newest 警政署 list, so read it from the app
 def police_cameras():
-    """Download the newest 警政署 list from the same place and in the same way the app's 「立即更新」 does."""
+    """Download the newest 警政署 list from the very address the app's 「立即更新」 downloaded it from (the app logs it)."""
     import urllib.request
-    url = "https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/EA5E6FCD-B82D-43B7-A5CF-E9893253187E/resource/833E7733-CBC9-4D08-8ACD-140349CA96E0/download"
+    url = E15A_URL[0] or "https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/EA5E6FCD-B82D-43B7-A5CF-E9893253187E/resource/833E7733-CBC9-4D08-8ACD-140349CA96E0/download"
+    print("cameras for the test from", url, flush=True)
     try:
-        meta = _json.loads(urllib.request.urlopen("https://data.gov.tw/api/v2/rest/dataset/7320", timeout=30).read().decode("utf-8"))
-        for d in (meta.get("result") or meta).get("distribution", []):
-            u = d.get("resourceDownloadUrl", "")
-            if "csv" in (d.get("resourceFormat", "") + u).lower() and u.startswith("https://"):
-                url = u; break
-    except Exception as e:
-        print("dataset meta:", e, flush=True)
-    try:
-        return urllib.request.urlopen(url, timeout=60).read().decode("utf-8-sig")
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 16) test"})
+        return urllib.request.urlopen(req, timeout=60).read().decode("utf-8-sig")
     except Exception as e:
         print("camera download:", e, flush=True)
         return ""
