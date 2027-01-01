@@ -1,0 +1,30 @@
+--------- beginning of main
+01-01 22:36:35.907 D/AndroidRuntime(19621): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 22:36:35.911 I/AndroidRuntime(19621): Using default boot image
+01-01 22:36:35.911 I/AndroidRuntime(19621): Leaving lock profiling enabled
+01-01 22:36:36.008 D/AndroidRuntime(19621): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 22:36:37.045 D/AndroidRuntime(19621): Shutting down VM
+01-01 22:36:45.429 D/AndroidRuntime(19667): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 22:36:45.432 I/AndroidRuntime(19667): Using default boot image
+01-01 22:36:45.432 I/AndroidRuntime(19667): Leaving lock profiling enabled
+01-01 22:36:45.522 D/AndroidRuntime(19667): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 22:36:46.553 D/AndroidRuntime(19667): Shutting down VM
+01-01 22:36:48.687 D/AndroidRuntime(19687): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 22:36:48.691 I/AndroidRuntime(19687): Using default boot image
+01-01 22:36:48.691 I/AndroidRuntime(19687): Leaving lock profiling enabled
+01-01 22:36:48.781 D/AndroidRuntime(19687): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 22:36:49.814 D/AndroidRuntime(19687): Shutting down VM
+01-01 22:36:51.997 D/AndroidRuntime(19708): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 22:36:52.001 I/AndroidRuntime(19708): Using default boot image
+01-01 22:36:52.001 I/AndroidRuntime(19708): Leaving lock profiling enabled
+01-01 22:36:52.091 D/AndroidRuntime(19708): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 22:36:53.137 D/AndroidRuntime(19708): Shutting down VM
+01-01 22:36:54.039 D/AndroidRuntime(19725): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 22:36:54.043 I/AndroidRuntime(19725): Using default boot image
+01-01 22:36:54.043 I/AndroidRuntime(19725): Leaving lock profiling enabled
+01-01 22:36:54.131 D/AndroidRuntime(19725): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 22:36:55.177 D/AndroidRuntime(19725): Shutting down VM
+01-01 22:36:56.032 I/Kaiche  (18809): music: play pressed
+01-01 22:36:57.537 I/Kaiche  (18809): music: play sent to com.google.android.apps.youtube.music
+01-01 22:36:59.541 I/Kaiche  (18809): music: opening com.google.android.apps.youtube.music
+01-01 22:37:06.056 I/Kaiche  (18809): music: after opening, playing=true
