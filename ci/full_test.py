@@ -1019,9 +1019,13 @@ class Watch:
         return bad
 
 
+BEGUN = [False]   # begin() cleared the log just before 陪駕 started: keep what was said from then on
+
+
 def drive_route(route, kmh, start_m=0.0, end_m=None, stops=None, on_step=None, clear=True):
-    if clear:
+    if clear and not BEGUN[0]:
         clear_log()
+    BEGUN[0] = False
     pts = sample(route, kmh, start_m, end_m, stops)
     w = Watch(route, pts, kmh)
 
@@ -1051,6 +1055,7 @@ def begin(route, start_m=0.0, back=True):
     """Stand at the start of the route, start 陪駕, go to the navigation-like screen (as with 導航王 in front)."""
     p = at_dist(route, start_m)
     geo(p[1], p[0])
+    clear_log(); BEGUN[0] = True      # what is said as soon as 陪駕 starts counts too (the drive that follows keeps it)
     ok = start_drive()
     time.sleep(2)
     if back:
@@ -1627,7 +1632,7 @@ if r_w:
         record("G4", "大雨豪雨、強風低溫特報語音提醒", "找車子所在的縣市", False, "從氣象署測站資料找不到縣市")
     if cty:
         ctl("/ctl/cwa", {"warn": [{"county": cty, "phen": "豪雨"}, {"county": cty, "phen": "陸上強風"}]})
-        fresh_app(); begin(longer, back=False)
+        fresh_app(); begin(longer, back=False)     # a warning is said as soon as 陪駕 starts: begin() keeps that part of the log
         w = drive_route(longer, 90, end_m=1200)
         t = main_texts()
         warn_cell = next((t[k + 1] for k, s in enumerate(t) if s == "特報" and k + 1 < len(t)), "")
