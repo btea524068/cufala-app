@@ -1085,8 +1085,14 @@ def first_second(w, cam, before_m):
 def cam_check(code, name, cam, route, before_m, kmh, first, second, how):
     fresh_app()
     begin(route)
-    w = drive_route(route, kmh)
-    shot(name)
+    taken = set()
+
+    def snap(i, w):
+        # a picture of the navigation screen with the floating window the moment each alert is said
+        for e in w.cams():
+            if e[3] not in taken and dist(e[2], (cam["lat"], cam["lon"])) < 60:
+                taken.add(e[3]); shot(f"{name}_{'第一次' if e[3] == 'CameraFirst' else '第二次'}提醒")
+    w = drive_route(route, kmh, on_step=snap)
     fm, sm, fd, sd = first_second(w, cam, before_m)
     said_ = [s for s in w.said() if "測速" in s]
     wrong = w.wrong_alerts()
@@ -2090,6 +2096,9 @@ if cam_fw:
         raw = overlay_pos_raw()
         m_ = re.search(r"border=(\w+)", raw)
         b = m_.group(1) if m_ else "?"
+        wr = re.search(r"wrapped=(\d+)", raw)
+        if wr and ("cam=" in raw or "over=1" in raw):
+            seen_b["wrapped"] = max(seen_b.get("wrapped", 0), int(wr.group(1)))
         if "cam=" in raw and "orange" == b and "near" not in seen_b:
             seen_b["near"] = raw; shot("懸浮窗_快到測速")
         if "over=1" in raw:
@@ -2102,8 +2111,9 @@ if cam_fw:
     w = drive_route(r_fw, cam_fw["limit"] + 25, start_m=1200, on_step=look_o)
     near = seen_b.get("near", "")
     cm = re.search(r"cam=(\S+) limit=(\d+)", near)
-    record("I9", "快到測速：限速圈＋距離，邊框變橘", f"用時速 {cam_fw['limit'] - 10} 開向國道測速，每秒看懸浮窗", bool(cm) and cm.group(2) == str(cam_fw["limit"]),
-           f"顯示「{cm.group(1).replace('_', ' ')}」限速 {cm.group(2)}，邊框橘色" if cm else "沒出現")
+    record("I9", "快到測速：限速圈＋距離，邊框變橘，字不被切掉", f"用時速 {cam_fw['limit'] - 10} 開向國道測速，每秒看懸浮窗（有沒有字換行或被「…」切掉）",
+           bool(cm) and cm.group(2) == str(cam_fw["limit"]) and seen_b.get("wrapped", 0) == 0,
+           (f"顯示「{cm.group(1).replace('_', ' ')}」限速 {cm.group(2)}，邊框橘色" if cm else "沒出現") + f"；換行或被切掉的字 {seen_b.get('wrapped', 0)} 個")
     ov = seen_b.get("over", [])
     record("I10", "超速：顯示「超速」，邊框紅色閃", f"用時速 {cam_fw['limit'] + 25} 開（限速 {cam_fw['limit']}）", len(ov) >= 3 and "red" in ov and "darkred" in ov,
            f"超速時連續 {len(ov)} 秒的邊框：{'、'.join(ov[:6])}")

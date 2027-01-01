@@ -251,7 +251,8 @@ class Overlay(private val ctx: Context) {
         limitTv.text = if (s.limit > 0) "${s.limit}" else "—"
         camTv.text = when {
             over -> "超速"
-            s.camDist != null -> if (s.camDist!! >= 1000) "測速 %.1f 公里".format(s.camDist!! / 1000.0) else "測速 ${s.camDist} 公尺"
+            // the red limit circle beside it already says it is a camera: the distance alone fits on one line
+            s.camDist != null -> if (s.camDist!! >= 1000) "%.1f 公里".format(s.camDist!! / 1000.0) else "${s.camDist} 公尺"
             else -> ""
         }
         // road and weather news show here only while it is being announced; the main screen keeps the full list
