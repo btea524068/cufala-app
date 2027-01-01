@@ -41,6 +41,15 @@ n_shot = [0]
 pending_shots = []
 
 
+def type_chinese(text):
+    """Type words the emulator keyboard can't (Chinese): put them on the clipboard through the test player, then paste."""
+    import base64
+    adb(f"shell am broadcast -n tw.aliang.testplayer/.ButtonReceiver -a tw.aliang.testplayer.CLIP --es text '{text}'")
+    time.sleep(0.8)
+    adb("shell input keyevent 279")   # KEYCODE_PASTE
+    time.sleep(0.8)
+
+
 def shot(name):
     n_shot[0] += 1
     safe = re.sub(r"[\s/\\;:*?\"<>|'`$&()]+", "_", name).strip("_")   # a file name the shell and Windows both take
@@ -903,7 +912,10 @@ def type_box(box, text):
     for _ in range(70):
         adb("shell input keyevent KEYCODE_DEL")
     if text:
-        adb(f"shell input text '{text}'")
+        if text.isascii():
+            adb(f"shell input text '{text}'")
+        else:
+            type_chinese(text)
     adb("shell input keyevent KEYCODE_BACK")
     time.sleep(0.5)
     return True

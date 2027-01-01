@@ -1672,21 +1672,21 @@ dlg_open = find("^新增地點$") is not None
 box = next((x for x in dump() if "EditText" in x["cls"]), None)
 if box:
     tap_xy(*center(box)); time.sleep(0.5)
-    adb("shell input text 'Banqiao'"); time.sleep(0.8)
+    type_chinese("鹿港鎮")
 shot("新增地點_填好")
 adb("shell input keyevent KEYCODE_BACK") if find("^加入$") is None else None   # close the keyboard only if it hides the button
 time.sleep(0.8)
 press_system(["^加入$"], 4)
 time.sleep(1.5)
-added = scroll_find("Banqiao（彰化縣）")
+added = scroll_find("鹿港鎮（彰化縣）")
 shot("新增地點")
-record("G7b", "新增目的地", "按「＋新增地點」，縣市用預設的彰化縣、打地名，按「加入」", added is not None, added["text"] if added else f"沒加進去（對話框有打開={dlg_open}，輸入框={box is not None}）")
+record("G7b", "新增目的地", "按「＋新增地點」，縣市用預設的彰化縣、地名打「鹿港鎮」，按「加入」", added is not None, added["text"] if added else f"沒加進去（對話框有打開={dlg_open}，輸入框={box is not None}）")
 if added:
     nodes = dump()
     dl = [x for x in nodes if x["text"] == "刪除" and abs(x["b"][1] - added["b"][1]) < 80]
     if dl:
         tap_xy(*center(dl[0])); time.sleep(1)
-record("G7c", "刪除目的地", "按那一列的「刪除」", added is not None and scroll_find("Banqiao（彰化縣）") is None, "刪掉了" if added else "沒有可刪的")
+record("G7c", "刪除目的地", "按那一列的「刪除」", added is not None and scroll_find("鹿港鎮（彰化縣）") is None, "刪掉了" if added else "沒有可刪的")
 start_main()
 n = scroll_find("^換目的地$")
 if n:
@@ -1735,12 +1735,12 @@ if not sps:
 if sps:
     tap_xy(*center(sps[0])); time.sleep(1.5); tap("^彰化縣$"); time.sleep(1)
     hb = next((x for x in dump() if "EditText" in x["cls"] and x["b"][1] > sps[0]["b"][1]), None)
-    type_box(hb, "Lukang")
+    type_box(hb, "鹿港鎮")
 start_main()
 time.sleep(6)
 t = main_texts()
 hc = next((s + " " + t[k + 1] for k, s in enumerate(t) if s.startswith("家・") and k + 1 < len(t)), "")
-record("G7d", "改「家」的縣市和地名，回主畫面馬上有新縣市的預報", "家改成彰化縣、地名 Lukang，回主畫面看", "家・Lukang" in hc and "°" in hc, hc)
+record("G7d", "改「家」的縣市和地名，回主畫面馬上有新縣市的預報", "家改成彰化縣、地名打「鹿港鎮」，回主畫面看", "家・鹿港鎮" in hc and "°" in hc, hc)
 
 print("PART H/I/D", flush=True)
 # ====================================================================== H how alerts are given (on the 國道 camera)
