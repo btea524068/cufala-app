@@ -71,4 +71,4 @@ jobs:
           cp -r tdx_real/capture.txt tdx_real/captured_at.txt res/ 2>/dev/null || true
           cp -r core/build/test-results res/ 2>/dev/null || true
           cd res && git init -q && git checkout -q -b kaiche-build && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm "build ${{ github.sha }}" && \
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" kaiche-build
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" kaiche-build:kaiche-build-${{ github.run_id }}
