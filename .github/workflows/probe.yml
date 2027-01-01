@@ -9,17 +9,14 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: CWA key check variants
-        run: bash ci/probe.sh
       - name: Real TDX data with the key from the repo secrets
-        if: false
         env:
           TDX_CLIENT_ID: ${{ secrets.TDX_CLIENT_ID }}
           TDX_CLIENT_SECRET: ${{ secrets.TDX_CLIENT_SECRET }}
         run: |
           bash ci/capture_data.sh
           mkdir -p probe_out
-          PYTHONPATH=ci python3 ci/event_diag.py > probe_out/event_diag.txt 2>&1 || true
+          PYTHONPATH=ci python3 ci/follow_diag.py > probe_out/follow_diag.txt 2>&1 || true
           python3 - <<'PY' >> probe_out/capture.txt
           import json,glob
           for f in sorted(glob.glob('tdx_real/v*.json')):

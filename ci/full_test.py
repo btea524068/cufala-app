@@ -2449,6 +2449,9 @@ if long_r:
     m0 = mem[1][1] if len(mem) > 2 else (mem[0][1] if mem else 0)
     mx = max(x[1] for x in mem) if mem else 0
     last = mem[-1][1] if mem else 0
+    _med = lambda xs: sorted(xs)[len(xs) // 2] if xs else 0
+    rest_first = _med([v for t_, v in mem if t_ - t_start <= 5 * 60])
+    rest_last = _med([v for t_, v in mem if t_ - t_start >= mins * 60 - 10 * 60])
     with open("shots/記憶體.csv", "w", encoding="utf-8") as f:
         f.write("分鐘,記憶體MB\n")
         for t_, v in mem:
@@ -2465,7 +2468,8 @@ if long_r:
            f"更新 {len(pts)} 次，間隔 {min(gaps):.0f}～{max(gaps):.0f} 秒，經過 {len(names)} 個地名，例如：{'、'.join(names[:4])}" if gaps else "沒有更新紀錄")
     wrong = w.wrong_alerts()
     record("M2", "連續開 30 分鐘以上不會停掉、記憶體不會一直漲", f"國道上照路來回連續開 {int(poly_len(long_r) / 1000)} 公里、時速 {kmh}（中間停 2 次），一直播歌、每 5 分鐘切回 App 再回導航，每分鐘記錄記憶體",
-           mins >= 30 and all(alive) and service_running() and last <= m0 * 1.5 + 20, f"開了 {mins:.0f} 分鐘，陪駕一直在跑={all(alive)}；記憶體開始 {m0} MB、最高 {mx} MB、最後 {last} MB（每分鐘的數字在 記憶體.csv）")
+           mins >= 30 and all(alive) and service_running() and rest_last <= rest_first * 1.5 + 20 and mx <= 250,
+           f"開了 {mins:.0f} 分鐘，陪駕一直在跑={all(alive)}；平常的記憶體：前 5 分鐘 {rest_first} MB、最後 10 分鐘 {rest_last} MB；最高 {mx} MB、最後一筆 {last} MB（每分鐘的數字在 記憶體.csv）")
     record("E10d", "長途開下來每一則測速都在這條路上、同方向", "同一趟長途，檢查每一則測速提醒的位置", not wrong, "；".join(wrong) or f"報了 {len(w.cams())} 次，都在這條路上")
     stop_drive()
 else:

@@ -103,6 +103,17 @@ class DataRepo private constructor(private val ctx: Context) {
         return try { val t = fetch(); f.writeText(t); t } catch (e: Exception) { if (f.exists()) f.readText() else throw e }
     }
 
+    /** Road shapes change rarely: read the saved file again only when it was downloaded anew (it is several MB, and reading it takes a lot of memory). */
+    private val shapeMemo = HashMap<String, Pair<Long, Map<String, Section>>>()
+    private fun shapeSet(name: String, prefix: String, path: String): Map<String, Section> {
+        val f = File(ctx.cacheDir, name)
+        val fresh = f.exists() && System.currentTimeMillis() - f.lastModified() < 7 * 86400_000L
+        shapeMemo[name]?.let { (t, m) -> if (fresh && t == f.lastModified()) return m }
+        val m = TdxParse.shapes(cached(name, 7 * 86400_000L) { tdx(path) }, prefix)
+        shapeMemo[name] = f.lastModified() to m
+        return m
+    }
+
     private fun isExpress(road: String) = Regex("(台|臺)(6[1-8]|7[2-8]|8[2-8])").containsMatchIn(road) || road.contains("快速")
 
     private var lastRoadTry = 0L
@@ -126,8 +137,8 @@ class DataRepo private constructor(private val ctx: Context) {
             road.events = ev
             // road shapes: needed to follow the road ahead for events, cameras and congestion (kept a week)
             val shapes = HashMap<String, Section>()
-            if (wantF) shapes += TdxParse.shapes(cached("shape_f.json", 7 * 86400_000L) { tdx("v2/Road/Traffic/SectionShape/Freeway") }, "F:")
-            if (wantH) shapes += TdxParse.shapes(cached("shape_h.json", 7 * 86400_000L) { tdx("v2/Road/Traffic/SectionShape/Highway") }, "H:")
+            if (wantF) shapes += shapeSet("shape_f.json", "F:", "v2/Road/Traffic/SectionShape/Freeway")
+            if (wantH) shapes += shapeSet("shape_h.json", "H:", "v2/Road/Traffic/SectionShape/Highway")
             if (shapes.keys != road.sections.keys) road.sections = shapes
             if (prefs.ev(EventKind.JAM)) {
                 val live = HashMap<String, Pair<Int, Int>>()

@@ -2,7 +2,7 @@ name: kaiche-app
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', 'ci/probe.sh', 'ci/event_diag.py', '.github/workflows/probe.yml']
+    paths-ignore: ['docs/**', 'ci/probe.sh', 'ci/event_diag.py', 'ci/follow_diag.py', '.github/workflows/probe.yml']
   workflow_dispatch:
 permissions:
   contents: write
