@@ -1613,6 +1613,13 @@ if r_w:
     # here: real nearest station; ahead: a rain gauge 6 km on along the road with heavy rain, a light one at 3 km, fog at 9 km
     ahead6 = at_dist(r_w, 2600 + 6000) if poly_len(r_w) > 8600 else move(at_dist(r_w, 0), bearing(r_w[0], r_w[1]), 6000)
     used, longer = SH.follow(at_dist(r_w, 0), bearing(r_w[0], r_w[1]), 12000)
+    # the test's own road follower can stop at a section end the app carries on through: then use the driven route itself,
+    # so the rain and fog stations really stand beside the road the car takes
+    wx_route_note = f"照路往前 {int(poly_len(longer))} 公尺"
+    if poly_len(longer) < 10000 and poly_len(r_w) >= 10000:
+        longer = r_w
+        wx_route_note = f"照開的路線（{int(poly_len(r_w))} 公尺）"
+    print("weather route:", wx_route_note, flush=True)
     rain_p = at_dist(longer, 6000) if poly_len(longer) > 6500 else ahead6
     light_p = at_dist(longer, 3000)
     fog_p = at_dist(longer, 9000) if poly_len(longer) > 9500 else at_dist(longer, poly_len(longer) - 200)
@@ -1636,7 +1643,9 @@ if r_w:
     record("G3b", "同一場雨 20 分鐘內不重複報", "繼續開 1 公里", len(rs2) == len(rs), f"總共報了 {len(rs2)} 次")
     fs = [s for s in w2.said() if "起霧" in s]
     wx_log = [l.split("weather ahead ", 1)[1] for l in adb("logcat -d -s Kaiche:I").splitlines() if "weather ahead " in l]
-    record("G3c", "前方起霧提醒", "前方 9 公里的測站「有霧、能見度 0.2 公里」", bool(fs), "；".join(fs) or ("沒報；App 看到的前方：" + " / ".join(wx_log[-3:])))
+    fog_at = locate(longer, fog_p)
+    record("G3c", "前方起霧提醒", "在路邊（路線上第 9 公里）放一個「有霧、能見度 0.2 公里」的測站，照路開", bool(fs),
+           ("；".join(fs) + f"（測站在路線上第 {int(fog_at[0])} 公尺，離路 {int(fog_at[1])} 公尺）") if fs else ("沒報；App 看到的前方：" + " / ".join(wx_log[-3:]) + f"；測站在路線上第 {int(fog_at[0])} 公尺，{wx_route_note}"))
     stop_drive()
     # G4 warnings: a 大雨特報 for the county the car is in
     cty = None
@@ -1669,12 +1678,18 @@ if r_w:
         record("G4", "大雨豪雨、強風低溫特報語音提醒", f"給 {cty} 加豪雨特報和陸上強風特報，開一段", any("豪雨" in s for s in ws) and any("強風" in s for s in ws), "；".join(ws))
         record("G6", "特報格列出所在縣市的特報", "看天氣卡的特報格", "豪雨" in warn_cell, warn_cell)
         open_settings("路況與天氣")
-        set_switch("大雨・豪雨特報", False)
-        set_switch("強風・低溫特報", False)
+        ok1 = set_switch("大雨・豪雨特報", False) or set_switch("大雨・豪雨特報", False)
+        ok2 = set_switch("強風・低溫特報", False) or set_switch("強風・低溫特報", False)
+        shot("特報開關_關掉")
+        fresh_app()
+        open_settings("路況與天氣")
+        st1, _ = switch_state("大雨・豪雨特報"); st2, _ = switch_state("強風・低溫特報")
         fresh_app(); begin(longer, back=False)
         w = drive_route(longer, 90, end_m=1200)
         ws = [s for s in w.said() if "特報" in s]
-        record("G4b", "特報提醒可以分別關掉", "關掉「大雨・豪雨特報」「強風・低溫特報」，再開同一段", not ws, "沒報" if not ws else "還是報了：" + "；".join(ws))
+        sw_note = f"App 重開後兩個開關={'關' if st1 is False else st1}、{'關' if st2 is False else st2}"
+        record("G4b", "特報提醒可以分別關掉", "關掉「大雨・豪雨特報」「強風・低溫特報」，App 重開後再開同一段", not ws and st1 is False and st2 is False,
+               (("沒報" if not ws else "還是報了：" + "；".join(ws)) + "；" + sw_note + ("" if ok1 and ok2 else "；開關沒按到")))
         open_settings("路況與天氣")
         set_switch("大雨・豪雨特報", True)
         set_switch("強風・低溫特報", True)
