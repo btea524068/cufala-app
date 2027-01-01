@@ -224,6 +224,8 @@ class DriveService : Service(), LocationListener {
     private fun newAlerter() = CameraAlerter(repo.cameras, prefs.alertSettings()).also {
         it.level = DriveState.level
         it.road = { la, lo, h, len -> repo.road.pathAhead(la, lo, h, len) }
+        // on the test emulator only (a debug switch it sets): write how each nearby camera is judged
+        if (TestHooks.prop("camdebug") == "1") it.debug = { line -> Log.d(DataRepo.TAG, "CAMDBG $line") }
     }
 
     fun reload() {

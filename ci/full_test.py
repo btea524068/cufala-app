@@ -14,7 +14,7 @@ from lib import *          # noqa
 import lib
 import json as _json   # names starting with _ are not brought in by "from lib import *"
 
-PROPS = {"tdxbase": "http://10.0.2.2:8765/", "cwabase": "http://10.0.2.2:8765/", "testbt": "1", "fakebt": "1", "cambase": "off"}
+PROPS = {"tdxbase": "http://10.0.2.2:8765/", "cwabase": "http://10.0.2.2:8765/", "testbt": "1", "fakebt": "1", "cambase": "off", "camdebug": "1"}
 TDX_ID, TDX_SECRET, CWA_KEY = "test-client-id", "test-client-secret", "CWA-TEST-0000-KEY"
 mem = []   # app memory over the run
 E15A_OK = [False]   # the app downloaded the newest police camera list
@@ -1105,6 +1105,11 @@ def cam_check(code, name, cam, route, before_m, kmh, first, second, how):
         return f"{m / 1000:g}公里" if m >= 1000 else f"{m}公尺"
     heard = any(spoken(first) in x for x in said_) and (second == 0 or any(spoken(second) in x for x in said_))
     ok = fm is not None and abs(fd - first) <= 60 and (second == 0 and sm is None or second > 0 and sm is not None and abs(sd - second) <= 60) and not wrong and heard
+    if not ok:
+        dbg = [l.split("CAMDBG ", 1)[1] for l in adb("logcat -d -s Kaiche:D").splitlines() if "CAMDBG" in l]
+        open(f"shots/{code}_測速判斷紀錄.txt", "w", encoding="utf-8").write("\n".join(dbg))
+        with open(f"shots/{code}_路線.json", "w") as f:
+            _json.dump({"route": route, "cam": [cam["lat"], cam["lon"]]}, f)
     record(code, name, how + f"；語音要說「{spoken(first)}」" + (f"和「{spoken(second)}」" if second else ""), ok, f"{cam['addr']}（限速 {cam['limit']}）：第一次在 {fd} 公尺報、第二次 {sd} 公尺；語音：{'／'.join(said_)[:120]}" + (f"；報錯的測速：{'、'.join(wrong)}" if wrong else ""))
     return w
 

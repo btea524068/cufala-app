@@ -5,6 +5,9 @@ data class CameraAhead(val cam: Camera, val distM: Double)
 /** Which level the driver says they are on, where an elevated road runs over a ground road. AUTO = not chosen. */
 enum class LevelChoice(val label: String) { AUTO("自動"), UPPER("高架/國道上"), LOWER("平面道路") }
 
+/** How close (metres) the car must be to a shaped road for it to count as the road the car is on. */
+const val ON_PATH_M = 20.0
+
 object Level {
     /** +1 = upper level (elevated road, freeway), -1 = ground road, 0 = could be either. */
     fun of(c: Camera): Int = when {
@@ -100,6 +103,8 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
     fun reset() { first.clear(); second.clear(); track.clear(); current = null; next = null; lastOver = 0; overSince = -1; overNow = false; levelAsk = false; level = LevelChoice.AUTO; lastLevelAsk = -10_000_000L }
 
     private var lastFixMs = 0L
+    /** When set, a line about every camera within 800 m ahead is written here on each look (for checking on a test drive). */
+    var debug: ((String) -> Unit)? = null
     fun maxFirst() = settings.firstM.values.maxOrNull() ?: 1000
 
     /** Cameras ahead on the road the car is on, nearest first, within [range] metres. */
@@ -167,6 +172,10 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
         val k = turnRate()
         val bend = if (k != 0.0) arc(lat, lon, heading, range, k) else null
         val chord = chordBearing(lat, lon, heading)
+        // the shaped road counts as "the road the car is on" only when the car is right on it: a street running
+        // 20–40 m beside a 省道 is not that 省道, and its own cameras must still be found straight ahead
+        val pathOff = if (path != null && path.lat.isNotEmpty()) Geo.dist(lat, lon, path.lat[0], path.lon[0]) else Double.MAX_VALUE
+        val onPath = path != null && pathOff <= ON_PATH_M
         for (c in index.near(lat, lon, range)) {
             // along the road the car is on (bends included)
             val h = path?.locate(c.lat, c.lon)
@@ -186,12 +195,18 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
             val bh = bend?.locate(c.lat, c.lon)
             if (bh != null && bh.off < cross) { along = bh.along; cross = bh.off; roadDir = bh.bearing }
             if (along < -15 || along > range) continue
-            if (path != null && along0 <= path.length) continue
+            if (onPath && along0 <= path!!.length) continue
             // lateral tolerance grows a little with distance
             val tol = 35.0 + along * 0.06
             if (cross > tol) continue
             if (checkDir && settings.sameDirectionOnly && c.heading != null && Geo.angleDiff(c.heading, roadDir) > 60) continue
             out.add(CameraAhead(c, maxOf(0.0, along)))
+        }
+        debug?.let { d ->
+            for (c in index.near(lat, lon, 800.0)) {
+                val (a1, x1) = Geo.alongCross(lat, lon, chord ?: heading, c.lat, c.lon)
+                if (a1 in 0.0..800.0 && x1 < 150) d("cam ${c.id} along=${a1.toInt()} cross=${x1.toInt()} chord=${chord?.toInt()} k=${"%.3f".format(k)} path=${path?.length?.toInt()} pathOff=${if (path == null) -1 else pathOff.toInt()} found=${out.any { it.cam.id == c.id }}")
+            }
         }
         out.sortBy { it.distM }
         return out
