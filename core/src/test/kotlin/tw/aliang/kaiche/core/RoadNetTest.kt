@@ -43,6 +43,17 @@ class RoadNetTest {
         return b
     }
 
+    /** Where the place text leaves out the street name: on a shaped road (with or without a heading), not on a street 200 m away. */
+    @Test fun onMainRoadWithAndWithoutHeading() {
+        val b = brain(emptyList())
+        val (la, lo) = at(s1, 10)
+        assertTrue(b.onMainRoad(la, lo, 180.0))
+        assertTrue(b.onMainRoad(la, lo, null))
+        val offLo = lo - 200 / 101000.0
+        assertFalse(b.onMainRoad(la, offLo, null))
+        assertFalse(b.onMainRoad(la, offLo, 180.0))
+    }
+
     @Test fun eventRoundTheBendIsAhead_atItsRoadDistance() {
         // 2.5 km into the bend: 5.5 km along the road, much less in a straight line and far off the car's heading
         val (la, lo) = at(s2, 25)

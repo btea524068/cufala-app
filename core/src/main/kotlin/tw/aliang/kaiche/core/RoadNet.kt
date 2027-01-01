@@ -31,6 +31,17 @@ class RoadNet(sections: Collection<Section>) {
 
     val isEmpty get() = secs.isEmpty()
 
+    /** Metres from a point to the nearest road TDX has a shape for (up to about a grid cell away; MAX_VALUE if none near). */
+    fun nearM(lat: Double, lon: Double): Double {
+        var best = Double.MAX_VALUE
+        for (c in around(lat, lon)) for (g in grid[c] ?: continue) {
+            val p = g.s.pts; val i = g.i
+            val d = toSeg(lat, lon, p[2 * i], p[2 * i + 1], p[2 * i + 2], p[2 * i + 3]).first
+            if (d < best) best = d
+        }
+        return best
+    }
+
     private fun around(lat: Double, lon: Double): Sequence<Long> = sequence {
         val la = Math.floor(lat / CELL).toLong(); val lo = Math.floor(lon / CELL).toLong()
         for (dy in -1..1) for (dx in -1..1) yield(((la + dy) shl 32) xor ((lo + dx) and 0xffffffffL))

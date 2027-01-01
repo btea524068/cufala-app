@@ -1427,6 +1427,7 @@ if r_lane:
     def chk_l():
         rc = road_card()
         got["rc"] = rc
+        got["place"] = next((x for x in page_texts() if re.search(r"^(北|南|東|西|東北|東南|西南|西北)向・", x)), "")
 
     def look_l(i, w):
         if i == 40:
@@ -1437,6 +1438,8 @@ if r_lane:
     rc = got.get("rc") or road_card()
     record("F4", "在一般道路、小巷時不亂報，並寫明這種路沒有即時路況", "照彰化市區真實巷弄開（時速 18、中間停 10 秒），巷子直線前方 800 公尺加一則大路事故",
            not any("測試 " in x for x in rc) and any("一般道路" in x for x in rc) and not any("事故" in s for s in w.said()), "／".join(rc[1:4])[:140])
+    pl = got.get("place", "")
+    record("C3b", "在一般道路、巷子裡，位置文字寫出路名或巷名", "同一趟巷弄，看主畫面車速下面那行", re.search(r"(路|街|巷|弄|大道)", pl.split("・", 1)[-1]) is not None, pl or "沒有位置文字")
     record("E10c", "巷子裡不報附近大路上的測速", "同一趟，檢查有沒有報不在這條巷子上的測速", not w.wrong_alerts(), "；".join(w.wrong_alerts()) or f"報了 {len(w.cams())} 次，都在這條路上")
 else:
     record("F4", "在一般道路、小巷時不亂報", "找巷弄路線", False, "沒有合適的巷弄路線：" + "；".join(LANE_WHY))
@@ -1962,7 +1965,10 @@ if cam_fw:
     sp_main = next((s for s in a if re.fullmatch(r"\d{2,3}", s)), "")
     place = next((s for s in a if re.search(r"^(北|南|東|西|東北|東南|西南|西北)向・", s)), "")
     record("C2", "車速大字＋km/h", "時速 100 開國道時看主畫面", sp_main.isdigit() and 85 <= int(sp_main) <= 115, f"顯示 {sp_main} km/h")
-    record("C3", "位置文字：方向＋縣市區路名", "同上", bool(place), place or "／".join(a[:6]))
+    # on a 國道 the nearest address is a lane or street beside it: the text must not name one (county and town only)
+    side_street = bool(re.search(r"(巷|弄|街|路|大道)(\d|$)|巷|弄", place.split("・", 1)[-1]))
+    record("C3", "位置文字：方向＋縣市區路名（在國道上不寫成旁邊的巷弄或街名）", "同上，開國道時看主畫面車速下面那行",
+           bool(place) and re.search(r"[縣市].+[鄉鎮市區]", place) is not None and not side_street, place or "／".join(a[:6]))
     record("D3", "GPS 跳一下（超過 250 km/h）不採用", "開到一半送一個跳到 3 公里外的位置", spd and max(spd) <= 250 and not [s for s in w.said() if s.startswith("超速")],
            f"車速紀錄最高 {max(spd) if spd else '?'} km/h，沒有誤報超速" if spd else "沒有車速紀錄")
     cam_txt = next((s for s in b if s.startswith("前方測速")), "")

@@ -113,7 +113,9 @@ class MainActivity : Activity() {
                             val name = try {
                                 @Suppress("DEPRECATION")
                                 val a = android.location.Geocoder(this@MainActivity, java.util.Locale.TAIWAN).getFromLocation(loc.latitude, loc.longitude, 1)?.firstOrNull()
-                                if (a == null) "" else listOfNotNull(a.adminArea, a.subAdminArea ?: a.locality, a.thoroughfare).distinct().joinToString("")
+                                // on a 國道 / 省道 / 快速道路 the nearest address is often a lane beside it: county and town only
+                                val onMain = repo.road.onMainRoad(loc.latitude, loc.longitude, null)
+                                if (a == null) "" else listOfNotNull(a.adminArea, a.subAdminArea ?: a.locality, a.thoroughfare.takeIf { !onMain }).distinct().joinToString("")
                             } catch (e: Exception) { "" }
                             if (name.isNotEmpty()) { DriveState.place = name; placeAt = loc.latitude to loc.longitude; android.util.Log.i(DataRepo.TAG, "place $name (before the drive)") }
                         }

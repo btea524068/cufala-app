@@ -98,6 +98,15 @@ class RoadBrain {
     fun pathAhead(lat: Double, lon: Double, heading: Double, lengthM: Double, throughForks: Boolean = false): Path? =
         if (sections.isEmpty()) null else net().follow(lat, lon, heading, lengthM, throughForks = throughForks)
 
+    /**
+     * True when the car is on a 國道 / 省道 / 快速道路 that TDX has a shape for. With the heading: that road runs the way the
+     * car goes; without it (the first fix of a drive, or standing still): such a road lies within 30 m.
+     */
+    fun onMainRoad(lat: Double, lon: Double, heading: Double?): Boolean =
+        if (sections.isEmpty()) false
+        else if (heading != null) net().follow(lat, lon, heading, 100.0) != null
+        else net().nearM(lat, lon) <= 30.0
+
     /** True once the road shapes are loaded, so "ahead" can follow the road instead of a straight line. */
     val hasShapes get() = sections.isNotEmpty()
 
