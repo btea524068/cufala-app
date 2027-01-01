@@ -2295,7 +2295,11 @@ for c in CAMS:
     if not SH.match(p, c["dir"], 25, 30):
         continue
     _, fwd = SH.follow(p, c["dir"], 5000)
-    nxt = [o for o in CAMS if o is not c and o["dir"] is not None and (lambda h: h[1] < 30 and 300 < h[0] < 4800 and angdiff(h[2], o["dir"]) < 45)(locate(fwd, (o["lat"], o["lon"])))]
+    if "匝道" in c["addr"]:
+        continue
+    # the next camera on the main road itself (a camera on an on- or off-ramp is on another road)
+    nxt = [o for o in CAMS if o is not c and o["dir"] is not None and o["type"] == "FREEWAY" and "匝道" not in o["addr"]
+           and (lambda h: h[1] < 30 and 300 < h[0] < 4800 and angdiff(h[2], o["dir"]) < 45)(locate(fwd, (o["lat"], o["lon"])))]
     if nxt:
         back = SH.back(p, c["dir"], 1500)
         pair = (c, min(nxt, key=lambda o: locate(fwd, (o["lat"], o["lon"]))[0]), back + fwd[1:])
@@ -2318,7 +2322,9 @@ if pair:
     bgn.wait(60)
     nx = next((s for s in got.get("t", []) if "下一支在" in s), "")
     gap = locate(rp, (cb["lat"], cb["lon"]))[0] - locate(rp, (ca["lat"], ca["lon"]))[0]
-    record("E14", "「下一支在 N 公里後」", f"國道上兩支同方向測速相隔約 {gap / 1000:.1f} 公里，快到第一支時看測速卡", bool(nx), nx or "沒顯示")
+    card = next((x for x in got.get("t", []) if "前方 5 公里內沒有其他測速" in x or "下一支在" in x or x.startswith("前方測速")), "")
+    record("E14", "「下一支在 N 公里後」", f"國道上「{ca['addr']}」和「{cb['addr']}」兩支同方向測速相隔約 {gap / 1000:.1f} 公里，快到第一支時看測速卡", bool(nx),
+           nx or f"沒顯示（測速卡：{card or '沒讀到'}）")
     stop_drive()
 else:
     record("E14", "下一支測速", "找相隔 5 公里內的兩支國道測速", False, "找不到")
