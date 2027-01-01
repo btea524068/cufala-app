@@ -707,18 +707,18 @@ record("K3b", "關掉「藍牙斷了就停止」時，斷線也繼續陪駕", "�
 stop_drive()
 open_settings("路況與天氣")
 set_switch("藍牙斷了就停止", True)
+clear_log()
 k4_sw = set_switch("連上車上藍牙就開始", False)
 k4_state = switch_state("連上車上藍牙就開始")[0]
 shot("藍牙_關掉自動開始")
 home()
 stop_drive()
 k4_before = service_running()
-clear_log()
 bt(CAR, True); time.sleep(6)
 k4 = service_running()
 record("K4", "「連上車上藍牙就開始」關掉時不會自動開始", "關掉開關，連上車上藍牙", not k4 and not k4_before and k4_state is False,
-       ("沒開始" if not k4 else "開始了") + f"（開關={'開' if k4_state else '關'}，連上前陪駕中={k4_before}）" +
-       ("" if not k4 else "：" + "；".join(l.split(": ", 1)[-1] for l in kaiche_log("CAR|11:22:33|background|start|window|autoBt"))[:300]))
+       ("沒開始" if not k4 else "開始了") + f"（開關={'開' if k4_state else ('關' if k4_state is False else '沒找到')}，按開關={'成功' if k4_sw else '失敗'}，連上前陪駕中={k4_before}）" +
+       ("" if not k4 else "：" + "；".join(l.split(": ", 1)[-1] for l in kaiche_log("(?i)car|11:22:33|background|start|window|autoBt|setting"))[:400]))
 bt(CAR, False)
 open_settings("路況與天氣")
 set_switch("連上車上藍牙就開始", True)

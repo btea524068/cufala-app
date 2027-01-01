@@ -24,7 +24,7 @@ class BtReceiver : BroadcastReceiver() {
 
     private fun handle(ctx: Context, action: String, addr: String) {
         val prefs = Prefs(ctx)
-        Log.i(DataRepo.TAG, "bluetooth $action $addr chosen=${addr in prefs.btDevices}")
+        Log.i(DataRepo.TAG, "bluetooth $action $addr chosen=${addr in prefs.btDevices} autoBt=${prefs.autoBt} btStop=${prefs.btStop} running=${DriveState.running}")
         if (addr !in prefs.btDevices) return
         when (action) {
             BluetoothDevice.ACTION_ACL_CONNECTED -> if (prefs.autoBt && !DriveState.running) {

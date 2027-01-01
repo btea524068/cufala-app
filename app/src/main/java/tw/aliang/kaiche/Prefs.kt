@@ -17,6 +17,7 @@ class Prefs(ctx: Context) {
         val e = sp.edit()
         when (v) { is Int -> e.putInt(k, v); is Boolean -> e.putBoolean(k, v); is Long -> e.putLong(k, v); null -> e.remove(k); else -> e.putString(k, v.toString()) }
         e.commit()      // written at once, so a setting survives the app being swiped away right after
+        if (v is Boolean) android.util.Log.i("Kaiche", "setting $k=$v")
     }
 
     fun first(t: RoadType) = int("first_$t", when (t) { RoadType.FREEWAY -> 1000; RoadType.EXPRESSWAY -> 800; RoadType.GENERAL -> 500 })
