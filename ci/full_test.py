@@ -2460,12 +2460,13 @@ if long_r:
     pts = sorted(place_log.items())
     gaps = [b[0] - a[0] for a, b in zip(pts, pts[1:])]
     names = list(dict.fromkeys(v for _, v in pts))
+    towns = list(dict.fromkeys(re.sub(r"^[東西南北]+向・", "", v) for _, v in pts))   # the place itself, without the direction
     with open("shots/所在地名紀錄.txt", "w", encoding="utf-8") as f:
         for t_, v in pts:
             f.write(time.strftime("%H:%M:%S", time.localtime(t_)) + "  " + v + "\n")
     record("D4", "約每分鐘更新一次所在地名", "同一趟長途，記下每一次更新的時間和地名（完整紀錄在 所在地名紀錄.txt）",
-           len(pts) >= 25 and gaps and max(gaps) <= 95 and len(names) >= 3,
-           f"更新 {len(pts)} 次，間隔 {min(gaps):.0f}～{max(gaps):.0f} 秒，經過 {len(names)} 個地名，例如：{'、'.join(names[:4])}" if gaps else "沒有更新紀錄")
+           len(pts) >= 25 and gaps and max(gaps) <= 95 and len(towns) >= 3,
+           f"開了 {int(poly_len(long_r) / 1000)} 公里，地名更新 {len(pts)} 次，間隔 {min(gaps):.0f}～{max(gaps):.0f} 秒，經過 {len(towns)} 個鄉鎮市區：{'、'.join(towns[:8])}" if gaps else "沒有更新紀錄")
     wrong = w.wrong_alerts()
     record("M2", "連續開 30 分鐘以上不會停掉、記憶體不會一直漲", f"國道上照路來回連續開 {int(poly_len(long_r) / 1000)} 公里、時速 {kmh}（中間停 2 次），一直播歌、每 5 分鐘切回 App 再回導航，每分鐘記錄記憶體",
            mins >= 30 and all(alive) and service_running() and rest_last <= rest_first * 1.5 + 20 and mx <= 250,
