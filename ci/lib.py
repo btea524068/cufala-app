@@ -821,15 +821,21 @@ def switch_state(label):
 
 
 def set_switch(label, on):
-    st, n = switch_state(label)
-    if n is None:
-        return False
-    if st != on:
-        tap_xy(*center(n))
+    """Turn a switch on or off. The page may still be moving after a scroll, so look again before each tap and check after it."""
+    for _ in range(3):
+        st, n = switch_state(label)
+        if n is None:
+            return False
+        if st == on:
+            return True
         time.sleep(0.8)
-        st2, _ = switch_state(label)
-        return st2 == on
-    return True
+        n2 = find("^" + re.escape(label), dump()) or n
+        if n2.get("checked") == on:
+            return True
+        tap_xy(*center(n2))
+        time.sleep(1.0)
+    st, _ = switch_state(label)
+    return st == on
 
 
 def num_near(label):
