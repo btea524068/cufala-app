@@ -100,9 +100,11 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
     /** True only after the car has stayed over the limit for 3 seconds, so one jumpy GPS fix never counts as speeding. */
     var overNow = false; private set
 
-    fun reset() { first.clear(); second.clear(); track.clear(); current = null; next = null; lastOver = 0; overSince = -1; overNow = false; levelAsk = false; level = LevelChoice.AUTO; lastLevelAsk = -10_000_000L }
+    fun reset() { first.clear(); second.clear(); track.clear(); seenAhead.clear(); current = null; next = null; lastOver = 0; overSince = -1; overNow = false; levelAsk = false; level = LevelChoice.AUTO; lastLevelAsk = -10_000_000L }
 
     private var lastFixMs = 0L
+    // street cameras found straight ahead on the last look: id -> straight-line metres then
+    private val seenAhead = HashMap<Int, Double>()
     /** When set, a line about every camera within 800 m ahead is written here on each look (for checking on a test drive). */
     var debug: ((String) -> Unit)? = null
     fun maxFirst() = settings.firstM.values.maxOrNull() ?: 1000
@@ -176,6 +178,8 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
         // 20–40 m beside a 省道 is not that 省道, and its own cameras must still be found straight ahead
         val pathOff = if (path != null && path.lat.isNotEmpty()) Geo.dist(lat, lon, path.lat[0], path.lon[0]) else Double.MAX_VALUE
         val onPath = path != null && pathOff <= ON_PATH_M
+        val seenNow = HashMap<Int, Double>()
+        val keptOnly = HashSet<Int>()     // ahead only because seen before (in an S-bend): ranks after cameras plainly ahead
         for (c in index.near(lat, lon, range)) {
             // along the road the car is on (bends included)
             val h = path?.locate(c.lat, c.lon)
@@ -198,17 +202,25 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
             if (onPath && along0 <= path!!.length) continue
             // lateral tolerance grows a little with distance
             val tol = 35.0 + along * 0.06
-            if (cross > tol) continue
+            // a camera already seen straight ahead stays ahead while the car keeps closing in on it: an S-bend on a
+            // street swings it off the straight line for a while (up to about twice the usual width)
+            val straight = Geo.dist(lat, lon, c.lat, c.lon)
+            val kept = seenAhead[c.id]?.let { last -> straight < last + 5 && cross <= tol * 2 } == true
+            if (cross > tol && !kept) continue
             if (checkDir && settings.sameDirectionOnly && c.heading != null && Geo.angleDiff(c.heading, roadDir) > 60) continue
             out.add(CameraAhead(c, maxOf(0.0, along)))
+            seenNow[c.id] = straight
+            if (cross > tol) keptOnly.add(c.id)
         }
+        // remember the street cameras seen ahead this time (with how far they were), forget the others
+        if (checkDir) { seenAhead.keys.retainAll(seenNow.keys); seenAhead.putAll(seenNow) }
         debug?.let { d ->
             for (c in index.near(lat, lon, 800.0)) {
                 val (a1, x1) = Geo.alongCross(lat, lon, chord ?: heading, c.lat, c.lon)
                 if (a1 in 0.0..800.0 && x1 < 150) d("cam ${c.id} along=${a1.toInt()} cross=${x1.toInt()} chord=${chord?.toInt()} k=${"%.3f".format(k)} path=${path?.length?.toInt()} pathOff=${if (path == null) -1 else pathOff.toInt()} found=${out.any { it.cam.id == c.id }}")
             }
         }
-        out.sortBy { it.distM }
+        out.sortWith(compareBy<CameraAhead> { if (it.cam.id in keptOnly) 1 else 0 }.thenBy { it.distM })
         return out
     }
 

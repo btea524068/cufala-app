@@ -37,8 +37,9 @@ class CameraScaleTest {
             while (d > -40) {
                 val (la, lo) = Geo.move(c.lat, c.lon, (h + 180) % 360, d)
                 for (a in al.update(la, lo, h, speed, t)) when (a) {
-                    is Alert.CameraFirst -> if (a.c.cam.id == c.id) gotFirst = a.c.distM
-                    is Alert.CameraSecond -> if (a.c.cam.id == c.id) gotSecond = a.c.distM
+                    // the same spot: a camera listed twice (two records 0–60 m apart) counts as this one
+                    is Alert.CameraFirst -> if (a.c.cam.id == c.id || Geo.dist(a.c.cam.lat, a.c.cam.lon, c.lat, c.lon) < 60) gotFirst = gotFirst ?: a.c.distM
+                    is Alert.CameraSecond -> if (a.c.cam.id == c.id || Geo.dist(a.c.cam.lat, a.c.cam.lon, c.lat, c.lon) < 60) gotSecond = gotSecond ?: a.c.distM
                     is Alert.Overspeed -> gotOver = true
                 }
                 d -= speed / 3.6; t += 1000
@@ -97,7 +98,7 @@ class CameraScaleTest {
             }
             val L = c.limit.toDouble()
             if (run(List(20) { i -> if (i % 4 == 2) L + 15 else L - 3 }, true)) falseAlarm++
-            if (!run(List(20) { L + 12 }, false)) missed++
+            if (!run(List(20) { L + 12 }, false)) { missed++; println("  OVER MISSED ${c.id} ${c.address}") }
         }
         println("overspeed check on $n freeway cameras: false alarms $falseAlarm, missed $missed")
         assertEquals(0, falseAlarm); assertEquals(0, missed)
