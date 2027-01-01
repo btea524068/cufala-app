@@ -2,6 +2,12 @@
 import random
 from lib import *   # noqa
 SH = Shapes([("tdx_real/v2_Road_Traffic_SectionShape_Freeway.json", "F:"), ("tdx_real/v2_Road_Traffic_SectionShape_Highway.json", "H:")])
+import json as _j
+multi = 0
+for f in ("tdx_real/v2_Road_Traffic_SectionShape_Freeway.json",):
+    for x in _j.load(open(f, encoding="utf-8")).get("SectionShapes", []):
+        if x.get("Geometry", "").upper().startswith("MULTI") and x["Geometry"].count("(") > 2: multi += 1
+print("multi-part freeway sections", multi)
 print("sections", len(SH.secs), "freeway", sum(1 for k in SH.secs if k.startswith("F:")))
 random.seed(1)
 keys = [k for k in SH.secs if k.startswith("F:")]

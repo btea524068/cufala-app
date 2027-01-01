@@ -547,6 +547,16 @@ def seg_dist(p, a, b):
     return math.hypot(ax + t * dx, ay + t * dy), t
 
 
+def along_line(a, b, p):
+    """How far p lies along the line from a through b, in metres (not stopped at a or b; negative when behind a)."""
+    k = math.cos(math.radians(a[0])) * 111320.0
+    m = 110540.0
+    dx, dy = (b[1] - a[1]) * k, (b[0] - a[0]) * m
+    px, py = (p[1] - a[1]) * k, (p[0] - a[0]) * m
+    L = math.hypot(dx, dy)
+    return 0.0 if L < 1e-6 else (px * dx + py * dy) / L
+
+
 def poly_len(pts):
     return sum(dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
 
@@ -681,13 +691,31 @@ class Shapes:
                 if best is None or a + d * 0.3 < best[0]:
                     best = (a + d * 0.3, s2, j)
             if not best:
+                # a small gap between two sections of the same road (up to about 150 m): carry on along a piece
+                # that lies ahead, runs the same way and is nearly in line with the road so far
+                c0 = self.cell(e)
+                for dy in range(-5, 6):
+                    for dx in range(-5, 6):
+                        for s2, j in self.grid.get((c0[0] + dy, c0[1] + dx), []):
+                            if s2 in visited:
+                                continue
+                            q = self.secs[s2]
+                            d, _ = seg_dist(e, q[j], q[j + 1])
+                            if d > 150 or along_line(out[-2], e, q[j + 1]) <= dist(out[-2], e) + 1:
+                                continue
+                            a = angdiff(bearing(q[j], q[j + 1]), inb)
+                            if a > 20 or angdiff(bearing(e, q[j + 1]), inb) > 25:
+                                continue
+                            if best is None or d + a * 2 < best[0]:
+                                best = (d + a * 2, s2, j)
+            if not best:
                 break
             _, sid, j = best
             visited.add(sid)
             used.append(sid)
             k = j + 1
             q = self.secs[sid]
-            while k < len(q) and locate([out[-2], out[-1]], q[k])[0] <= dist(out[-2], out[-1]) + 0.5:
+            while k < len(q) and along_line(out[-2], out[-1], q[k]) <= dist(out[-2], out[-1]) + 0.5:
                 k += 1
         return used, out
 
