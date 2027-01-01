@@ -1,0 +1,6 @@
+tdx_real/v1_Traffic_RoadEvent_LiveEvent_Freeway.json {'UpdateTime': '', 'UpdateInterval': '', 'SrcUpdateTime': '', 'SrcUpdateInterval': '', 'AuthorityCode': '', 'LiveEvents': 19}
+tdx_real/v1_Traffic_RoadEvent_LiveEvent_Highway.json {'UpdateTime': '', 'UpdateInterval': '', 'SrcUpdateTime': '', 'SrcUpdateInterval': '', 'AuthorityCode': '', 'LiveEvents': 51}
+tdx_real/v2_Road_Traffic_Live_Freeway.json {'UpdateTime': '', 'UpdateInterval': '', 'SrcUpdateTime': '', 'SrcUpdateInterval': '', 'AuthorityCode': '', 'LinkVersion': '', 'LiveTraffics': 464}
+tdx_real/v2_Road_Traffic_Live_Highway.json {'UpdateTime': '', 'UpdateInterval': '', 'SrcUpdateTime': '', 'SrcUpdateInterval': '', 'AuthorityCode': '', 'LinkVersion': '', 'LiveTraffics': 6645}
+tdx_real/v2_Road_Traffic_SectionShape_Freeway.json {'UpdateTime': '', 'UpdateInterval': '', 'SrcUpdateTime': '', 'SrcUpdateInterval': '', 'AuthorityCode': '', 'LinkVersion': '', 'SectionShapes': 465}
+tdx_real/v2_Road_Traffic_SectionShape_Highway.json {'UpdateTime': '', 'UpdateInterval': '', 'SrcUpdateTime': '', 'SrcUpdateInterval': '', 'AuthorityCode': '', 'LinkVersion': '', 'SectionShapes': 6839}
