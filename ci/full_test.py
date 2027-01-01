@@ -2177,7 +2177,7 @@ picked = {}
 
 
 def step_up(i):
-    if picked.get("up"):
+    if "up" in picked:
         return
     m = None
     for m in re.finditer(r"main level up=(\d+),(\d+) down=(\d+),(\d+) top=(-?\d+) viewTop=(\d+)", adb("logcat -d -s KaicheUI:I")):
@@ -2193,11 +2193,11 @@ def step_up(i):
 
 s1 = stacked_pass(step_up)
 record("E11a", "在主畫面問「你在哪一層」，卡片整張在畫面內，選「高架/國道上」只報高架的", "同一段，在主畫面按「高架/國道上」",
-       bool(picked.get("up")) and any("70" in s for s in s1) and not any("50" in s for s in s1), "；".join(s1)[:150] or "沒報")
+       "up" in picked and any("70" in s for s in s1) and not any("50" in s for s in s1), "；".join(s1)[:150] or "沒報")
 
 
 def step_down(i):
-    if picked.get("down"):
+    if "down" in picked:
         return
     pos = overlay_pos()
     if "down" in pos:
@@ -2207,8 +2207,8 @@ def step_down(i):
 
 
 s2 = stacked_pass(step_down, back=True)
-record("I12", "懸浮窗上有高架或平面的選擇按鈕", "回到導航畫面開同一段", bool(picked.get("down")), "懸浮窗出現選擇並按「平面道路」" if picked.get("down") else "懸浮窗沒出現選擇")
-record("E11b", "選「平面道路」只報平面的", "看語音", bool(picked.get("down")) and any("50" in s for s in s2) and not any("70" in s for s in s2), "；".join(s2)[:150] or "沒報")
+record("I12", "懸浮窗上有高架或平面的選擇按鈕", "回到導航畫面開同一段", "down" in picked, "懸浮窗出現選擇並按「平面道路」" if "down" in picked else "懸浮窗沒出現選擇")
+record("E11b", "選「平面道路」只報平面的", "看語音", "down" in picked and any("50" in s for s in s2) and not any("70" in s for s in s2), "；".join(s2)[:150] or "沒報")
 # 3 minutes away from the stacked spot, then back: both levels again (asks again)
 far = move((LAT, LON), 0, 3000)
 for k in range(200 // 2):
@@ -2275,10 +2275,17 @@ if pair:
     fresh_app(); begin(rp, back=False)
     got = {}
 
+    bgn = Bg()
+
+    def read_next():
+        t = main_texts(); got["t"] = t; shot("主畫面_下一支測速")
+
     def look_n(i, w):
-        if i == int(1100 / (90 / 3.6)):
-            t = main_texts(); got["t"] = t; shot("主畫面_下一支測速")
-    drive_route(rp, 90, end_m=1600, on_step=look_n)
+        # read the screen beside the drive (the GPS keeps coming while the page is read, as in a real car)
+        if i == int(1000 / (90 / 3.6)):
+            bgn.run(read_next)
+    drive_route(rp, 90, end_m=1700, on_step=look_n)
+    bgn.wait(60)
     nx = next((s for s in got.get("t", []) if "下一支在" in s), "")
     gap = locate(rp, (cb["lat"], cb["lon"]))[0] - locate(rp, (ca["lat"], ca["lon"]))[0]
     record("E14", "「下一支在 N 公里後」", f"國道上兩支同方向測速相隔約 {gap / 1000:.1f} 公里，快到第一支時看測速卡", bool(nx), nx or "沒顯示")
@@ -2310,6 +2317,17 @@ def long_drive_route(min_m=45000):
             best = r
         if poly_len(best) >= min_m:
             break
+    if best is None and r_fw:
+        # the road data ends sooner here: drive the 國道 stretch there and back, the real road both ways
+        m0 = SH.match(r_fw[-1], None, 30)
+        _, back_ = SH.follow(r_fw[-1], (bearing(r_fw[-2], r_fw[-1]) + 180) % 360, poly_len(r_fw)) if m0 else (None, [])
+        best = r_fw + (back_ if back_ and poly_len(back_) > poly_len(r_fw) * 0.6 else list(reversed(r_fw)))
+        print("long drive: out and back on", int(poly_len(r_fw)), "m of 國道", flush=True)
+    if best is not None:
+        loop = list(best)
+        while poly_len(best) < min_m:            # keep going there and back until the drive is long enough
+            loop = list(reversed(loop))
+            best = best + loop[1:]
     return best
 
 
