@@ -1706,7 +1706,7 @@ if r_w:
 
 # G5/G7 home and destinations
 open_settings("路況與天氣")
-dests = [s for s in page_texts() if "（" in s and "）" in s]
+dests = [s for s in page_texts() if re.match(r"^[^（）]+（[^（）]+[縣市]）$", s)]
 record("G7a", "目的地預設有彰化市、土庫鎮、斗六工業區、臺南市；家預設桃園市大園區", "打開路況與天氣分頁看「家」和「目的地」",
        all(any(x in s for s in dests) for x in ("彰化市", "土庫鎮", "斗六工業區", "臺南市")) and scroll_find("大園區") is not None, "目的地：" + "、".join(dests))
 n = scroll_find("^＋新增地點$")
