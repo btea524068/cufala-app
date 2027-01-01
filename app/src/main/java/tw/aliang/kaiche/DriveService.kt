@@ -128,7 +128,7 @@ class DriveService : Service(), LocationListener {
         if (h != null && al != null) {
             for (a in al.update(loc.latitude, loc.longitude, h, speedKmh, SystemClock.elapsedRealtime())) {
                 val c = when (a) { is Alert.CameraFirst -> a.c; is Alert.CameraSecond -> a.c; else -> al.current }
-                if (c != null) Log.i(DataRepo.TAG, "CAMALERT ${a.javaClass.simpleName} cam=${c.cam.lat},${c.cam.lon} limit=${c.cam.limit} dist=${c.distM.toInt()} car=${loc.latitude},${loc.longitude} speed=${speedKmh.toInt()}")
+                if (c != null) Log.i(DataRepo.TAG, "CAMALERT ${a.javaClass.simpleName} cam=${c.cam.lat},${c.cam.lon} limit=${c.cam.limit} dist=${(al.current?.takeIf { it.cam.id == c.cam.id }?.distM ?: c.distM).toInt()} said=${c.distM.toInt()} car=${loc.latitude},${loc.longitude} speed=${speedKmh.toInt()}")
                 when (a) {
                     is Alert.CameraFirst, is Alert.CameraSecond -> { speaker.say(a.speech); showAlert(a.speech, "camera", 8000) }
                     is Alert.Overspeed -> { speaker.say(a.speech, urgent = true); showAlert(a.speech, "over", 6000) }

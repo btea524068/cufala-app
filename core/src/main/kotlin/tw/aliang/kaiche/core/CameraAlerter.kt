@@ -256,8 +256,11 @@ class CameraAlerter(private val index: CameraIndex, var settings: AlertSettings 
         val stack = listOf(a.cam) + others
         val f = stack.maxOf { settings.firstM[it.road] ?: 500 }
         val s = stack.maxOf { settings.secondM[it.road] ?: 0 }
-        if (a.distM - lead <= f && !first.has(id, heading) && a.distM - lead > s) { first.put(id, said); others.forEach { first.put(it.id, said) }; out.add(Alert.CameraFirst(a, others)) }
-        else if (s > 0 && a.distM - lead <= s && !second.has(id, heading)) { second.put(id, said); first.put(id, said); others.forEach { first.put(it.id, said); second.put(it.id, said) }; out.add(Alert.CameraSecond(a, others)) }
+        // said at the set distance: when the alert comes just before it (within the distance to the next fix), say the set
+        // distance ("1 公里", not "1.1 公里"); the screen keeps showing the real distance
+        fun atSet(set: Int) = if (a.distM > set && a.distM - lead <= set) a.copy(distM = set.toDouble()) else a
+        if (a.distM - lead <= f && !first.has(id, heading) && a.distM - lead > s) { first.put(id, said); others.forEach { first.put(it.id, said) }; out.add(Alert.CameraFirst(atSet(f), others)) }
+        else if (s > 0 && a.distM - lead <= s && !second.has(id, heading)) { second.put(id, said); first.put(id, said); others.forEach { first.put(it.id, said); second.put(it.id, said) }; out.add(Alert.CameraSecond(atSet(s), others)) }
         if (overNow && a.distM <= f && nowMs - lastOver > 8000) {
             lastOver = nowMs; out.add(Alert.Overspeed(lim, speedKmh.toInt()))
         }
