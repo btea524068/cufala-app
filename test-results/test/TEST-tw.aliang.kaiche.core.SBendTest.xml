@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tw.aliang.kaiche.core.SBendTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2027-01-01T22:40:16" hostname="runnervmtxfie" time="0.005">
+  <properties/>
+  <testcase name="sBendOnTime" classname="tw.aliang.kaiche.core.SBendTest" time="0.002"/>
+  <testcase name="sideStreetSilent" classname="tw.aliang.kaiche.core.SBendTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
