@@ -1,0 +1,31 @@
+emulator System UI ready
+bar lines: ['InsetsSource id=5710000 type=statusBars frame=[0,0][1080,125] visible=true flags= sideHint=TOP boundingRects=null', 'InsetsSource id=1f4c0001 type=navigationBars frame=[0,2277][1080,2340] visible=true flags=SUPPRESS_SCRIM|ANIMATE_RESIZING sideHint=BOTTOM boundingRects=null', 'InsetsSourceControl: {5710000 mType=statusBars initiallyVisible mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=125, right=0, bottom=0}}', 'InsetsSourceControl: {1f4c0001 mType=navigationBars initiallyVisible mSurfacePosition=Point(0, 2277) mInsetsHint=Insets{left=0, top=0, right=0, bottom=63}}', 'mSource=InsetsSource id=1f4c0001 type=navigationBars frame=[0,2277][1080,2340] visible=true flags=SUPPRESS_SCRIM|ANIMATE_RESIZING sideHint=BOTTOM boundingRects=', 'mControl=InsetsSourceControl mId=1f4c0001 mType=navigationBars mLeash=Surface(name=Surface(name=88c11b4 Taskbar)/@0x777bf42 - animation-leash of insets_animatio']
+screen 1080x2340 status bar 125px nav bar 63px
+real data captured at 2027-01-01T22:48:24Z TDX sign-in with the key from the repo secrets: ok
+TDX v1/Traffic/RoadEvent/LiveEvent/Freeway -> 200 14991
+TDX v1/Traffic/RoadEvent/LiveEvent/Highway -> 200 625534
+TDX v2/Road/Traffic/Live/Freeway -> 200 218875
+TDX v2/Road/Traffic/Live/Highway -> 200 2307435
+TDX v2/Road/Traffic/SectionShape/Freeway -> 200 1228120
+TDX v2/Road/Traffic/SectionShape/Highway -> 200 5800845
+CWA O-A0002-001 -> 200 701829
+CWA O-A0001-001 -> 200 405571
+CWA O-A0003-001 -> 200 179610
+CWA W-C0033-001 -> 200 3547
+CWA F-D0047-089 -> 200 292647
+
+PASS A1 APK 能直接安裝 :: 安裝結果：Performing Streamed Install
+Success；版本 1.2；Android 16；螢幕 1080x2340，狀態列 125px、下方按鍵 63px
+PASS A2 桌面名稱「粗發啦！」、圖示是「粗發」LOGO :: 名稱「粗發啦！」；自適應圖示（前景、背景、深色主題單色）=True；解析度 160,240,320,480,640 加向量版
+PASS A3 第一次打開出現「權限設定」頁，可以「先跳過，直接用」 :: 有「先跳過，直接用」
+PASS C15a 權限頁不被狀態列、下方按鍵擋住 :: 都在可見範圍內
+PASS B1 位置：按「去開啟」跳出系統詢問，允許後打勾 :: 系統視窗=True，按了「While using the app」，回來打勾=True
+PASS B2 顯示在其他應用程式上層：按「去開啟」跳到系統設定頁，開好回來打勾 :: 跳到系統設定=True，提示「在清單裡點粗發啦！」=True，開好=True
+PASS B3 通知：按「去開啟」跳出詢問，允許後打勾 :: 系統視窗按了「Allow」，通知權限=True
+PASS B4 通知存取權：按「去開啟」跳到通知存取設定 :: 跳到設定=True，開好=True
+PASS B5 電池用量不限制：按「去開啟」跳出系統詢問 :: 按了「Allow」，不限制=True
+PASS B6 「應用程式資訊」跳到這個 App 的系統資訊頁 :: topResumedActivity=ActivityRecord{71917827 u0 com.android.settings/.spa.SpaActivity t8}
+PASS B12a 全部開好後，權限頁每一項打勾、按鈕變「完成」 :: 每一項都是「✓ 已開啟」，最下面是「完成」
+PASS B12 全部開好後，主畫面的權限提示消失 :: 沒有權限提示
+PASS A4 第二次打開不再自動跳權限頁 :: 直接到主畫面
+PART B7-B11
