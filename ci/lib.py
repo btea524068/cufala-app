@@ -691,6 +691,24 @@ class Shapes:
                 if best is None or a + d * 0.3 < best[0]:
                     best = (a + d * 0.3, s2, j)
             if not best:
+                # a small gap between two sections of the same road (up to about 150 m): carry on along a piece
+                # that lies ahead, runs the same way and is nearly in line with the road so far
+                c0 = self.cell(e)
+                for dy in range(-5, 6):
+                    for dx in range(-5, 6):
+                        for s2, j in self.grid.get((c0[0] + dy, c0[1] + dx), []):
+                            if s2 in visited:
+                                continue
+                            q = self.secs[s2]
+                            d, _ = seg_dist(e, q[j], q[j + 1])
+                            if d > 150 or along_line(out[-2], e, q[j + 1]) <= dist(out[-2], e) + 1:
+                                continue
+                            a = angdiff(bearing(q[j], q[j + 1]), inb)
+                            if a > 20 or angdiff(bearing(e, q[j + 1]), inb) > 25:
+                                continue
+                            if best is None or d + a * 2 < best[0]:
+                                best = (d + a * 2, s2, j)
+            if not best:
                 break
             _, sid, j = best
             visited.add(sid)
