@@ -1922,12 +1922,21 @@ record("I1b", "打開粗發啦！自己的畫面時懸浮窗收起來", "長按�
 # I7 size, I8 transparency, I13c music keys off, H6 / D9 floating window off while driving (applied at once)
 open_settings("提醒")
 tap("^大$", scroll=True)
-sk = scroll_find("^透明度")
-bar = next((x for x in dump() if "SeekBar" in x["cls"] and sk and x["b"][1] > sk["b"][1]), None)
-if bar:
-    l, t_, r_, b_ = bar["b"]; tap_xy(l + (r_ - l) * 4 // 7, (t_ + b_) // 2)
-time.sleep(0.8)
-alpha_label = next((x["text"] for x in dump() if x["text"].startswith("透明度")), "")
+alpha_label = ""
+for _try in range(3):      # the page may still be settling after a scroll: look again and tap again until the bar shows about 40%
+    sk = scroll_find("^透明度")
+    time.sleep(0.8)
+    nodes = dump()
+    sk = find("^透明度", nodes) or sk
+    bars = [x for x in nodes if "SeekBar" in x["cls"] and sk and x["b"][1] >= sk["b"][1] - 10]
+    bar = min(bars, key=lambda x: x["b"][1] - sk["b"][1]) if bars else None
+    if bar:
+        l, t_, r_, b_ = bar["b"]; tap_xy(l + (r_ - l) * 4 // 7, (t_ + b_) // 2)
+    time.sleep(0.8)
+    alpha_label = next((x["text"] for x in dump() if x["text"].startswith("透明度")), "")
+    mv = re.search(r"(\d+)%", alpha_label)
+    if mv and 30 <= int(mv.group(1)) <= 50:
+        break
 set_switch("懸浮小視窗顯示音樂按鈕", False)
 adb(f"shell am start -n {TP}/.FakeNavActivity")
 time.sleep(3)
@@ -1935,7 +1944,9 @@ big = overlay_pos()
 shot("懸浮窗_大、半透明、沒有音樂鍵")
 record("I7", "大小（小、中、大）", "設定選「大」，陪駕中直接套用", big.get("box") and box and (big["box"][2] - big["box"][0]) > (box[2] - box[0]) * 1.15, f"原本寬 {box[2] - box[0] if box else '?'}，大的寬 {big['box'][2] - big['box'][0] if big.get('box') else '?'}")
 al = re.search(r"alpha=(\d+)", overlay_pos_raw())
-record("I8", "透明度", "透明度拉到 40% 左右", al is not None and 50 <= int(al.group(1)) <= 70, f"設定頁「{alpha_label}」，懸浮窗的不透明度 {al.group(1) if al else '?'}%")
+mv = re.search(r"(\d+)%", alpha_label)
+record("I8", "透明度", "透明度拉到 40% 左右，看懸浮窗有沒有跟著變透明", al is not None and mv is not None and 30 <= int(mv.group(1)) <= 50 and abs(int(al.group(1)) - (100 - int(mv.group(1)))) <= 2,
+       f"設定頁「{alpha_label}」，懸浮窗的不透明度 {al.group(1) if al else '?'}%")
 record("I13c", "設定可關掉懸浮窗的音樂鍵", "關掉「懸浮小視窗顯示音樂按鈕」", "music=0" in overlay_pos_raw(), "音樂鍵收起來了" if "music=0" in overlay_pos_raw() else "還在")
 open_settings("提醒")
 tap("^中$", scroll=True)
@@ -2044,22 +2055,48 @@ time.sleep(3)
 record("I3", "右上「✕」結束陪駕並關掉小視窗", "按懸浮窗右上角「✕」", "close" in pos and not overlay_shown() and not service_running(), f"懸浮窗={overlay_shown()} 陪駕={service_running()}")
 
 
-def swipe_away():
+def in_recents():
+    return P in adb("shell dumpsys activity recents | grep -E 'baseIntent|realActivity'")
+
+
+def swipe_away(tag=""):
+    """Open 最近使用 and push 粗發啦！'s card up with a finger, the way people close an app."""
     home(); time.sleep(1)
     adb("shell input keyevent KEYCODE_APP_SWITCH"); time.sleep(3)
-    home(); adb("shell input keyevent KEYCODE_APP_SWITCH"); time.sleep(3)
+    shot("最近使用_滑掉前" + tag)
     how = "沒劃掉"
-    adb(f"shell input swipe {W // 2} {int(H * 0.47)} {W // 2} {int(H * 0.05)} 300")
-    time.sleep(3)
-    if P not in adb("shell dumpsys activity recents | grep -E 'baseIntent|realActivity'"):
-        how = "把卡片往上滑掉"
-    else:
+    for k in range(4):
+        nodes = dump()
+        lab = next((n for n in nodes if n["pkg"] != P and ("粗發啦" in n["text"] or "粗發啦" in n["desc"])), None)
+        cards = [n for n in nodes if n["pkg"] != P and re.search(r"TaskView|snapshot|thumbnail", n["cls"] + n["res"], re.I) and n["b"][3] - n["b"][1] > H * 0.25]
+        if lab and cards:
+            card = min(cards, key=lambda n: abs((n["b"][0] + n["b"][2]) // 2 - (lab["b"][0] + lab["b"][2]) // 2))
+        elif cards:
+            card = min(cards, key=lambda n: abs((n["b"][0] + n["b"][2]) // 2 - W // 2))
+        else:
+            card = None
+        cx, cy = center(card) if card else (W // 2, int(H * 0.47))
+        if k < 2:
+            adb(f"shell input touchscreen swipe {cx} {cy} {cx} {int(H * 0.02)} {180 if k == 0 else 350}")
+        else:
+            # a slower drag, finger down, several moves, up
+            adb(f"shell input motionevent DOWN {cx} {cy}")
+            for f in range(1, 9):
+                adb(f"shell input motionevent MOVE {cx} {int(cy - (cy - H * 0.02) * f / 8)}")
+            adb(f"shell input motionevent UP {cx} {int(H * 0.02)}")
+        time.sleep(3)
+        if not in_recents():
+            how = "在最近使用用手指把粗發啦！的卡片往上滑掉" + ("" if k == 0 else f"（第 {k + 1} 次滑才滑掉）")
+            break
+        home(); time.sleep(1)
+        adb("shell input keyevent KEYCODE_APP_SWITCH"); time.sleep(3)      # open 最近使用 again for the next try
+    if in_recents():
         for k in range(8):
             ca = find("^(Clear all|全部清除|清除全部)$", dump())
             if ca:
                 tap_xy(*center(ca)); time.sleep(3)
-                if P not in adb("shell dumpsys activity recents | grep -E 'baseIntent|realActivity'"):
-                    how = "卡片往上滑在模擬器沒反應，改按最近使用的「全部清除」"
+                if not in_recents():
+                    how = "手指往上滑 4 次都沒滑掉，改按最近使用的「全部清除」"
                 break
             adb(f"shell input swipe {int(W * 0.2)} {int(H * 0.47)} {int(W * 0.9)} {int(H * 0.47)} 200")
             time.sleep(1.5)
@@ -2077,7 +2114,7 @@ record("D8", "從「最近使用」滑掉 App 就結束，懸浮窗一起關掉"
 open_settings("提醒")
 set_switch("從「最近使用的應用程式」把 App 滑掉，就結束陪駕", False)
 start_drive()
-how = swipe_away()
+how = swipe_away("_設定關掉")
 record("D8b", "設定關掉時，滑掉也繼續陪駕", "關掉那個開關，陪駕中滑掉 App", service_running(), f"{how}；陪駕={service_running()}，懸浮窗={overlay_shown()}")
 open_settings("提醒")
 set_switch("從「最近使用的應用程式」把 App 滑掉，就結束陪駕", True)
