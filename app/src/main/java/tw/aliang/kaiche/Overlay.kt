@@ -222,6 +222,9 @@ class Overlay(private val ctx: Context) {
 
     fun refresh() {
         if (root == null) return
+        // a change of 透明度 in 設定 applies at once, like the other settings
+        val wantAlpha = 1f - prefs.floatAlpha / 100f
+        lp?.let { p -> if (Math.abs(p.alpha - wantAlpha) > 0.005f) { p.alpha = wantAlpha; root?.let { try { wm.updateViewLayout(it, p) } catch (e: Exception) { } } } }
         val s = DriveState
         root?.visibility = if (s.appVisible) View.GONE else View.VISIBLE
         val now = SystemClock.elapsedRealtime()
