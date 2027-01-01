@@ -1532,15 +1532,21 @@ if ev1:
     bg2 = Bg()
 
     def chk2(m):
-        if card_has(key) and "m" not in seen2:
+        line = card_has(key)
+        if line and "m" not in seen2:
             seen2["m"] = EV_AT - m
+            km = re.search(r"前方 ([\d.]+) km", line)
+            seen2["shown"] = float(km.group(1)) if km else None
+            seen2["line"] = line
 
     def look2(i, w):
         if i % 4 == 0:
             bg2.run(lambda m=w.m_at(i): chk2(m))
     w = drive_route(r_ev, 90, end_m=EV_AT, on_step=look2)
     bg2.wait(60)
-    record("F8d", "設定「看前方幾公里」", "改成 2 公里，從 4 公里前開過去，看事件什麼時候出現", "m" in seen2 and seen2["m"] <= 2150, f"在約 {int(seen2.get('m', -1))} 公尺時才出現")
+    # a 施工 or 事故 can cover a stretch of road: the card counts to where it starts, so judge by the distance it shows
+    record("F8d", "設定「看前方幾公里」", "改成 2 公里，從 4 公里前開過去，看事件第一次出現時寫的距離", seen2.get("shown") is not None and seen2["shown"] <= 2.05,
+           f"第一次出現：「{seen2.get('line', '')}」（離事件中心點約 {int(seen2.get('m', -1))} 公尺）" if "m" in seen2 else "沒出現")
     open_settings("路況與天氣")
     lab, bx = num_near("看前方幾公里")
     set_num(bx[0], "10")
@@ -1554,8 +1560,12 @@ if ev1:
             flashes.append((i, "news=1" in overlay_pos_raw()))
     w = drive_route(r_ev, 90, end_m=EV_AT - 600, on_step=look_f)
     on = [i for i, v in flashes if v]
-    record("F10", "懸浮小視窗的路況只在報的時候閃一下", "在導航畫面開向事件，每 2 秒看懸浮窗那一行", bool(on) and (on[-1] - on[0]) <= 14 and not flashes[-1][1],
-           f"出現 {len(on)} 次觀察，從第 {on[0] if on else '?'} 秒到第 {on[-1] if on else '?'} 秒，之後收起" if on else "沒出現")
+    # each road or weather news stays on the window about 8 seconds while it is said; two in a row (a 特報 at the start,
+    # then the event) make one longer stretch, so judge the total against how many were said
+    news_said = [x for x in w.said() if "測速" not in x and "超速" not in x]
+    record("F10", "懸浮小視窗的路況只在報的時候閃一下", "在導航畫面開向事件，每 2 秒看懸浮窗那一行，對照念了幾則",
+           bool(on) and len(on) * 2 <= 10 * max(1, len(news_said)) + 2 and not flashes[-1][1],
+           (f"出現 {len(on)} 次觀察（第 {on[0]} 到第 {on[-1]} 秒），這段念了 {len(news_said)} 則：{'／'.join(news_said)[:80]}，之後收起") if on else "沒出現")
     stop_drive()
 # F11: every 2 minutes vs the default 5 minutes (counted at the stand-in server)
 open_settings("路況與天氣")
