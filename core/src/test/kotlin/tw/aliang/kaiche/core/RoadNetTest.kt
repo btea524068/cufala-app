@@ -153,6 +153,27 @@ class RoadNetTest {
     }
 
     /** An interchange where the road splits in two (Y): what lies past the split is not "ahead" until the car is on one way. */
+    /** Weather ahead follows both ways at a split: fog 6 km down the branch is reported 1 km before the split, and so is rain on the main way. */
+    @Test fun weatherAheadOnBothWaysAtASplit() {
+        val main = line(24.80, 121.30, 180.0, 20)
+        val (fl, fo) = last(main)
+        val keep = line(fl, fo, 180.0, 80)
+        val branch = line(fl, fo, 230.0, 80)
+        val b = RoadBrain()
+        b.sections = mapOf("F:M" to sec("F:M", main), "F:K" to sec("F:K", keep), "F:B" to sec("F:B", branch))
+        val (cl, co) = at(main, 10)
+        val paths = b.pathsAhead(cl, co, 180.0, 20000.0)
+        assertEquals("two ways past the split", 2, paths.size)
+        val (gl, go) = at(branch, 60)
+        val (rl, ro) = at(keep, 70)
+        val wb = WeatherBrain()
+        wb.obsStations = listOf(Station("霧", gl, go, "X", "", weather = "有霧", visKm = 0.2))
+        wb.rainStations = listOf(Station("雨", rl, ro, "X", "", rain1h = 25.0))
+        val v = wb.view(cl, co, 180.0, 20.0, null, paths = paths)
+        assertNotNull("fog on the branch", v.fogAhead); assertEquals(7000.0, v.fogAhead!!.distM, 300.0)
+        assertNotNull("rain on the main way", v.rainAhead); assertEquals(8000.0, v.rainAhead!!.distM, 300.0)
+    }
+
     @Test fun forkAhead_neitherWayIsAssumed() {
         // main road south 2 km, then it splits: the main way keeps south, a branch bears 30° to the south-west
         val main = line(24.80, 121.30, 180.0, 20)

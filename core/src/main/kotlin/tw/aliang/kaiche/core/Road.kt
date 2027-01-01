@@ -95,6 +95,10 @@ class RoadBrain {
     private fun net(): RoadNet = net ?: RoadNet(sections.values).also { net = it }
 
     /** The road ahead of the car on 國道/省道/快速道路, or null when the car is on another road (or no shapes yet). */
+    /** Every way the road ahead can go (both ways at each split), for weather. */
+    fun pathsAhead(lat: Double, lon: Double, heading: Double, lengthM: Double): List<Path> =
+        if (sections.isEmpty()) emptyList() else net().followAll(lat, lon, heading, lengthM)
+
     fun pathAhead(lat: Double, lon: Double, heading: Double, lengthM: Double, throughForks: Boolean = false): Path? =
         if (sections.isEmpty()) null else net().follow(lat, lon, heading, lengthM, throughForks = throughForks)
 

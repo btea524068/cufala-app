@@ -154,31 +154,38 @@ class WeatherBrain {
         }
     }
 
-    /** Stations along the way ahead: beside the road the car follows (when known), else in a widening band straight ahead. */
-    private fun corridor(list: List<Station>, lat: Double, lon: Double, heading: Double, aheadKm: Double, path: Path?) =
-        list.mapNotNull { s ->
-            if (path != null && path.length > 2000) {
+    /**
+     * Stations along the way ahead: beside any road the car may take (each way at a split, when the road data is
+     * known; past the end of that data, straight on from where it ends), else in a widening band straight ahead.
+     */
+    private fun corridor(list: List<Station>, lat: Double, lon: Double, heading: Double, aheadKm: Double, paths: List<Path>): List<Pair<Station, Double>> {
+        val known = paths.filter { it.length > 2000 }
+        return list.mapNotNull { s ->
+            if (known.isNotEmpty()) {
                 if (Geo.dist(lat, lon, s.lat, s.lon) > aheadKm * 1000 + 3000) return@mapNotNull null
-                val h = path.locate(s.lat, s.lon)
-                if (h != null && h.along in 1000.0..aheadKm * 1000 && h.off <= 3000) return@mapNotNull s to h.along
-                // past the end of the road data the app has (the road goes on): a widening band straight on from its end
-                val n = path.lat.size
-                if (path.length < aheadKm * 1000 && n >= 2) {
-                    val eLa = path.lat[n - 1]; val eLo = path.lon[n - 1]
-                    var j = n - 2
-                    while (j > 0 && Geo.dist(path.lat[j], path.lon[j], eLa, eLo) < 200) j--
-                    val b = Geo.bearing(path.lat[j], path.lon[j], eLa, eLo)
-                    val (a2, x2) = Geo.alongCross(eLa, eLo, b, s.lat, s.lon)
-                    val along = path.length + a2
-                    if (a2 > 0 && along <= aheadKm * 1000 && x2 <= 2500 + a2 * 0.15) return@mapNotNull s to along
+                var best: Double? = null
+                for (path in known) {
+                    val h = path.locate(s.lat, s.lon)
+                    if (h != null && h.along in 1000.0..aheadKm * 1000 && h.off <= 3000) { best = minOf(best ?: h.along, h.along); continue }
+                    val n = path.lat.size
+                    if (path.length < aheadKm * 1000 && n >= 2) {
+                        val eLa = path.lat[n - 1]; val eLo = path.lon[n - 1]
+                        var j = n - 2
+                        while (j > 0 && Geo.dist(path.lat[j], path.lon[j], eLa, eLo) < 200) j--
+                        val b = Geo.bearing(path.lat[j], path.lon[j], eLa, eLo)
+                        val (a2, x2) = Geo.alongCross(eLa, eLo, b, s.lat, s.lon)
+                        val along = path.length + a2
+                        if (a2 > 0 && along <= aheadKm * 1000 && x2 <= 2500 + a2 * 0.15) best = minOf(best ?: along, along)
+                    }
                 }
-                return@mapNotNull null
+                return@mapNotNull best?.let { s to it }
             }
             val (along, cross) = Geo.alongCross(lat, lon, heading, s.lat, s.lon)
             if (along in 1000.0..aheadKm * 1000 && cross <= 2500 + along * 0.15) s to along else null
         }.sortedBy { it.second }
+    }
 
-    fun view(lat: Double, lon: Double, heading: Double?, aheadKm: Double, destCounty: String?, path: Path? = null): WeatherView {
+    fun view(lat: Double, lon: Double, heading: Double?, aheadKm: Double, destCounty: String?, path: Path? = null, paths: List<Path> = listOfNotNull(path)): WeatherView {
         val near = (obsStations + rainStations).minByOrNull { Geo.dist(lat, lon, it.lat, it.lon) }
         val county = near?.takeIf { Geo.dist(lat, lon, it.lat, it.lon) < 30000 }?.county
         fun nearest(f: (Station) -> Boolean) = obsStations.filter(f).minByOrNull { Geo.dist(lat, lon, it.lat, it.lon) }
@@ -196,13 +203,13 @@ class WeatherBrain {
         val counties = LinkedHashSet<String>()
         county?.let { counties.add(it) }
         if (heading != null) {
-            for ((s, along) in corridor(rainStations, lat, lon, heading, aheadKm, path)) {
+            for ((s, along) in corridor(rainStations, lat, lon, heading, aheadKm, paths)) {
                 counties.add(s.county)
                 val lv = rainLevel(s) ?: continue
                 if (rainHere != null && lv <= rainHere) continue
                 if (rainAhead == null) rainAhead = WeatherAhead(along, lv.word, s)
             }
-            for ((s, along) in corridor(obsStations, lat, lon, heading, aheadKm, path)) {
+            for ((s, along) in corridor(obsStations, lat, lon, heading, aheadKm, paths)) {
                 counties.add(s.county)
                 val fog = (s.weather?.contains("霧") == true) || (s.visKm != null && s.visKm < 1.0)
                 if (fog && fogAhead == null) fogAhead = WeatherAhead(along, "起霧", s)

@@ -83,6 +83,56 @@ class RoadNet(sections: Collection<Section>) {
         return trace(lat, lon, g, bestRev, bestT, lengthM, throughForks)
     }
 
+    /**
+     * Every way the road ahead can go, up to [lengthM]: at each split both ways are followed (at most [maxPaths] in all).
+     * For weather, which matters on whichever way the car takes.
+     */
+    fun followAll(lat: Double, lon: Double, heading: Double, lengthM: Double, maxPaths: Int = 6): List<Path> {
+        val first = follow(lat, lon, heading, lengthM) ?: return emptyList()
+        val done = ArrayList<Path>(); val todo = ArrayDeque<Path>(); todo.add(first)
+        while (todo.isNotEmpty() && done.size + todo.size <= maxPaths + 1) {
+            val p = todo.removeFirst()
+            val at = p.forkAt
+            if (at == null || p.length >= lengthM || p.lat.size < 2) { done.add(p); continue }
+            val n = p.lat.size
+            val eLat = p.lat[n - 1]; val eLon = p.lon[n - 1]
+            val inB = Geo.bearing(p.lat[n - 2], p.lon[n - 2], eLat, eLon)
+            val ways = branches(eLat, eLon, inB, p.sections.map { it.first }.toSet())
+            if (ways.isEmpty()) { done.add(Path(p.lat, p.lon, p.cum, p.sections, p.secOf, null)); continue }
+            for ((g, t) in ways) {
+                if (done.size + todo.size >= maxPaths) break
+                val rest = trace(eLat, eLon, g, false, t, lengthM - p.length)
+                if (rest.length > 1) todo.add(join(p, rest))
+            }
+        }
+        done.addAll(todo)
+        return done.take(maxPaths)
+    }
+
+    /** Where each way at a split starts: the nearest piece of each other section there that runs on the same way. */
+    private fun branches(eLat: Double, eLon: Double, inB: Double, skip: Set<String>): List<Pair<Seg, Double>> {
+        val best = HashMap<String, Pair<Seg, Double>>(); val bestD = HashMap<String, Double>()
+        for (c in around(eLat, eLon)) for (g in grid[c] ?: continue) {
+            if (g.s.id in skip) continue
+            val q = g.s.pts; val j = g.i
+            val (d, t) = toSeg(eLat, eLon, q[2 * j], q[2 * j + 1], q[2 * j + 2], q[2 * j + 3])
+            if (d > JOIN_M) continue
+            val b = Geo.bearing(q[2 * j], q[2 * j + 1], q[2 * j + 2], q[2 * j + 3])
+            if (Geo.angleDiff(b, inB) > MAX_TURN) continue
+            if (d < (bestD[g.s.id] ?: Double.MAX_VALUE)) { bestD[g.s.id] = d; best[g.s.id] = g to t }
+        }
+        return best.values.toList()
+    }
+
+    private fun join(a: Path, b: Path): Path {
+        val la = a.lat.toMutableList(); val lo = a.lon.toMutableList(); val cum = a.cum.toMutableList(); val sec = a.secOf.toMutableList()
+        for (i in b.lat.indices) {
+            val d = Geo.dist(la.last(), lo.last(), b.lat[i], b.lon[i]); if (d < 0.5) continue
+            cum.add(cum.last() + d); la.add(b.lat[i]); lo.add(b.lon[i]); sec.add(b.secOf.getOrElse(i) { "" })
+        }
+        return Path(la.toDoubleArray(), lo.toDoubleArray(), cum.toDoubleArray(), a.sections + b.sections, sec, b.forkAt?.let { a.length + it })
+    }
+
     private fun trace(lat: Double, lon: Double, start: Seg, rev0: Boolean, t0: Double, lengthM: Double, throughForks: Boolean = false): Path {
         val la = ArrayList<Double>(); val lo = ArrayList<Double>(); val cum = ArrayList<Double>()
         val used = ArrayList<Pair<String, Boolean>>()

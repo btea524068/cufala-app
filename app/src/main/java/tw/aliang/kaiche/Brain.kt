@@ -81,15 +81,16 @@ class Brain(private val repo: DataRepo, private val prefs: Prefs, private val sp
             val cells = ArrayList<Pair<String, String>>()
             val aheadW = maxOf(ahead, 20.0)
             val hasWx = repo.weatherUpdated > 0
-            val wpath = if (lat != null && lon != null && heading != null) repo.road.pathAhead(lat, lon, heading, aheadW * 1000, throughForks = true) else null
-            val v = if (lat != null && lon != null && hasWx) repo.weather.view(lat, lon, heading, aheadW, prefs.dest()?.substringBefore("|"), wpath) else null
+            // every way the road can go ahead (both ways at a split): the weather there matters whichever way you take
+            val wpaths = if (lat != null && lon != null && heading != null) repo.road.pathsAhead(lat, lon, heading, aheadW * 1000) else emptyList()
+            val v = if (lat != null && lon != null && hasWx) repo.weather.view(lat, lon, heading, aheadW, prefs.dest()?.substringBefore("|"), paths = wpaths) else null
             cells.add("現在這裡" to when {
                 lat == null -> locNote
                 !hasWx -> repo.weatherStatus
                 else -> v?.hereText ?: "附近沒有測站資料"
             })
             val ra = v?.rainAhead; val fa = v?.fogAhead
-            val wxLine = "weather ahead path=${wpath?.length?.toInt()} rain=${ra?.let { "${it.what}@${it.distM.toInt()}" }} fog=${fa?.distM?.toInt()}"
+            val wxLine = "weather ahead paths=${wpaths.map { it.length.toInt() }} rain=${ra?.let { "${it.what}@${it.distM.toInt()}" }} fog=${fa?.distM?.toInt()}"
             if (wxLine != lastWxLine) { lastWxLine = wxLine; android.util.Log.i(DataRepo.TAG, wxLine) }
             cells.add(when {
                 ra != null && prefs.wRain -> "前方 ${(ra.distM / 1000).toInt()} 公里" to ra.what
