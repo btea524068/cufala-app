@@ -159,8 +159,20 @@ class WeatherBrain {
         list.mapNotNull { s ->
             if (path != null && path.length > 2000) {
                 if (Geo.dist(lat, lon, s.lat, s.lon) > aheadKm * 1000 + 3000) return@mapNotNull null
-                val h = path.locate(s.lat, s.lon) ?: return@mapNotNull null
-                return@mapNotNull if (h.along in 1000.0..aheadKm * 1000 && h.off <= 3000) s to h.along else null
+                val h = path.locate(s.lat, s.lon)
+                if (h != null && h.along in 1000.0..aheadKm * 1000 && h.off <= 3000) return@mapNotNull s to h.along
+                // past the end of the road data the app has (the road goes on): a widening band straight on from its end
+                val n = path.lat.size
+                if (path.length < aheadKm * 1000 && n >= 2) {
+                    val eLa = path.lat[n - 1]; val eLo = path.lon[n - 1]
+                    var j = n - 2
+                    while (j > 0 && Geo.dist(path.lat[j], path.lon[j], eLa, eLo) < 200) j--
+                    val b = Geo.bearing(path.lat[j], path.lon[j], eLa, eLo)
+                    val (a2, x2) = Geo.alongCross(eLa, eLo, b, s.lat, s.lon)
+                    val along = path.length + a2
+                    if (a2 > 0 && along <= aheadKm * 1000 && x2 <= 2500 + a2 * 0.15) return@mapNotNull s to along
+                }
+                return@mapNotNull null
             }
             val (along, cross) = Geo.alongCross(lat, lon, heading, s.lat, s.lon)
             if (along in 1000.0..aheadKm * 1000 && cross <= 2500 + along * 0.15) s to along else null

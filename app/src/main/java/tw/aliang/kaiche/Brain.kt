@@ -15,6 +15,7 @@ data class EventLine(val kind: String, val line: String, val detail: String)
 class Brain(private val repo: DataRepo, private val prefs: Prefs, private val speak: ((String, String) -> Unit)?) {
     private val said = Announcer()
     private val sticky = StickyAhead()
+    private var lastWxLine = ""
 
     private fun fmtKm(m: Double) = if (m >= 1000) String.format(Locale.TAIWAN, "%.1f km", m / 1000) else "${(m / 10).toInt() * 10} m"
     private fun ago(t: Long): String { val m = (System.currentTimeMillis() - t) / 60000; return if (m < 1) "剛剛" else "$m 分鐘前" }
@@ -88,6 +89,8 @@ class Brain(private val repo: DataRepo, private val prefs: Prefs, private val sp
                 else -> v?.hereText ?: "附近沒有測站資料"
             })
             val ra = v?.rainAhead; val fa = v?.fogAhead
+            val wxLine = "weather ahead path=${wpath?.length?.toInt()} rain=${ra?.let { "${it.what}@${it.distM.toInt()}" }} fog=${fa?.distM?.toInt()}"
+            if (wxLine != lastWxLine) { lastWxLine = wxLine; android.util.Log.i(DataRepo.TAG, wxLine) }
             cells.add(when {
                 ra != null && prefs.wRain -> "前方 ${(ra.distM / 1000).toInt()} 公里" to ra.what
                 fa != null && prefs.wFog -> "前方 ${(fa.distM / 1000).toInt()} 公里" to "起霧，能見度低"

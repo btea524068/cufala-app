@@ -1601,7 +1601,8 @@ if r_w:
     rs2 = [s for s in w2.said() if "下雨" in s or "下大雨" in s]
     record("G3b", "同一場雨 20 分鐘內不重複報", "繼續開 1 公里", len(rs2) == len(rs), f"總共報了 {len(rs2)} 次")
     fs = [s for s in w2.said() if "起霧" in s]
-    record("G3c", "前方起霧提醒", "前方 9 公里的測站「有霧、能見度 0.2 公里」", bool(fs), "；".join(fs) or "沒報")
+    wx_log = [l.split("weather ahead ", 1)[1] for l in adb("logcat -d -s Kaiche:I").splitlines() if "weather ahead " in l]
+    record("G3c", "前方起霧提醒", "前方 9 公里的測站「有霧、能見度 0.2 公里」", bool(fs), "；".join(fs) or ("沒報；App 看到的前方：" + " / ".join(wx_log[-3:])))
     stop_drive()
     # G4 warnings: a 大雨特報 for the county the car is in
     cty = None
