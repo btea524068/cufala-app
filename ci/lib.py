@@ -547,6 +547,16 @@ def seg_dist(p, a, b):
     return math.hypot(ax + t * dx, ay + t * dy), t
 
 
+def along_line(a, b, p):
+    """How far p lies along the line from a through b, in metres (not stopped at a or b; negative when behind a)."""
+    k = math.cos(math.radians(a[0])) * 111320.0
+    m = 110540.0
+    dx, dy = (b[1] - a[1]) * k, (b[0] - a[0]) * m
+    px, py = (p[1] - a[1]) * k, (p[0] - a[0]) * m
+    L = math.hypot(dx, dy)
+    return 0.0 if L < 1e-6 else (px * dx + py * dy) / L
+
+
 def poly_len(pts):
     return sum(dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
 
@@ -687,7 +697,7 @@ class Shapes:
             used.append(sid)
             k = j + 1
             q = self.secs[sid]
-            while k < len(q) and locate([out[-2], out[-1]], q[k])[0] <= dist(out[-2], out[-1]) + 0.5:
+            while k < len(q) and along_line(out[-2], out[-1], q[k]) <= dist(out[-2], out[-1]) + 0.5:
                 k += 1
         return used, out
 
