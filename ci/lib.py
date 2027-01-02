@@ -846,8 +846,12 @@ def road_type(c):
 TAB_MARK = {"提醒": "透明度", "路況與天氣": "自動開始", "資料金鑰": "金鑰怎麼申請"}
 
 
+LAST_TAB = [None]
+
+
 def open_settings(tab=None):
     """Open 設定 (on the given tab) and check that it really is showing; try again if not."""
+    LAST_TAB[0] = tab
     for attempt in range(3):
         start_main()
         to_top()
@@ -874,6 +878,16 @@ def switch_state(label):
 
 
 def set_switch(label, on):
+    """Turn a switch on or off; if that fails, open the settings page again and retry (it is checked afterwards)."""
+    if _set_switch(label, on):
+        return True
+    print(f"set_switch: {label} -> {on} failed, opening 設定 again", flush=True)
+    shot(f"開關沒按到_{label[:10]}")
+    open_settings(LAST_TAB[0])
+    return _set_switch(label, on)
+
+
+def _set_switch(label, on):
     """Turn a switch on or off. The page may still be moving after a scroll, so look again before each tap and check after it."""
     for _ in range(3):
         st, n = switch_state(label)
