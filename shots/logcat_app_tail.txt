@@ -1,0 +1,20 @@
+--------- beginning of main
+01-02 02:04:38.641 I/Kaiche  (20582): bluetooth android.bluetooth.device.action.ACL_CONNECTED 00:11:22:33:44:55 chosen=true autoBt=true btStop=true running=false
+01-02 02:04:38.641 I/Kaiche  (20582): car bluetooth connected
+01-02 02:04:38.654 W/Kaiche  (20582): cannot start in background: java.lang.SecurityException: Starting FGS with type location callerApp=ProcessRecord{8ebd9d6 20582:tw.aliang.kaiche/u0a216} targetSDK=35 requires permissions: all of the permissions allOf=true [android.permission.FOREGROUND_SERVICE_LOCATION] any of the permissions allOf=false [android.permission.ACCESS_COARSE_LOCATION, android.permission.ACCESS_FINE_LOCATION]  and the app must be in the eligible state/exemptions to access the foreground only permission
+01-02 02:04:46.830 D/AndroidRuntime(20642): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:04:46.832 I/AndroidRuntime(20642): Using default boot image
+01-02 02:04:46.832 I/AndroidRuntime(20642): Leaving lock profiling enabled
+01-02 02:04:46.906 D/AndroidRuntime(20642): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:04:48.000 D/AndroidRuntime(20642): Shutting down VM
+01-02 02:04:52.143 D/AndroidRuntime(20671): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:04:52.145 I/AndroidRuntime(20671): Using default boot image
+01-02 02:04:52.145 I/AndroidRuntime(20671): Leaving lock profiling enabled
+01-02 02:04:52.220 D/AndroidRuntime(20671): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:04:53.319 D/AndroidRuntime(20671): Shutting down VM
+01-02 02:04:56.169 I/KaicheUI(20582): main level none
+01-02 02:04:59.599 D/Kaiche  (20582): SPD 0 gps
+01-02 02:04:59.600 I/Kaiche  (20582): weather ahead paths=[] rain=null fog=null
+01-02 02:04:59.600 I/KaicheUI(20582): brain fix=1
+01-02 02:04:59.603 I/Kaiche  (20582): place 桃園市大園區 at 25.06200,121.21900
+01-02 02:04:59.610 I/KaicheUI(20582): map cams=4 zoom=15 car=dot
