@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tw.aliang.kaiche.core.RoadNetTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2027-01-02T02:08:25" hostname="runnervmtxfie" time="0.024">
+  <properties/>
+  <testcase name="roadAlongsideIsNotAhead" classname="tw.aliang.kaiche.core.RoadNetTest" time="0.007"/>
+  <testcase name="parallelSectionsAreNotAFork" classname="tw.aliang.kaiche.core.RoadNetTest" time="0.001"/>
+  <testcase name="crossingRoadStraightAheadAfterTheBendIsNotAhead" classname="tw.aliang.kaiche.core.RoadNetTest" time="0.001"/>
+  <testcase name="smallLaneHasNothingAhead" classname="tw.aliang.kaiche.core.RoadNetTest" time="0.0"/>
+  <testcase name="forkAhead_neitherWayIsAssumed" classname="tw.aliang.kaiche.core.RoadNetTest" time="0.004"/>
+  <testcase name="eventRoundTheBendIsAhead_atItsRoadDistance" classname="tw.aliang.kaiche.core.RoadNetTest" time="0.002"/>
+  <testcase name="otherCarriagewayIsNotAhead" classname="tw.aliang.kaiche.core.RoadNetTest" time="0.0"/>
+  <testcase name="weatherAheadOnBothWaysAtASplit" classname="tw.aliang.kaiche.core.RoadNetTest" time="0.002"/>
+  <testcase name="cameraRoundTheBendFoundAtRoadDistance" classname="tw.aliang.kaiche.core.RoadNetTest" time="0.001"/>
+  <testcase name="slowSectionRoundTheBend" classname="tw.aliang.kaiche.core.RoadNetTest" time="0.001"/>
+  <testcase name="eventBehindIsNotAhead" classname="tw.aliang.kaiche.core.RoadNetTest" time="0.0"/>
+  <testcase name="rampAtJunctionTakesTheMainRoad" classname="tw.aliang.kaiche.core.RoadNetTest" time="0.001"/>
+  <testcase name="gpsAFewMetresOffAndHeadingNoisyStillOnTheRoad" classname="tw.aliang.kaiche.core.RoadNetTest" time="0.001"/>
+  <testcase name="noShapesYetFallsBackToStraightLook" classname="tw.aliang.kaiche.core.RoadNetTest" time="0.0"/>
+  <testcase name="onMainRoadWithAndWithoutHeading" classname="tw.aliang.kaiche.core.RoadNetTest" time="0.001"/>
+  <testcase name="shapeDrawnAgainstTrafficStillFollowed" classname="tw.aliang.kaiche.core.RoadNetTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

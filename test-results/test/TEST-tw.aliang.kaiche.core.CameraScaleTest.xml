@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tw.aliang.kaiche.core.CameraScaleTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2027-01-02T02:08:18" hostname="runnervmtxfie" time="6.438">
+  <properties/>
+  <testcase name="parsesAll" classname="tw.aliang.kaiche.core.CameraScaleTest" time="0.162"/>
+  <testcase name="oppositeDirectionSilent" classname="tw.aliang.kaiche.core.CameraScaleTest" time="3.214"/>
+  <testcase name="silentWhenSlow" classname="tw.aliang.kaiche.core.CameraScaleTest" time="0.039"/>
+  <testcase name="everyCameraAnnouncedOnApproach" classname="tw.aliang.kaiche.core.CameraScaleTest" time="2.834"/>
+  <testcase name="overspeedNeedsThreeSeconds" classname="tw.aliang.kaiche.core.CameraScaleTest" time="0.16"/>
+  <testcase name="directionWords" classname="tw.aliang.kaiche.core.CameraScaleTest" time="0.027"/>
+  <system-out><![CDATA[cameras parsed: 1908, with direction: 1223, freeway: 175, expressway: 128, limit known: 1908
+opposite test: wrongly announced 0 of 1223 one-way cameras
+approach test: ok=1882 miss=26 of 1908
+  MISS 7 金門縣金城鎮 金城鎮環島西路二段(長伶旅行社旁) first=186.11111111098734 second=150.0 over=true
+  MISS 67 宜蘭縣礁溪鄉 191線4K瑪僯段北上 first=1000.0 second=300.0 over=false
+  MISS 289 彰化縣員林市 員林市莒光路與至善街口 first=322.2222222222507 second=150.0 over=true
+  MISS 674 基隆市 光明路七堵停車場前(南往北) first=433.33333333365215 second=150.0 over=true
+  MISS 681 基隆市中正區 台62甲線3號隧道出口處至東海街出口(南往北)區間測速 first=null second=133.33333333354025 over=true
+  MISS 734 基隆市安樂區 萬瑞快速公路(台62線)、基金二路一巷口 first=636.1111110348337 second=300.0 over=true
+  MISS 797 新竹市北區 台68線東大路匝道口 first=500.0 second=150.0 over=false
+  MISS 885 臺北市萬華區 環河南路快速道路中興橋匝道(環河南路2段250巷口) first=738.8888888888566 second=300.0 over=true
+  MISS 987 高雄市林園區 中門路與南星路口(慢車道) first=500.0 second=150.0 over=false
+  MISS 1097 新北市新莊區 台65線快速公路1.8公里（往板橋） first=774.9999999999649 second=300.0 over=true
+  MISS 1100 新北市新莊區 中環路3段台65線下橋墩（往中原路） first=776.9575184001361 second=300.0 over=true
+  MISS 1215 新北市坪林區 台9線37.4公里（往宜蘭） first=null second=86.11111110546187 over=true
+  MISS 1495 臺南市新市區 南科南路與環西路一段路口 first=null second=null over=true
+  MISS 1496 臺南市新市區 南科南路與環西路一段路口 first=500.0 second=150.0 over=false
+  MISS 1529 臺南市龍崎區 市道182線28.23K處 first=333.33333333349697 second=150.0 over=true
+  MISS 1591 桃園市桃園區 春日路與民光東路口 first=null second=116.66666666684772 over=true
+  MISS 1614 桃園市桃園市中壢區 普忠路581巷前 first=233.33333333334178 second=150.0 over=true
+  MISS 1716 桃園市平鎮區 中豐路一段與快速路三段口 first=null second=133.33333333354025 over=true
+  MISS 1717 桃園市桃園市平鎮區 中豐路一段166號前 first=null second=49.99999999972393 over=true
+  MISS 1721 桃園市平鎮區 金陵路五段96號 first=449.999999999991 second=149.99999999987912 over=true
+  MISS 1792 國道一號 國道一號南向78.2公里 first=null second=null over=true
+  MISS 1809 國道一號 國道一號南向22.7公里 first=927.7777777779208 second=300.0 over=true
+  MISS 1857 國道三號 國道三號北向122.5公里匝道 first=627.7777777774553 second=300.0 over=true
+  MISS 1870 國道三號 國道三號北向29.1公里 first=349.99999999983584 second=300.0 over=true
+  MISS 1873 國道三號 國道三號南向4.7公里 first=433.33333333329847 second=300.0 over=true
+overspeed check on 175 freeway cameras: false alarms 0, missed 0
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
