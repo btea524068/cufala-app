@@ -192,7 +192,9 @@ class WeatherBrain {
             ?.takeIf { Geo.dist(lat, lon, it.lat, it.lon) < 15000 }
         val tempSt = nearest { it.temp != null }
         val wxSt = nearest { it.weather != null }
-        val rainHere = rainStations.filter { Geo.dist(lat, lon, it.lat, it.lon) < 5000 }.mapNotNull { rainLevel(it) }.maxOrNull()
+        // rain here: what the nearest rain gauge (within 3 km) measures; a gauge further on belongs to the road ahead
+        val hereGauge = rainStations.filter { Geo.dist(lat, lon, it.lat, it.lon) < 3000 }.minByOrNull { Geo.dist(lat, lon, it.lat, it.lon) }
+        val rainHere = hereGauge?.let { rainLevel(it) }
         val hereParts = ArrayList<String>()
         tempSt?.temp?.let { hereParts.add("${Math.round(it)}°") }
         when {
@@ -205,6 +207,7 @@ class WeatherBrain {
         if (heading != null) {
             for ((s, along) in corridor(rainStations, lat, lon, heading, aheadKm, paths)) {
                 counties.add(s.county)
+                if (s === hereGauge) continue
                 val lv = rainLevel(s) ?: continue
                 if (rainHere != null && lv <= rainHere) continue
                 if (rainAhead == null) rainAhead = WeatherAhead(along, lv.word, s)
