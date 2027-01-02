@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tw.aliang.kaiche.core.RoadWeatherTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2027-01-02T10:38:04" hostname="ip-10-0-139-176" time="0.015">
+  <properties/>
+  <testcase name="jam" classname="tw.aliang.kaiche.core.RoadWeatherTest" time="0.008"/>
+  <testcase name="tdxEvents" classname="tw.aliang.kaiche.core.RoadWeatherTest" time="0.005"/>
+  <testcase name="weather" classname="tw.aliang.kaiche.core.RoadWeatherTest" time="0.002"/>
+  <system-out><![CDATA[jam: JamAhead(fromM=490.2649979449501, toM=1995.076542882521, speed=30, closed=false)
+event WORK 國道二號 dir=90.0 25.036792,121.230145 國道二號 東向 4K+100 施工事件-施工維護
+event WORK 國道一號 dir=180.0 24.953842,121.197366 國道一號 南向 62K+800 施工事件-施工維護
+event WORK 國道一號 dir=0.0 25.068483,121.436936 國道一號 北向 33K+100 施工事件-施工維護
+event WORK 台21 dir=null 23.8406024995291,120.899977137742 台21線雙向21K至68K國姓至魚池路段，自115年12月1
+event WORK 台14 dir=null 24.0178203392595,121.130669233519 台14線雙向49K至80K埔里至仁愛路段，自115年12月1
+event WORK 台14甲 dir=null 24.1079202987427,121.200965480823 台14甲線雙向0K至20K霧社至翠峰路段，自115年12月1
+weather view: WeatherView(hereText=null, county=彰化縣, rainAhead=WeatherAhead(distM=15000.00000000029, what=大雨, station=Station(name=A, lat=24.6, lon=120.6, county=彰化縣, town=彰化市, rain1h=18.0, rain10m=2.0, weather=null, temp=null, visKm=null)), fogAhead=null, warnings=[彰化縣 大雨特報], aheadSky=null)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
