@@ -258,7 +258,7 @@ class SettingsActivity : Activity() {
             addView(ui.t("來源：警政署「測速執法設置點」開放資料。", 13f, C.sub))
             addView(ui.t("資料日期 ${prefs.str("camDate", "內建 2026/12/17")}・全台共 ${prefs.int("camCount", 1908)} 支", 15f).apply { setPadding(0, ui.dp(6), 0, 0) })
             val st = ui.t("", 14f, C.green)
-            addView(ui.btn("立即更新") { st.text = "下載中…"; bg.execute { val r = repo.updateCameras(); runOnUiThread { st.text = r; DriveService.instance?.reload() } } }.apply { layoutParams = ui.lp(top = 8) })
+            addView(ui.btn("立即更新") { st.text = "下載中…"; bg.execute { val r = repo.updateCameras(); runOnUiThread { st.text = r; st.setTextColor(if (r.startsWith("更新好了")) C.green else C.red); DriveService.instance?.reload() } } }.apply { layoutParams = ui.lp(top = 8) })
             addView(st)
             addView(ui.sw("每週用 Wi-Fi 自動更新", prefs.bool("weeklyWifi", true)) { prefs.put("weeklyWifi", it) })
         }

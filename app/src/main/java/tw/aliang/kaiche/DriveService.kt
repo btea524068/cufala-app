@@ -138,7 +138,9 @@ class DriveService : Service(), LocationListener {
             val f = cur?.let { prefs.first(it.cam.road) } ?: 0
             val nx = al.next
             DriveState.nextCam = if (nx != null) "下一支在 ${fmtKm(nx.distM)} 後" else "前方 5 公里內沒有其他測速"
-            if (cur != null && cur.distM <= f) {
+            // the first alert is said a little before the set distance (the car moves on before the next GPS fix):
+            // show the camera on the screen from that moment too, not a second later
+            if (cur != null && cur.distM <= f + speedKmh / 3.6 * 3) {
                 DriveState.camDist = cur.distM.toInt(); DriveState.limit = cur.cam.limit
                 DriveState.camKind = listOfNotNull(
                     if (cur.cam.limit > 0) "限速 ${cur.cam.limit}" else "限速不明",

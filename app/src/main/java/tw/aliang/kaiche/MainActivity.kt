@@ -157,25 +157,25 @@ class MainActivity : Activity() {
             },
             Perm("over", "顯示在其他應用程式上層", "讓懸浮小視窗能蓋在導航王上面。" +
                     (if (Build.VERSION.SDK_INT >= 30) "\n按「去開啟」後手機會列出所有 App：點「粗發啦！」，再打開開關。" else ""),
-                "沒開：開導航王時看不到懸浮小視窗，提醒只用聲音", Settings.canDrawOverlays(this)) {
+                "沒開懸浮視窗：開導航王時看不到懸浮小視窗，提醒只用聲音", Settings.canDrawOverlays(this)) {
                 // Android 11 and later always open the list of all apps here, not this app's own switch
                 if (Build.VERSION.SDK_INT >= 30) toast(this, "在清單裡點「粗發啦！」，再打開開關")
                 go(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
             },
             Perm("noti", "通知", "開車時通知列會顯示「陪駕中」，系統比較不會把它關掉。",
-                "沒開：通知列看不到「陪駕中」和「結束陪駕」", noti) {
+                "沒開通知：通知列看不到「陪駕中」和「結束陪駕」", noti) {
                 if (Build.VERSION.SDK_INT >= 33 && !prefs.bool("askedNoti", false)) { prefs.put("askedNoti", true); requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 2) }
                 else go(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
             },
             Perm("music", "通知存取權", "用來顯示現在播的歌名。不開也能按播放、上一首、下一首。不會讀你的訊息內容。\n如果開關是灰色按不動：先按下面「應用程式資訊」，右上角「⋮」→「允許受限制的設定」，再回來按「去開啟」。",
-                "沒開：音樂照樣能播放、切歌，只是看不到歌名", Music.allowed(this)) {
+                "沒開通知存取權：音樂照樣能播放、切歌，只是看不到歌名", Music.allowed(this)) {
                 if (Build.VERSION.SDK_INT >= 30) go(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                     .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, ComponentName(this, MusicListener::class.java).flattenToString()),
                     Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 else go(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             },
             Perm("bat", "電池用量：不限制", "避免手機省電時把 App 停掉，測速就不會漏報。",
-                "沒開：長時間開車時，手機省電可能把 App 停掉", bat) {
+                "沒開電池不限制：長時間開車時，手機省電可能把 App 停掉", bat) {
                 @Suppress("BatteryLife")
                 go(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")), Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
             }

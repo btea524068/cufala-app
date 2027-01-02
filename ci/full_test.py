@@ -323,7 +323,7 @@ shot("缺權限_主畫面提示")
 lines = [s for s in texts(nodes) if s.startswith("・")]
 gos = [n for n in nodes if n["text"] == "去開啟"]
 head = next((s for s in texts(nodes) if "權限沒開" in s), "")
-record("B7", "主畫面上方列出沒開的權限和影響，每項旁邊「去開啟」可以按", "五項權限都關掉，回主畫面看最上面", "5 項權限沒開" in head and len(lines) == 5 and len(gos) == 5,
+record("B7", "主畫面上方列出沒開的權限和影響，每項旁邊「去開啟」可以按", "五項權限都關掉，回主畫面看最上面", "5 項權限沒開" in head and len(lines) == 5 and len(gos) == 5 and all(re.match(r"^・沒開[^：]{2,}：", x) for x in lines),
        head + "；" + "／".join(lines)[:160])
 # one of them really goes to the phone's setting
 if gos:
@@ -332,7 +332,7 @@ if gos:
     time.sleep(3)
     shot("主畫面去開啟_跳到設定")
     tb = top_activity()
-    record("B7b", "主畫面的「去開啟」真的跳到手機的那個設定頁", "按「沒開：開導航王時看不到懸浮小視窗」那行的「去開啟」", "com.android.settings" in tb, tb.strip()[:100])
+    record("B7b", "主畫面的「去開啟」真的跳到手機的那個設定頁", "按「沒開懸浮視窗：開導航王時看不到懸浮小視窗」那行的「去開啟」", "com.android.settings" in tb, tb.strip()[:100])
     back_to_app()
 
 # B8 no location: cameras / road / weather ahead say why, music and home weather still work
@@ -1091,26 +1091,30 @@ def cam_check(code, name, cam, route, before_m, kmh, first, second, how):
     fresh_app()
     begin(route)
     taken = set()
+    ov_first = []      # the floating window right when the first alert is said: it should show the camera already
 
     def snap(i, w):
         # a picture of the navigation screen with the floating window the moment each alert is said
         for e in w.cams():
             if e[3] not in taken and dist(e[2], (cam["lat"], cam["lon"])) < 60:
                 taken.add(e[3]); shot(f"{name}_{'第一次' if e[3] == 'CameraFirst' else '第二次'}提醒")
+                if e[3] == "CameraFirst":
+                    ov_first.append(overlay_pos_raw())
     w = drive_route(route, kmh, on_step=snap)
+    ov_cam = next((m.group(1) for m in [re.search(r"cam=(\S+)", x) for x in ov_first] if m), None)
     fm, sm, fd, sd = first_second(w, cam, before_m)
     said_ = [s for s in w.said() if "測速" in s]
     wrong = w.wrong_alerts()
     def spoken(m):
         return f"{m / 1000:g}公里" if m >= 1000 else f"{m}公尺"
     heard = any(spoken(first) in x for x in said_) and (second == 0 or any(spoken(second) in x for x in said_))
-    ok = fm is not None and abs(fd - first) <= 60 and (second == 0 and sm is None or second > 0 and sm is not None and abs(sd - second) <= 60) and not wrong and heard
+    ok = fm is not None and abs(fd - first) <= 60 and (second == 0 and sm is None or second > 0 and sm is not None and abs(sd - second) <= 60) and not wrong and heard and (not ov_first or ov_cam is not None)
     if not ok:
         dbg = [l.split("CAMDBG ", 1)[1] for l in adb("logcat -d -s Kaiche:D").splitlines() if "CAMDBG" in l]
         open(f"shots/{code}_測速判斷紀錄.txt", "w", encoding="utf-8").write("\n".join(dbg))
         with open(f"shots/{code}_路線.json", "w") as f:
             _json.dump({"route": route, "cam": [cam["lat"], cam["lon"]]}, f)
-    record(code, name, how + f"；語音要說「{spoken(first)}」" + (f"和「{spoken(second)}」" if second else ""), ok, f"{cam['addr']}（限速 {cam['limit']}）：第一次在 {fd} 公尺報、第二次 {sd} 公尺；語音：{'／'.join(said_)[:120]}" + (f"；報錯的測速：{'、'.join(wrong)}" if wrong else ""))
+    record(code, name, how + f"；語音要說「{spoken(first)}」" + (f"和「{spoken(second)}」" if second else ""), ok, f"{cam['addr']}（限速 {cam['limit']}）：第一次在 {fd} 公尺報、第二次 {sd} 公尺；語音：{'／'.join(said_)[:120]}" + (f"；第一次報時懸浮窗顯示「{ov_cam.replace('_', ' ')}」" if ov_cam else ("；第一次報時懸浮窗沒有測速那一行" if ov_first else "")) + (f"；報錯的測速：{'、'.join(wrong)}" if wrong else ""))
     return w
 
 
