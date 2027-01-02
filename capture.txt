@@ -1,0 +1,12 @@
+TDX sign-in with the key from the repo secrets: ok
+TDX v1/Traffic/RoadEvent/LiveEvent/Freeway -> 200 31489
+TDX v1/Traffic/RoadEvent/LiveEvent/Highway -> 200 413216
+TDX v2/Road/Traffic/Live/Freeway -> 200 218811
+TDX v2/Road/Traffic/Live/Highway -> 200 2307296
+TDX v2/Road/Traffic/SectionShape/Freeway -> 200 1228120
+TDX v2/Road/Traffic/SectionShape/Highway -> 200 5800845
+CWA O-A0002-001 -> 200 701316
+CWA O-A0001-001 -> 200 405660
+CWA O-A0003-001 -> 200 179653
+CWA W-C0033-001 -> 200 3547
+CWA F-D0047-089 -> 200 292647

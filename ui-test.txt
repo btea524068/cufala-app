@@ -1,0 +1,147 @@
+emulator System UI ready
+bar lines: ['InsetsSource id=db3c0000 type=statusBars frame=[0,0][1080,125] visible=true flags= sideHint=TOP boundingRects=null', 'InsetsSource id=659a0001 type=navigationBars frame=[0,2214][1080,2340] visible=true flags=INSETS_ROUNDED_CORNER sideHint=BOTTOM boundingRects=null', 'InsetsSourceControl: {db3c0000 mType=statusBars initiallyVisible mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=125, right=0, bottom=0}}', 'InsetsSourceControl: {659a0001 mType=navigationBars initiallyVisible mSurfacePosition=Point(0, 2214) mInsetsHint=Insets{left=0, top=0, right=0, bottom=126}}', 'mSource=InsetsSource id=659a0001 type=navigationBars frame=[0,2214][1080,2340] visible=true flags=INSETS_ROUNDED_CORNER sideHint=BOTTOM boundingRects=null', 'mControl=InsetsSourceControl mId=659a0001 mType=navigationBars mLeash=Surface(name=Surface(name=7db05b9 Taskbar)/@0x8bbe2ae - animation-leash of insets_animatio']
+screen 1080x2340 status bar 125px nav bar 126px
+real data captured at 2027-01-02T02:18:13Z TDX sign-in with the key from the repo secrets: ok
+TDX v1/Traffic/RoadEvent/LiveEvent/Freeway -> 200 31489
+TDX v1/Traffic/RoadEvent/LiveEvent/Highway -> 200 413216
+TDX v2/Road/Traffic/Live/Freeway -> 200 218811
+TDX v2/Road/Traffic/Live/Highway -> 200 2307296
+TDX v2/Road/Traffic/SectionShape/Freeway -> 200 1228120
+TDX v2/Road/Traffic/SectionShape/Highway -> 200 5800845
+CWA O-A0002-001 -> 200 701316
+CWA O-A0001-001 -> 200 405660
+CWA O-A0003-001 -> 200 179653
+CWA W-C0033-001 -> 200 3547
+CWA F-D0047-089 -> 200 292647
+
+PASS A1 APK 能直接安裝 :: 安裝結果：Performing Streamed Install
+Success；版本 1.2；Android 16；螢幕 1080x2340，狀態列 125px、下方按鍵 126px
+PASS A2 桌面名稱「粗發啦！」、圖示是「粗發」LOGO :: 名稱「粗發啦！」；自適應圖示（前景、背景、深色主題單色）=True；解析度 160,240,320,480,640 加向量版
+PASS A3 第一次打開出現「權限設定」頁，可以「先跳過，直接用」 :: 有「先跳過，直接用」
+PASS C15a 權限頁不被狀態列、下方按鍵擋住 :: 都在可見範圍內
+PASS B1 位置：按「去開啟」跳出系統詢問，允許後打勾 :: 系統視窗=True，按了「While using the app」，回來打勾=True
+PASS B2 顯示在其他應用程式上層：按「去開啟」跳到系統設定頁，開好回來打勾 :: 跳到系統設定=True，提示「在清單裡點粗發啦！」=True，開好=True
+PASS B3 通知：按「去開啟」跳出詢問，允許後打勾 :: 系統視窗按了「Allow」，通知權限=True
+PASS B4 通知存取權：按「去開啟」跳到通知存取設定 :: 跳到設定=True，開好=True
+PASS B5 電池用量不限制：按「去開啟」跳出系統詢問 :: 按了「Allow」，不限制=True
+PASS B6 「應用程式資訊」跳到這個 App 的系統資訊頁 :: topResumedActivity=ActivityRecord{219024627 u0 com.android.settings/.spa.SpaActivity t8}
+PASS B12a 全部開好後，權限頁每一項打勾、按鈕變「完成」 :: 每一項都是「✓ 已開啟」，最下面是「完成」
+PASS B12 全部開好後，主畫面的權限提示消失 :: 沒有權限提示
+PASS A4 第二次打開不再自動跳權限頁 :: 直接到主畫面
+PART B7-B11
+PASS B7 主畫面上方列出沒開的權限和影響，每項旁邊「去開啟」可以按 :: 有 5 項權限沒開，其他功能照常；・沒開位置：不能報測速、前方路況和前方天氣／・沒開懸浮視窗：開導航王時看不到懸浮小視窗，提醒只用聲音／・沒開通知：通知列看不到「陪駕中」和「結束陪駕」／・沒開通知存取權：音樂照樣能播放、切歌，只是看不到歌名／・沒開電池不限制：長時間開車時，手機省電可能把 App 停掉
+PASS B7b 主畫面的「去開啟」真的跳到手機的那個設定頁 :: topResumedActivity=ActivityRecord{117038128 u0 com.android.settings/.spa.SpaActivity t10}
+PASS B8 缺位置：不能報測速、前方路況、前方天氣，其他照常 :: 測速卡：要開位置權限才能報測速；家的天氣格：家・大園區；音樂鍵在
+PASS D6 沒位置權限按「開始陪駕」會說明原因 :: 跳出「要用位置才能陪駕」
+PASS D6b 按「先不要」不會偷跑 :: 沒有在跑
+PASS B9 缺懸浮視窗權限：不顯示懸浮小視窗，陪駕照常 :: 陪駕=True，懸浮窗=False
+PASS B10 缺通知權限：通知列沒有「陪駕中」，陪駕照常 :: 陪駕=True，通知列有陪駕中=False
+PART C/L/keys
+PASS C1 標題「粗發啦！」、GPS 狀態、「設定」按鈕 :: 粗發啦！／沒在陪駕／設定／0
+PASS C14 還沒開始陪駕時就先顯示地圖、天氣、路況，每一塊都在 :: 地圖、測速、路況、天氣（現在這裡、前方、家）、目的地、音樂、開始鈕都有
+PASS C15 主畫面不被狀態列和下方按鍵擋住，能捲到底 :: 都在可見範圍內
+PASS C6 地圖：國土測繪中心底圖、測速點、自己的位置、＋／－縮放 :: 地圖 52679 種顏色；縮放 15→16→14；地圖上測速點 7 個；右上「最後的位置」
+PASS L1 設定有三個分頁：提醒、路況與天氣、資料金鑰，都不被狀態列和按鍵擋住 :: 三頁都正常
+PASS A6 設定頁最下面顯示版本號 :: 版本 1.2
+PASS F16 「用內建的」：這版沒有內建金鑰時提示要填自己的 :: 這版還沒有內建金鑰，請填你自己的
+PASS F15 沒填 TDX 金鑰時完全不連 TDX，寫清楚去哪裡填 :: 這段時間 TDX 呼叫 0 次；路況卡：要在設定 → 資料金鑰填 TDX 金鑰才有路況／開始陪駕
+PASS F12a TDX 金鑰只填一格：說兩格都要填 :: Client Id 和 Client Secret 兩格都要填
+PASS F12b TDX 金鑰填錯：貼上 1.5 秒後自己檢查，說「✗ Client Id 或 Client Secret 不對」 :: ✗ Client Id 或 Client Secret 不對，請到 TDX 會員中心整串重新複製貼上
+PASS F12c TDX 金鑰正確：顯示「✓ 連得上」並馬上抓路況 :: ✓ 連得上，金鑰正確。路況正在更新
+PASS F12d 金鑰對了以後路況真的抓下來（事件、路段形狀、即時車速） :: 登入 1 次，抓資料 5 次：v1/Traffic/RoadEvent/LiveEvent/Freeway、v1/Traffic/RoadEvent/LiveEvent/Highway、v2/Road/Traffic/SectionShape/Freeway、v2/Road/Traffic/SectionShape/Highway
+PASS F14 一次只查一個、間隔 1.5 秒以上、登入憑證重用 :: 共 8 次呼叫，最短間隔 2.0 秒，登入 1 次
+PASS F13 TDX 說查詢太頻繁時，照它說的時間暫停，寫幾點再試，不會一直重試 :: 畫面：✗ TDX 說查詢太頻繁，02:35 會自動再試；暫停期間又送出 0 次呼叫；第二次按：✗ TDX 說查詢太頻繁，02:35 會自動再試
+PASS G8a 氣象署授權碼填錯：自己檢查並說不對 :: ✗ 金鑰不對或沒權限（401）
+PASS G8b 氣象署授權碼正確：「✓ 連得上」 :: ✓ 連得上，授權碼正確。天氣正在更新
+PASS G8c 直接連中央氣象署真的伺服器也成功 :: ✓ 連得上，授權碼正確。天氣正在更新
+PASS G9 沒填授權碼時寫清楚去哪裡填 :: 要在設定 → 資料金鑰填氣象署授權碼
+PASS A5 設定 → 資料金鑰 →「權限設定」可以再打開權限頁 :: 回到權限頁
+PASS L3 「金鑰怎麼申請？看步驟」說明視窗 :: 金鑰申請步驟 天氣：中央氣象署授權碼（約 5 分鐘，免費）
+1. 到中央氣象署「氣象資料開放平臺」，按「登入」（沒有帳號先註冊會員，收驗證信）。
+2. 登入後到「API授權碼」頁，按「取得授權碼」（有的畫面寫「獲取API授權碼」）。
+3. 
+PASS E15a 測速資料「立即更新」從警政署開放資料下載 :: 更新前：資料日期 2027/01/02・全台共 1942 支；結果：更新好了，全台共 1942 支
+PASS E15b 沒網路時更新失敗會說明，保留舊的測速資料 :: 結果：更新失敗：沒有網路或連線逾時；資料還在：資料日期 2027/01/02・全台共 1942 支
+PASS E15c 每週用 Wi-Fi 自動更新（預設開，可關） :: 開關=True
+PART L/K
+PASS L2 數字欄位超出範圍會自動拉回合理值 :: 國道第一次距離存成 3000（上限 3000），超速容許 0
+PASS L4 改的設定都保留（關掉 App 再開也在） :: 重開後開關=False
+PASS L5 縣道・市區道路那格是灰的，寫明這版先不報 :: 可按=False
+PASS L4b 「完成」回到主畫面 :: True
+PASS K1 設定「選擇裝置」：列出配對過的藍牙，可以選 :: 車上藍牙：車上藍牙 CAR-TEST
+PASS K5 不是選的藍牙（例如耳機）不會開始 :: 沒開始
+PASS K2 連上選好的車上藍牙就自動開始陪駕 :: 陪駕開始了
+PASS K3 藍牙斷了自動停止 :: 停了
+PASS K3b 關掉「藍牙斷了就停止」時，斷線也繼續陪駕 :: 繼續陪駕
+PASS K4 「連上車上藍牙就開始」關掉時不會自動開始 :: 沒開始（開關=關，按開關=成功，連上前陪駕中=False）
+PASS K6 手機不讓背景自己開始時，跳通知「點一下開始陪駕」，點了就開始 :: 有通知，點了就開始
+PART J music
+PASS J5b 手機沒有音樂 App 時按「播放」會說明；設定頁也寫沒找到 :: 找不到音樂 App，請在 設定 → 提醒 → 音樂 選一個；手機裡沒找到 YouTube Music、Spotify、K
+PASS J1a YouTube Music 沒開、沒在播時按「播放」，會自己叫起 YouTube Music :: 有送播放給 YouTube Music，也把它打開了（模擬器的 YouTube Music 沒登入，停在登入畫面）
+Performing Streamed Install
+Success
+
+PASS J5 設定選音樂 App（列出手機上的音樂 App） :: 清單：上次播的那個、YouTube Music、YouTube、測試播放器
+PASS J1b 音樂 App 沒開時按「播放」就開始播（不用先自己去開 App） :: 音樂開始播放，按鈕變「暫停」
+PASS J4 主畫面顯示歌名・歌手 :: 戲文說 測試用很長很長的歌名・祥嘞嘞 和 叫寶寶
+PASS J3 上一首、下一首、暫停 :: 下一首後：第二首 夜車・測試歌手乙；上一首後：戲文說 測試用很長很長的歌名・祥嘞嘞 和 叫寶寶
+PASS J3b 按「暫停」會停 :: 音樂停了
+PASS J1c 音樂 App 關著時不理播放鍵，也會自動打開它並開始播 :: 打開了 App、開始播放
+PASS J2 播起來後回到原本畫面 :: 回到粗發啦！
+PASS J2b 沒有懸浮視窗權限時，播起來後告訴你按返回鍵回來 :: 已在 測試播放器 開始播放，按返回鍵回到粗發啦！  測試播放器
+PASS J6 播放失敗時寫原因 :: 測試播放器 沒有開始播，請在 App 裡點一首歌  測試播放器
+PASS B11 缺通知存取權：音樂能播放、切歌，只是沒有歌名 :: 能播、能切歌，沒有歌名，有寫要開通知存取權
+PART drives: building real routes
+cameras for the test from https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/EA5E6FCD-B82D-43B7-A5CF-E9893253187E/resource/D8D2D717-06F4-4D6C-A6EC-83F41336C342/download
+cameras from the app's downloaded list: 1942
+shapes 7299 cameras 1942
+route 國道 國道三號北向235.2公里 110 3053
+route 國道彎道 國道六號東向12.5公里 100 3141
+route 快速道路 臺61線快速公路302.3公里處 100 3011
+route 一般道路 鹿港鎮鹿東路2段與石碑巷口 50 1512
+PART E cameras
+PASS E1 國道：前方 1000 公尺第一次、300 公尺第二次 :: 國道三號北向235.2公里（限速 110）：第一次在 1001 公尺報、第二次 306 公尺；語音：前方1公里測速照相，限速110／測速照相300公尺，限速110；第一次報時懸浮窗顯示「1.0 公里」
+PASS E10a 國道上不報旁邊別條路、對向的測速 :: 報了 2 次，都在這條路上
+PASS E2 快速道路：800／300 公尺 :: 臺61線快速公路302.3公里處（限速 100）：第一次在 789 公尺報、第二次 300 公尺；語音：前方800公尺測速照相，限速100／測速照相300公尺，限速100；第一次報時懸浮窗顯示「789 公尺」
+PASS E3 一般道路：500／150 公尺 :: 鹿港鎮鹿東路2段與石碑巷口（限速 50）：第一次在 492 公尺報、第二次 162 公尺；語音：前方500公尺測速照相，限速50／測速照相150公尺，限速50；第一次報時懸浮窗顯示「479 公尺」
+PASS E10b 市區不報旁邊別條路、交叉路口另一條路的測速 :: 報了 2 次，都在這條路上
+PASS E9 彎道後面的測速照相：照道路距離提早報（不是等轉過彎才報） :: 國道六號東向12.5公里：第一次在路上距離 1023 公尺報、第二次 301 公尺
+PASS E4 自己改距離後照新距離報；第二次填 0 就不報 :: 國道三號北向235.2公里（限速 110）：第一次在 1529 公尺報、第二次 None 公尺；語音：前方1.5公里測速照相，限速110；第一次報時懸浮窗顯示「1.5 公里」
+PASS E5 只報同方向的測速（對向的不報） :: 沒報
+PASS E5b 關掉「只報同方向」時兩個方向都報 :: 有報
+/home/runner/work/cufala-app/cufala-app/ci/full_test.py:1189: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  px = list(im.getdata())
+PASS E7 超速：超過限速＋5 持續 3 秒才報「超速，限速 N」，之後約每 8 秒提醒，車速字變紅 :: 報了 3 次「超速，限速110」，間隔 [8, 12] 秒；車速字變紅：speed 120 red=true（截圖上紅色點 10232 個）
+PASS E8 改「超過限速幾 km/h 才報超速」後照新值判斷 :: 沒報超速，測速照常報
+PASS E6 車速低於 20 km/h 不報（塞車、巷子慢慢開） :: 沒報
+PASS E6b 關掉「車速很慢時不報」後照報 :: 有報
+PART F road
+real events 62
+event route: ('A15040300H-01-20270102100904357400020', '事故', '國道一號 南向 315K+500 交通事故-事故', True)
+PASS F1 前方路況只看正在走的那條路、同方向、還沒開到的路段 :: 在路上距離約 4073 公尺時出現：前方 3.8 km・國道一號 南向 315K+500 交通事故-事故
+PASS F3 旁邊平行道路、交叉道路、已經開過的事故不報 :: 路況卡只有這條路上的那一則
+PASS F2 對向車道的事故不報 :: 沒報對向的
+PASS F5 第一次在前方看到某則事故時語音報一次 :: 前方3.8公里事故，請小心
+PASS F9 主畫面的路況一直留著，停紅燈不消失，開過才消失 :: 停車時=還在；開過以後=已消失
+PASS F2b 開在對向車道經過同一則事故，不報 :: 沒報
+PASS F9b 轉進別條路以後，原本那條路的事故會消失 :: 離開前=有；離開後=已消失
+PASS F4 在一般道路、小巷時不亂報，並寫明這種路沒有即時路況 :: 1 分鐘前更新／你在一般道路上，交通部只有國道、省道、快速道路的即時路況／結束陪駕
+PASS C3b 在一般道路、巷子裡，位置文字寫出路名或巷名 :: 東南向・彰化縣彰化市彰美路一段
+PASS E10c 巷子裡不報附近大路上的測速 :: 報了 0 次，都在這條路上
+PASS F6 塞車：前方路段平均車速低於設定值，報距離和車速，寫大約慢幾分鐘 :: 語音：前方3.8公里開始塞車，車速約20公里；路況卡：前方 3.8 km–7.8 km・平均 20 km/h／比順暢時慢約 9 分鐘
+PASS F7 道路封閉 :: 語音：前方2.8公里封閉，注意改道
+PASS F8a 設定「車速低於多少算塞車」 :: 沒報塞車
+PASS F8b 設定要報的事 :: 沒報
+PASS F8c 設定要報的道路 :: 沒報
+PASS F8d 設定「看前方幾公里」 :: 第一次出現：「前方 1.6 km・國道一號 南向 315K+500 交通事故-事故」（離事件中心點約 1873 公尺）
+PASS F10 懸浮小視窗的路況只在報的時候閃一下 :: 出現 8 次觀察（第 0 到第 16 秒），這段念了 2 則：臺南市陸上強風特報／前方3.9公里事故，請小心，之後收起
+PASS G10 天氣最快 10 分鐘更新一次 :: 天氣查了 1 次
+PASS F11 多久更新一次（2–60 分鐘） :: 5.5 分鐘內查了 3 次（每 2 分鐘一次應該是 3 次）
+PASS F17 連不上網路時寫原因，先顯示上次的資料 :: 沒有網路或連線逾時，先顯示 04:34 的資料
+PASS G11a 天氣連不上時也寫原因和上次資料的時間 :: 連不上：沒有網路或連線逾時，先顯示 04:30 的資料
+PART G weather
+weather route: 照路往前 12060 公尺
+PASS G1 現在這裡：最近測站的天氣、溫度 :: 14° 陰
+PASS G2 前方：前方會不會下雨、起霧 :: 前方 1 公里：小雨
+FAIL G3 前方下雨語音提醒（小雨不報） :: 沒報
+FAIL G3b 同一場雨 20 分鐘內不重複報 :: 總共報了 1 次
