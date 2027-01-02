@@ -877,9 +877,31 @@ def open_settings(tab=None):
     return False
 
 
+def scroll_into_middle(pattern, n):
+    """A row found at the very top or bottom edge of the page (under the status bar or the three buttons) can't be tapped:
+    scroll it to the middle of the screen first and look again."""
+    for _ in range(3):
+        if n is None:
+            return None
+        cy = (n["b"][1] + n["b"][3]) // 2
+        if SB + 200 <= cy <= H - NB - 250:
+            return n
+        d = cy - H // 2
+        if d > 0:
+            y0 = int(H * 0.75)
+            adb(f"shell input swipe {W // 2} {y0} {W // 2} {max(y0 - d, SB + 50)} 600")
+        else:
+            y0 = int(H * 0.3)
+            adb(f"shell input swipe {W // 2} {y0} {W // 2} {min(y0 - d, H - NB - 50)} 600")
+        time.sleep(1.2)
+        n = find(pattern, dump())
+    return n
+
+
 def switch_state(label):
     adb("shell cmd statusbar collapse")
-    n = scroll_find("^" + re.escape(label))
+    pat = "^" + re.escape(label)
+    n = scroll_into_middle(pat, scroll_find(pat))
     return (n["checked"] if n else None), n
 
 
