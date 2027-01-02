@@ -70,5 +70,9 @@ jobs:
           for f in core-test.txt build.txt ui-test.txt mock_server.txt tdx_requests.log; do cp $f res/ 2>/dev/null || true; done
           cp -r tdx_real/capture.txt tdx_real/captured_at.txt res/ 2>/dev/null || true
           cp -r core/build/test-results res/ 2>/dev/null || true
+          # GitHub refuses files over 100 MB: compress big logs, then split anything still too big
+          find res -type f -size +40M ! -name '*.apk' -exec gzip -9 {} \;
+          for f in $(find res -type f -size +90M); do split -b 80M -d "$f" "$f.part"; rm "$f"; done
+          find res -type f -size +40M -exec ls -la {} \;
           cd res && git init -q && git checkout -q -b kaiche-build && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm "build ${{ github.sha }}" && \
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" kaiche-build:kaiche-build-${{ github.run_id }}

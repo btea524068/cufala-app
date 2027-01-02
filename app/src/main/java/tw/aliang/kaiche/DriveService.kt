@@ -171,13 +171,7 @@ class DriveService : Service(), LocationListener {
     }
 
     private fun geocode(loc: Location) {
-        val name = try {
-            @Suppress("DEPRECATION")
-            val a = Geocoder(this, Locale.TAIWAN).getFromLocation(loc.latitude, loc.longitude, 1)?.firstOrNull()
-            // on a 國道 / 省道 / 快速道路 the nearest address is often a lane beside it, which would mislead: county and town only
-            val onMain = repo.road.onMainRoad(loc.latitude, loc.longitude, headingDeg)
-            if (a == null) "" else listOfNotNull(a.adminArea, a.subAdminArea ?: a.locality, a.thoroughfare.takeIf { !onMain }).distinct().joinToString("")
-        } catch (e: Exception) { "" }
+        val name = PlaceName.lookup(this, loc.latitude, loc.longitude, repo.road.onMainRoad(loc.latitude, loc.longitude, headingDeg))
         if (name.isNotEmpty()) placeName = name
         DriveState.place = listOf(dirWord(headingDeg), placeName).filter { it.isNotEmpty() }.joinToString("・")
         Log.i(DataRepo.TAG, "place ${DriveState.place} at ${"%.5f".format(loc.latitude)},${"%.5f".format(loc.longitude)}")

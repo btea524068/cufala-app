@@ -2092,6 +2092,12 @@ def swipe_away(tag=""):
         else:
             card = None
         cx, cy = center(card) if card else (W // 2, int(H * 0.47))
+        if card:
+            cy = card["b"][1] + (card["b"][3] - card["b"][1]) // 4      # the upper part of the card, away from the floating window
+            ob = overlay_pos().get("box")
+            if ob and ob[0] - 20 <= cx <= ob[2] + 20:
+                cx = min(card["b"][2] - 40, ob[2] + 80)                    # never start the finger on the floating window
+        print(f"swipe_away try {k + 1}: card={card['b'] if card else None} label={'yes' if lab else 'no'} from=({cx},{cy})", flush=True)
         if k < 2:
             adb(f"shell input touchscreen swipe {cx} {cy} {cx} {int(H * 0.02)} {180 if k == 0 else 350}")
         else:
@@ -2101,6 +2107,8 @@ def swipe_away(tag=""):
                 adb(f"shell input motionevent MOVE {cx} {int(cy - (cy - H * 0.02) * f / 8)}")
             adb(f"shell input motionevent UP {cx} {int(H * 0.02)}")
         time.sleep(3)
+        if k == 0 and in_recents():
+            shot("最近使用_滑一次後" + tag)
         if not in_recents():
             how = "在最近使用用手指把粗發啦！的卡片往上滑掉" + ("" if k == 0 else f"（第 {k + 1} 次滑才滑掉）")
             break
@@ -2481,8 +2489,9 @@ if long_r:
         for t_, v in pts:
             f.write(time.strftime("%H:%M:%S", time.localtime(t_)) + "  " + v + "\n")
     record("D4", "約每分鐘更新一次所在地名", "同一趟長途，記下每一次更新的時間和地名（完整紀錄在 所在地名紀錄.txt）",
-           len(pts) >= 25 and gaps and max(gaps) <= 95 and len(towns) >= 3,
-           f"開了 {int(poly_len(long_r) / 1000)} 公里，地名更新 {len(pts)} 次，間隔 {min(gaps):.0f}～{max(gaps):.0f} 秒，經過 {len(towns)} 個鄉鎮市區：{'、'.join(towns[:8])}" if gaps else "沒有更新紀錄")
+           len(pts) >= 25 and gaps and max(gaps) <= 95 and len(towns) >= 3 and not [t_ for t_ in towns if any(c in SIMPLIFIED for c in t_)],
+           (f"開了 {int(poly_len(long_r) / 1000)} 公里，地名更新 {len(pts)} 次，間隔 {min(gaps):.0f}～{max(gaps):.0f} 秒，經過 {len(towns)} 個鄉鎮市區：{'、'.join(towns[:12])}"
+            + ("；有簡體字：" + "、".join(t_ for t_ in towns if any(c in SIMPLIFIED for c in t_)) if [t_ for t_ in towns if any(c in SIMPLIFIED for c in t_)] else "；都是繁體")) if gaps else "沒有更新紀錄")
     wrong = w.wrong_alerts()
     record("M2", "連續開 30 分鐘以上不會停掉、記憶體不會一直漲", f"國道上照路來回連續開 {int(poly_len(long_r) / 1000)} 公里、時速 {kmh}（中間停 2 次），一直播歌、每 5 分鐘切回 App 再回導航，每分鐘記錄記憶體",
            mins >= 30 and all(alive) and service_running() and rest_last <= rest_first * 1.5 + 20 and mx <= 250,
@@ -2521,6 +2530,9 @@ record("M1", "整個測試過程沒有當掉、沒有「應用程式沒有回應
 raw = list(dict.fromkeys(RAW_ERRORS))
 record("M3", "畫面上不會出現英文的程式錯誤名稱（例如 InterruptedException）", "整段測試每一次讀畫面都檢查粗發啦！顯示的字",
        not raw, "沒有出現" if not raw else "出現了：" + "／".join(raw[:4]))
+simp = list(dict.fromkeys(SIMPLIFIED_SEEN))
+record("M4", "畫面上的地名和文字都是繁體字（不會出現「南投县草屯镇」這種簡體）", "整段測試每一次讀畫面都檢查粗發啦！顯示的字（歌名照原樣，不算）",
+       not simp, "都是繁體" if not simp else "出現簡體：" + "／".join(simp[:4]))
 
 # ====================================================================== write results
 with open("shots/results.json", "w", encoding="utf-8") as f:

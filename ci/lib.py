@@ -89,6 +89,9 @@ def progress():
 
 
 RAW_ERRORS = []
+SIMPLIFIED = "万东丰义乐乡云亚会兰关兴冈农凤凯刘区医华厂厅历县发叶号吴员园国圣场坝垦处复头学宁宝尔岗岛岭广庄开张径时杨树桥欧汉沟泾济涧湾滨爱环纬线经罗胜艺苏荣莲萧许谢贵赖车边辽郑钟铁镇长门间阳陆陈顶顺馆骑黄龙"      # simplified-only characters (the same table as core Zh.kt)
+SIMPLIFIED_SEEN = []
+SONG_WORDS = ("測試歌手", "戲文說", "夜車", "測試播放器")   # the test songs are shown as they are, like the user's own songs
 
 
 def dump():
@@ -112,6 +115,9 @@ def dump():
                 for n in root.iter("node"):
                     if n.get("package", "") == P and re.search(r"[A-Za-z]+(Exception|Error)\b", n.get("text", "")):
                         RAW_ERRORS.append(n.get("text", "")[:120])      # a programmer's error name must never reach the screen
+                    _tx = n.get("text", "")
+                    if n.get("package", "") == P and any(c in SIMPLIFIED for c in _tx) and not any(w in _tx for w in SONG_WORDS):
+                        SIMPLIFIED_SEEN.append(_tx[:120])              # everything the app writes must be traditional Chinese
                     b = re.findall(r"\d+", n.get("bounds", "[0,0][0,0]"))
                     l, t, r, bt = map(int, b)
                     out.append({"text": n.get("text", ""), "desc": n.get("content-desc", ""), "pkg": n.get("package", ""),
@@ -887,9 +893,19 @@ def set_switch(label, on):
     return _set_switch(label, on)
 
 
+def shade_down():
+    """True when the notification shade (or another system panel) has the focus instead of the app."""
+    out = adb("shell dumpsys window | grep -E 'mCurrentFocus|mFocusedWindow'")
+    return "NotificationShade" in out or "StatusBar" in out
+
+
 def _set_switch(label, on):
-    """Turn a switch on or off. The page may still be moving after a scroll, so look again before each tap and check after it."""
+    """Turn a switch on or off. The page may still be moving after a scroll, so look again before each tap and check after it.
+    Tap the switch itself at the right end of its row, where a person's thumb goes."""
     for _ in range(3):
+        if shade_down():
+            print("set_switch: notification shade was down, closing it", flush=True)
+            adb("shell cmd statusbar collapse"); time.sleep(1.2)
         st, n = switch_state(label)
         if n is None:
             return False
@@ -899,7 +915,11 @@ def _set_switch(label, on):
         n2 = find("^" + re.escape(label), dump()) or n
         if n2.get("checked") == on:
             return True
-        tap_xy(*center(n2))
+        if shade_down():
+            adb("shell cmd statusbar collapse"); time.sleep(1.2)
+            continue
+        l, t, r, b = n2["b"]
+        tap_xy(max(l + 10, r - 70), (t + b) // 2)
         time.sleep(1.0)
     st, _ = switch_state(label)
     return st == on
