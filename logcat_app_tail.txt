@@ -1,0 +1,320 @@
+--------- beginning of main
+01-02 10:28:53.965 I/KaicheUI(13145): main level none
+01-02 10:28:56.184 D/AndroidRuntime(13211): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 10:28:56.187 I/AndroidRuntime(13211): Using default boot image
+01-02 10:28:56.187 I/AndroidRuntime(13211): Leaving lock profiling enabled
+01-02 10:28:56.261 D/AndroidRuntime(13211): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 10:28:57.297 D/AndroidRuntime(13211): Shutting down VM
+01-02 10:29:06.031 I/Kaiche  (13145): place 苗栗县三义乡中正路二巷 (before the drive)
+01-02 10:29:06.034 I/Kaiche  (13145): weather ahead paths=[] rain=null fog=null
+01-02 10:29:06.039 I/KaicheUI(13145): map cams=0 zoom=15 car=dot
+01-02 10:29:14.281 D/AndroidRuntime(13310): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 10:29:14.284 I/AndroidRuntime(13310): Using default boot image
+01-02 10:29:14.284 I/AndroidRuntime(13310): Leaving lock profiling enabled
+01-02 10:29:14.358 D/AndroidRuntime(13310): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 10:29:15.378 D/AndroidRuntime(13310): Shutting down VM
+01-02 10:29:17.264 D/AndroidRuntime(13326): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 10:29:17.266 I/AndroidRuntime(13326): Using default boot image
+01-02 10:29:17.266 I/AndroidRuntime(13326): Leaving lock profiling enabled
+01-02 10:29:17.351 D/AndroidRuntime(13326): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 10:29:18.380 D/AndroidRuntime(13326): Shutting down VM
+01-02 10:29:19.240 I/KaicheUI(13145): overlay shown=false
+01-02 10:29:19.280 I/KaicheUI(13145): overlay box=15,1295,408,1535 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:19.288 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:21.241 I/Kaiche  (13145): weather ahead paths=[] rain=null fog=null
+01-02 10:29:21.241 I/KaicheUI(13145): brain fix=0
+01-02 10:29:21.291 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:22.881 D/Kaiche  (13145): SPD 0 gps
+01-02 10:29:22.884 I/Kaiche  (13145): SAY: 苗栗縣陸上強風特報
+01-02 10:29:22.884 I/Kaiche  (13145): BEEP
+01-02 10:29:22.884 I/Kaiche  (13145): BUZZ
+01-02 10:29:22.886 I/Kaiche  (13145): place 苗栗縣銅鑼鄉樟樹村 at 24.44833,120.78220
+01-02 10:29:22.887 I/Kaiche  (13145): duck: music down
+01-02 10:29:22.887 I/Kaiche  (13145): TTS vol=80: 苗栗縣陸上強風特報
+01-02 10:29:22.888 I/KaicheUI(13145): brain fix=1
+01-02 10:29:22.889 I/KaicheUI(13145): map cams=1 zoom=15 car=dot
+01-02 10:29:22.962 I/KaicheUI(13145): overlay box=15,1295,408,1650 bubble=0 border=blue music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:23.242 I/KaicheUI(13145): brain fix=1
+01-02 10:29:23.880 D/Kaiche  (13145): SPD 0 gps
+01-02 10:29:25.249 D/Kaiche  (13145): SPD 12 gps
+01-02 10:29:25.254 I/KaicheUI(13145): overlay box=15,1295,408,1650 bubble=0 border=blue music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:25.255 I/KaicheUI(13145): map cams=1 zoom=15 car=arrow
+01-02 10:29:25.923 I/Kaiche  (13145): duck: music back
+01-02 10:29:26.250 D/Kaiche  (13145): SPD 30 gps
+01-02 10:29:27.250 D/Kaiche  (13145): SPD 50 gps
+01-02 10:29:27.256 I/KaicheUI(13145): overlay box=15,1295,408,1650 bubble=0 border=blue music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:28.881 D/Kaiche  (13145): SPD 62 gps
+01-02 10:29:29.304 I/KaicheUI(13145): overlay box=15,1295,408,1650 bubble=0 border=blue music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:29.882 D/Kaiche  (13145): SPD 70 gps
+01-02 10:29:30.882 D/Kaiche  (13145): SPD 75 gps
+01-02 10:29:31.305 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:31.882 D/Kaiche  (13145): SPD 77 gps
+01-02 10:29:33.250 D/Kaiche  (13145): SPD 85 gps
+01-02 10:29:34.245 I/Kaiche  (13145): SAY: 臺中市陸上強風特報
+01-02 10:29:34.245 I/Kaiche  (13145): BEEP
+01-02 10:29:34.245 I/Kaiche  (13145): BUZZ
+01-02 10:29:34.247 I/Kaiche  (13145): duck: music down
+01-02 10:29:34.247 I/Kaiche  (13145): TTS vol=80: 臺中市陸上強風特報
+01-02 10:29:34.247 I/KaicheUI(13145): brain fix=1
+01-02 10:29:34.256 I/KaicheUI(13145): overlay box=15,1295,408,1650 bubble=0 border=blue music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:34.282 D/Kaiche  (13145): SPD 94 gps
+01-02 10:29:35.882 D/Kaiche  (13145): SPD 98 gps
+01-02 10:29:36.882 D/Kaiche  (13145): SPD 93 gps
+01-02 10:29:36.888 I/KaicheUI(13145): overlay box=15,1295,408,1650 bubble=0 border=blue music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:37.398 I/Kaiche  (13145): duck: music back
+01-02 10:29:37.882 D/Kaiche  (13145): SPD 85 gps
+01-02 10:29:38.882 D/Kaiche  (13145): SPD 81 gps
+01-02 10:29:38.889 I/KaicheUI(13145): overlay box=15,1295,408,1650 bubble=0 border=blue music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:39.883 D/Kaiche  (13145): SPD 81 gps
+01-02 10:29:40.883 D/Kaiche  (13145): SPD 85 gps
+01-02 10:29:41.321 I/KaicheUI(13145): overlay box=15,1295,408,1650 bubble=0 border=blue music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:41.883 D/Kaiche  (13145): SPD 89 gps
+01-02 10:29:42.883 D/Kaiche  (13145): SPD 89 gps
+01-02 10:29:42.888 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:43.883 D/Kaiche  (13145): SPD 89 gps
+01-02 10:29:44.251 I/KaicheUI(13145): brain fix=1
+01-02 10:29:44.883 D/Kaiche  (13145): SPD 89 gps
+01-02 10:29:44.889 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:45.883 D/Kaiche  (13145): SPD 89 gps
+01-02 10:29:47.250 D/Kaiche  (13145): SPD 93 gps
+01-02 10:29:47.254 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:48.884 D/Kaiche  (13145): SPD 93 gps
+01-02 10:29:49.321 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:50.250 D/Kaiche  (13145): SPD 97 gps
+01-02 10:29:51.250 D/Kaiche  (13145): SPD 96 gps
+01-02 10:29:51.322 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:52.884 D/Kaiche  (13145): SPD 93 gps
+01-02 10:29:53.885 D/Kaiche  (13145): SPD 89 gps
+01-02 10:29:53.888 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:54.255 I/KaicheUI(13145): brain fix=1
+01-02 10:29:54.885 D/Kaiche  (13145): SPD 82 gps
+01-02 10:29:55.884 D/Kaiche  (13145): SPD 81 gps
+01-02 10:29:55.889 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:56.885 D/Kaiche  (13145): SPD 81 gps
+01-02 10:29:57.885 D/Kaiche  (13145): SPD 85 gps
+01-02 10:29:58.885 D/Kaiche  (13145): SPD 89 gps
+01-02 10:29:58.889 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:29:59.885 D/Kaiche  (13145): SPD 89 gps
+01-02 10:30:01.250 D/Kaiche  (13145): SPD 94 gps
+01-02 10:30:01.254 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:02.250 D/Kaiche  (13145): SPD 98 gps
+01-02 10:30:03.250 D/Kaiche  (13145): SPD 102 gps
+01-02 10:30:03.255 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:04.250 D/Kaiche  (13145): SPD 102 gps
+01-02 10:30:04.267 I/KaicheUI(13145): brain fix=1
+01-02 10:30:05.338 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:05.886 D/Kaiche  (13145): SPD 94 gps
+01-02 10:30:06.886 D/Kaiche  (13145): SPD 85 gps
+01-02 10:30:07.339 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:07.886 D/Kaiche  (13145): SPD 77 gps
+01-02 10:30:08.886 D/Kaiche  (13145): SPD 77 gps
+01-02 10:30:09.887 D/Kaiche  (13145): SPD 81 gps
+01-02 10:30:09.904 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:11.250 D/Kaiche  (13145): SPD 89 gps
+01-02 10:30:12.251 D/Kaiche  (13145): SPD 98 gps
+01-02 10:30:12.255 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:13.887 D/Kaiche  (13145): SPD 98 gps
+01-02 10:30:14.271 I/KaicheUI(13145): brain fix=1
+01-02 10:30:14.314 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:14.887 D/Kaiche  (13145): SPD 94 gps
+01-02 10:30:15.887 D/Kaiche  (13145): SPD 85 gps
+01-02 10:30:16.887 D/Kaiche  (13145): SPD 81 gps
+01-02 10:30:16.904 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:17.887 D/Kaiche  (13145): SPD 81 gps
+01-02 10:30:18.887 D/Kaiche  (13145): SPD 85 gps
+01-02 10:30:18.906 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:19.887 D/Kaiche  (13145): SPD 89 gps
+01-02 10:30:20.887 D/Kaiche  (13145): SPD 89 gps
+01-02 10:30:21.245 I/KaicheUI(13145): brain fix=1
+01-02 10:30:21.283 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:21.887 D/Kaiche  (13145): SPD 89 gps
+01-02 10:30:22.887 D/Kaiche  (13145): SPD 89 gps
+01-02 10:30:22.889 I/Kaiche  (13145): place 南向・苗栗縣銅鑼鄉樟樹村 at 24.43590,120.77817
+01-02 10:30:23.354 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:23.887 D/Kaiche  (13145): SPD 89 gps
+01-02 10:30:24.274 I/KaicheUI(13145): brain fix=1
+01-02 10:30:24.888 D/Kaiche  (13145): SPD 89 gps
+01-02 10:30:24.905 I/KaicheUI(13145): map cams=0 zoom=15 car=arrow
+01-02 10:30:25.355 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:25.888 D/Kaiche  (13145): SPD 89 gps
+01-02 10:30:27.251 D/Kaiche  (13145): SPD 93 gps
+01-02 10:30:27.355 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:28.888 D/Kaiche  (13145): SPD 93 gps
+01-02 10:30:29.889 D/Kaiche  (13145): SPD 93 gps
+01-02 10:30:29.904 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:30.889 D/Kaiche  (13145): SPD 89 gps
+01-02 10:30:31.889 D/Kaiche  (13145): SPD 85 gps
+01-02 10:30:31.905 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:32.889 D/Kaiche  (13145): SPD 85 gps
+01-02 10:30:33.889 D/Kaiche  (13145): SPD 85 gps
+01-02 10:30:34.278 I/KaicheUI(13145): brain fix=1
+01-02 10:30:34.309 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:34.889 D/Kaiche  (13145): SPD 89 gps
+01-02 10:30:35.889 D/Kaiche  (13145): SPD 89 gps
+01-02 10:30:37.250 D/Kaiche  (13145): SPD 94 gps
+01-02 10:30:37.254 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:38.250 D/Kaiche  (13145): SPD 98 gps
+01-02 10:30:39.250 D/Kaiche  (13145): SPD 102 gps
+01-02 10:30:39.255 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:40.251 D/Kaiche  (13145): SPD 102 gps
+01-02 10:30:41.354 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:41.890 D/Kaiche  (13145): SPD 94 gps
+01-02 10:30:42.890 D/Kaiche  (13145): SPD 85 gps
+01-02 10:30:43.371 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:43.890 D/Kaiche  (13145): SPD 77 gps
+01-02 10:30:44.281 I/KaicheUI(13145): brain fix=1
+01-02 10:30:44.890 D/Kaiche  (13145): SPD 77 gps
+01-02 10:30:45.372 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:45.891 D/Kaiche  (13145): SPD 81 gps
+01-02 10:30:47.250 D/Kaiche  (13145): SPD 89 gps
+01-02 10:30:48.891 D/Kaiche  (13145): SPD 93 gps
+01-02 10:30:48.904 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:49.891 D/Kaiche  (13145): SPD 93 gps
+01-02 10:30:50.891 D/Kaiche  (13145): SPD 89 gps
+01-02 10:30:50.905 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:51.891 D/Kaiche  (13145): SPD 85 gps
+01-02 10:30:52.891 D/Kaiche  (13145): SPD 85 gps
+01-02 10:30:53.371 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:53.892 D/Kaiche  (13145): SPD 85 gps
+01-02 10:30:54.284 I/KaicheUI(13145): brain fix=1
+01-02 10:30:55.250 D/Kaiche  (13145): SPD 94 gps
+01-02 10:30:55.372 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:56.892 D/Kaiche  (13145): SPD 94 gps
+01-02 10:30:57.892 D/Kaiche  (13145): SPD 94 gps
+01-02 10:30:57.904 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:30:58.892 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:00.251 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:00.254 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:01.893 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:02.893 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:02.904 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:03.893 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:04.287 I/KaicheUI(13145): brain fix=1
+01-02 10:31:04.893 D/Kaiche  (13145): SPD 85 gps
+01-02 10:31:04.905 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:05.893 D/Kaiche  (13145): SPD 85 gps
+01-02 10:31:06.893 D/Kaiche  (13145): SPD 85 gps
+01-02 10:31:07.371 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:07.893 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:08.893 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:09.372 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:09.894 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:10.893 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:11.388 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:11.894 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:12.894 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:13.388 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:13.894 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:14.290 I/KaicheUI(13145): brain fix=1
+01-02 10:31:14.894 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:15.391 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:15.894 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:16.895 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:17.895 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:17.904 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:18.895 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:19.895 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:19.905 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:20.895 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:21.248 I/KaicheUI(13145): brain fix=1
+01-02 10:31:21.895 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:22.895 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:22.896 I/Kaiche  (13145): place 南向・苗栗縣三義鄉双湖村 at 24.42257,120.77630
+01-02 10:31:22.904 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:23.895 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:24.293 I/KaicheUI(13145): brain fix=1
+01-02 10:31:24.895 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:24.905 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:25.896 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:26.895 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:27.388 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:27.896 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:28.896 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:29.404 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:29.896 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:30.896 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:31.405 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:31.897 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:32.897 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:34.251 D/Kaiche  (13145): SPD 93 gps
+01-02 10:31:34.255 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:34.296 I/KaicheUI(13145): brain fix=1
+01-02 10:31:35.897 D/Kaiche  (13145): SPD 93 gps
+01-02 10:31:37.252 D/Kaiche  (13145): SPD 97 gps
+01-02 10:31:37.255 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:38.897 D/Kaiche  (13145): SPD 93 gps
+01-02 10:31:39.404 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:39.898 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:40.898 D/Kaiche  (13145): SPD 86 gps
+01-02 10:31:41.405 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:42.251 D/Kaiche  (13145): SPD 86 gps
+01-02 10:31:43.898 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:43.904 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:44.299 I/KaicheUI(13145): brain fix=1
+01-02 10:31:44.898 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:46.251 D/Kaiche  (13145): SPD 93 gps
+01-02 10:31:46.254 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:47.898 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:48.899 D/Kaiche  (13145): SPD 89 gps
+01-02 10:31:48.904 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:49.899 D/Kaiche  (13145): SPD 85 gps
+01-02 10:31:50.899 D/Kaiche  (13145): SPD 85 gps
+01-02 10:31:50.905 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:51.899 D/Kaiche  (13145): SPD 84 gps
+01-02 10:31:52.899 D/Kaiche  (13145): SPD 84 gps
+01-02 10:31:53.421 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:53.899 D/Kaiche  (13145): SPD 81 gps
+01-02 10:31:54.301 I/KaicheUI(13145): brain fix=1
+01-02 10:31:55.422 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:55.899 D/Kaiche  (13145): SPD 63 gps
+01-02 10:31:56.900 D/Kaiche  (13145): SPD 40 gps
+01-02 10:31:57.900 D/Kaiche  (13145): SPD 17 gps
+01-02 10:31:57.904 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:31:58.900 D/Kaiche  (13145): SPD 5 gps
+01-02 10:31:59.403 D/AndroidRuntime(13868): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 10:31:59.406 I/AndroidRuntime(13868): Using default boot image
+01-02 10:31:59.406 I/AndroidRuntime(13868): Leaving lock profiling enabled
+01-02 10:31:59.495 D/AndroidRuntime(13868): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 10:31:59.900 D/Kaiche  (13145): SPD 0 gps
+01-02 10:31:59.905 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:32:01.009 D/AndroidRuntime(13868): Shutting down VM
+01-02 10:32:01.927 D/Kaiche  (13145): SPD 0 gps
+01-02 10:32:01.964 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:32:02.961 D/Kaiche  (13145): SPD 0 gps
+01-02 10:32:04.304 I/KaicheUI(13145): brain fix=1
+01-02 10:32:04.351 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:32:04.907 D/Kaiche  (13145): SPD 0 gps
+01-02 10:32:06.018 D/Kaiche  (13145): SPD 0 gps
+01-02 10:32:07.471 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:32:07.971 D/Kaiche  (13145): SPD 0 gps
+01-02 10:32:08.991 D/Kaiche  (13145): SPD 0 gps
+01-02 10:32:09.376 D/AndroidRuntime(13927): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 10:32:09.379 I/AndroidRuntime(13927): Using default boot image
+01-02 10:32:09.379 I/AndroidRuntime(13927): Leaving lock profiling enabled
+01-02 10:32:09.453 D/AndroidRuntime(13927): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 10:32:09.486 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:32:10.497 D/AndroidRuntime(13927): Shutting down VM
+01-02 10:32:10.913 D/Kaiche  (13145): SPD 0 gps
+01-02 10:32:11.548 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:32:11.962 D/Kaiche  (13145): SPD 0 gps
+01-02 10:32:12.627 D/AndroidRuntime(13951): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 10:32:12.629 I/AndroidRuntime(13951): Using default boot image
+01-02 10:32:12.629 I/AndroidRuntime(13951): Leaving lock profiling enabled
+01-02 10:32:12.702 D/AndroidRuntime(13951): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 10:32:12.971 D/Kaiche  (13145): SPD 0 gps
+01-02 10:32:14.306 I/KaicheUI(13145): brain fix=1
+01-02 10:32:14.341 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:32:14.913 D/Kaiche  (13145): SPD 0 gps
+01-02 10:32:15.913 D/Kaiche  (13145): SPD 0 gps
+01-02 10:32:17.026 D/AndroidRuntime(13951): Shutting down VM
+01-02 10:32:17.521 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:32:17.920 D/Kaiche  (13145): SPD 0 gps
+01-02 10:32:18.952 D/Kaiche  (13145): SPD 0 gps
+01-02 10:32:19.138 D/AndroidRuntime(13980): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 10:32:19.140 I/AndroidRuntime(13980): Using default boot image
+01-02 10:32:19.140 I/AndroidRuntime(13980): Leaving lock profiling enabled
+01-02 10:32:19.214 D/AndroidRuntime(13980): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 10:32:19.522 I/KaicheUI(13145): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 10:32:20.625 D/AndroidRuntime(13980): Shutting down VM
+01-02 10:32:20.917 D/Kaiche  (13145): SPD 0 gps
+01-02 10:32:21.251 I/KaicheUI(13145): brain fix=1
