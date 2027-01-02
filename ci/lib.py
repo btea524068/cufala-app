@@ -316,8 +316,13 @@ def start_main():
     adb("shell cmd statusbar collapse")      # a notification shade left open would take every tap
     if "Not Responding" in focus():
         settle_sysui(90)
-    adb(f"shell am start -n {P}/.MainActivity -f 0x34000000")
-    time.sleep(3)
+    for _ in range(3):
+        adb(f"shell am start -n {P}/.MainActivity -f 0x34000000")
+        time.sleep(3)
+        if P in adb("shell dumpsys activity activities | grep -E 'topResumedActivity'"):
+            break
+        print("start_main: the app is not in front, trying again:", focus().strip()[:160], flush=True)
+        adb("shell input keyevent KEYCODE_BACK"); home()     # e.g. the launcher's app list was left open
     if not START_ON_PERMS[0]:
         nodes = dump()
         if find("^權限設定$", nodes) and find("^(完成|先跳過，直接用)$", nodes):
