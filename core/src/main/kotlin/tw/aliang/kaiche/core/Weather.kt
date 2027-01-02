@@ -144,6 +144,8 @@ class WeatherBrain {
     var obsStations: List<Station> = emptyList()
     var warnings: Map<String, List<String>> = emptyMap()
 
+    private fun rainLevelOf(a: WeatherAhead): Rain = rainLevel(a.station) ?: Rain.LIGHT
+
     fun rainLevel(s: Station): Rain? {
         val h = s.rain1h ?: 0.0; val m = s.rain10m ?: 0.0
         return when {
@@ -210,7 +212,8 @@ class WeatherBrain {
                 if (s === hereGauge) continue
                 val lv = rainLevel(s) ?: continue
                 if (rainHere != null && lv <= rainHere) continue
-                if (rainAhead == null) rainAhead = WeatherAhead(along, lv.word, s)
+                // the heaviest rain on the road ahead (where it starts): light rain nearer must not hide heavy rain further on
+                if (rainAhead == null || lv > rainLevelOf(rainAhead!!)) rainAhead = WeatherAhead(along, lv.word, s)
             }
             for ((s, along) in corridor(obsStations, lat, lon, heading, aheadKm, paths)) {
                 counties.add(s.county)
