@@ -85,7 +85,8 @@ object Music {
         } catch (e: Exception) { Log.w(DataRepo.TAG, "media button to $pkg: $e") }
     }
 
-    fun isPlaying(ctx: Context): Boolean = ctx.getSystemService(AudioManager::class.java).isMusicActive
+    /** Is music playing? While the app itself is talking, Android counts our voice as music, so use what was playing before we started. */
+    fun isPlaying(ctx: Context): Boolean = if (Speaker.talking()) Speaker.musicBefore else ctx.getSystemService(AudioManager::class.java).isMusicActive
 
     private fun key(ctx: Context, code: Int) {
         val am = ctx.getSystemService(AudioManager::class.java)

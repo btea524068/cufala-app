@@ -62,6 +62,7 @@ class Overlay(private val ctx: Context) {
         }
         val wrapped = texts.count { it.isShown && it.layout != null && (it.lineCount > 1 || (it.layout.getEllipsisCount(0) > 0 && it !== lineTv && it !== songTv)) }
         if (::songTv.isInitialized && songTv.isShown) sb.append("song=${songTv.text.toString().replace(' ', '_')} ")
+        if (::musicPlay.isInitialized && musicPlay.isShown) sb.append("playing=${if (musicPlay.text.toString() == "⏸") 1 else 0} ")
         if (lineTv.isShown) sb.append("news=1 ")
         sb.append("bubble=${if (bubble.isShown) 1 else 0} ")
         if (camRow.isShown) sb.append("cam=${camTv.text.toString().replace(' ', '_')} limit=${limitTv.text} ")
@@ -262,7 +263,7 @@ class Overlay(private val ctx: Context) {
         lineTv.visibility = if (line == null) View.GONE else View.VISIBLE
         val m = s.music
         musicRow.visibility = if (prefs.bool("floatMusic", true)) View.VISIBLE else View.GONE
-        musicPlay.text = if (m?.playing == true || Music.isPlaying(ctx)) "⏸" else "▶"
+        musicPlay.text = if (m?.playing ?: Music.isPlaying(ctx)) "⏸" else "▶"     // the music app's own word first
         val song = m?.let { listOf(it.title, it.artist).filter { x -> x.isNotBlank() }.joinToString("・") } ?: ""
         songTv.text = if (song.isEmpty()) "" else "♪ $song"
         songTv.visibility = if (song.isEmpty() || musicRow.visibility != View.VISIBLE) View.GONE else View.VISIBLE

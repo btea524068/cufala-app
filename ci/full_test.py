@@ -1087,6 +1087,22 @@ def first_second(w, cam, before_m):
     return fm, sm, (f[0][4] if f else None), (s_[0][4] if s_ else None)
 
 
+PLAY_SEEN = []     # (test, play key on the floating window 1=⏸ 0=▶, music app's own state) at the moment each camera alert is said
+
+
+def player_state():
+    """1 = the test music app says it is playing, 0 = paused or stopped, None = unknown."""
+    out = adb("shell dumpsys media_session")
+    i = out.find("tw.aliang.testplayer")
+    if i < 0:
+        return None
+    m = re.search(r"state=PlaybackState \{state=(\w+)", out[i:i + 4000])
+    if not m:
+        return None
+    st = m.group(1)
+    return 1 if st in ("3", "PLAYING") else 0
+
+
 def cam_check(code, name, cam, route, before_m, kmh, first, second, how):
     fresh_app()
     begin(route)
@@ -1098,8 +1114,12 @@ def cam_check(code, name, cam, route, before_m, kmh, first, second, how):
         for e in w.cams():
             if e[3] not in taken and dist(e[2], (cam["lat"], cam["lon"])) < 60:
                 taken.add(e[3]); shot(f"{name}_{'第一次' if e[3] == 'CameraFirst' else '第二次'}提醒")
+                raw_ = overlay_pos_raw()
+                m_ = re.search(r"playing=(\d)", raw_)
+                if m_:
+                    PLAY_SEEN.append((code, int(m_.group(1)), player_state()))
                 if e[3] == "CameraFirst":
-                    ov_first.append(overlay_pos_raw())
+                    ov_first.append(raw_)
     w = drive_route(route, kmh, on_step=snap)
     ov_cam = next((m.group(1) for m in [re.search(r"cam=(\S+)", x) for x in ov_first] if m), None)
     fm, sm, fd, sd = first_second(w, cam, before_m)
@@ -1132,6 +1152,12 @@ if cam_gen:
     record("E10b", "市區不報旁邊別條路、交叉路口另一條路的測速", "同一趟，檢查每一次報的測速都在開的這條路、同方向", not w_gen.wrong_alerts(), "；".join(w_gen.wrong_alerts()) or f"報了 {len(w_gen.cams())} 次，都在這條路上")
 else:
     record("E3", "一般道路：500／150 公尺", "找市區測速和路線", False, "找不到可用的市區路線")
+known = [(c, p, st) for c, p, st in PLAY_SEEN if st is not None]
+bad = [(c, p, st) for c, p, st in known if p != st]
+record("J7", "提醒念出來的時候，懸浮窗的播放鍵照音樂真正的狀態（沒在播就是 ▶，在播就是 ⏸）", "國道、快速道路、一般道路測速提醒念出來的那一刻，比對懸浮窗的播放鍵和音樂 App 自己的狀態",
+       bool(known) and not bad,
+       (f"比了 {len(known)} 次，都對（音樂 App {'在播' if known and known[0][2] else '暫停中'}，播放鍵 {'⏸' if known and known[0][1] else '▶'}）" if known and not bad
+        else ("沒比到" if not known else "不一致：" + "、".join(f"{c} 播放鍵={'⏸' if p else '▶'} 音樂={'在播' if st else '暫停'}" for c, p, st in bad[:4]))))
 if cam_bend:
     fresh_app()
     begin(r_bend)

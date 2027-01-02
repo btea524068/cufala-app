@@ -459,7 +459,7 @@ class MainActivity : Activity() {
         musicSub.text = listOfNotNull(Music.lastNote.ifEmpty { null },
             m?.app ?: app?.let { "按「播放」會播 $it" },
             if (!Music.allowed(this)) "（開「通知存取權」才看得到歌名）" else null).joinToString("  ")
-        musicPlay.text = if (m?.playing == true || Music.isPlaying(this)) "暫停" else "播放"
+        musicPlay.text = if (m?.playing ?: Music.isPlaying(this)) "暫停" else "播放"
 
         runBtn.text = if (s.running) "結束陪駕" else "開始陪駕"
         runBtn.background = ui.round(if (s.running) Color.parseColor("#2A1416") else C.green, 12f)

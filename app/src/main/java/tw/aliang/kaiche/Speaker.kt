@@ -18,6 +18,13 @@ import java.util.Locale
 
 /** Voice, beep and vibration. Music is ducked while speaking. */
 class Speaker(private val ctx: Context) {
+    companion object {
+        /** Until when our own voice may be coming out of the speaker (elapsedRealtime). */
+        @Volatile var busyUntil = 0L
+        /** Whether music was playing just before we started talking (our own voice counts as "music" to Android). */
+        @Volatile var musicBefore = false
+        fun talking() = android.os.SystemClock.elapsedRealtime() < busyUntil
+    }
     private val prefs = Prefs(ctx)
     private val am = ctx.getSystemService(AudioManager::class.java)
     private var tts: TextToSpeech? = null
@@ -83,6 +90,7 @@ class Speaker(private val ctx: Context) {
             focus = null
         }
         main.removeCallbacks(watchdog)
+        busyUntil = android.os.SystemClock.elapsedRealtime() + 800     // the last syllable may still be in the speaker
     }
 
     /** Longest a sentence can take to say, with room to spare. */
@@ -100,6 +108,8 @@ class Speaker(private val ctx: Context) {
         val t = tts ?: return
         if (!ready) return
         val id = "k${n++}"
+        if (!talking()) musicBefore = am.isMusicActive
+        busyUntil = android.os.SystemClock.elapsedRealtime() + maxMs(text) * (synchronized(pending) { pending.size } + 1)
         if (urgent) synchronized(pending) { pending.clear() }   // a flush cuts the queue; their onStop may not come
         synchronized(pending) { pending.add(id) }
         grab()
