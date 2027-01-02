@@ -2063,6 +2063,9 @@ def swipe_away(tag=""):
     """Open 最近使用 and push 粗發啦！'s card up with a finger, the way people close an app."""
     home(); time.sleep(1)
     adb("shell input keyevent KEYCODE_APP_SWITCH"); time.sleep(3)
+    tip = find("^Select text and images", dump())      # the launcher's one-time tip takes the first touches: close it first
+    if tip:
+        tap_xy(*center(tip)); time.sleep(1.5)
     shot("最近使用_滑掉前" + tag)
     how = "沒劃掉"
     for k in range(4):
@@ -2502,6 +2505,9 @@ drop = adb("shell dumpsys dropbox --print data_app_crash") + adb("shell dumpsys 
 dropped = [l for l in drop.splitlines() if l.startswith("Process: " + P) or l.startswith("Package: " + P)]
 record("M1", "整個測試過程沒有當掉、沒有「應用程式沒有回應」", "看整段測試的完整紀錄和系統的當機、沒回應紀錄", not own and not dropped and not [l for l in fatal if P in l],
        "沒有當掉也沒有沒回應" if not own and not dropped else ("；".join((own + dropped)[:3]))[:200])
+raw = list(dict.fromkeys(RAW_ERRORS))
+record("M3", "畫面上不會出現英文的程式錯誤名稱（例如 InterruptedException）", "整段測試每一次讀畫面都檢查粗發啦！顯示的字",
+       not raw, "沒有出現" if not raw else "出現了：" + "／".join(raw[:4]))
 
 # ====================================================================== write results
 with open("shots/results.json", "w", encoding="utf-8") as f:

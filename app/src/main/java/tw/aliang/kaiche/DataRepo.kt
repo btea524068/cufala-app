@@ -148,7 +148,10 @@ class DataRepo private constructor(private val ctx: Context) {
             } else { road.live = emptyMap() }
             roadUpdated = System.currentTimeMillis(); roadOk = true
             roadStatus = "正常"
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt(); Log.i(TAG, "road: stopped while updating")   // 陪駕 ended mid-update: not a problem to show
         } catch (e: Exception) {
+            if (e is java.io.InterruptedIOException && e !is java.net.SocketTimeoutException) { Log.i(TAG, "road: stopped while updating"); return }
             roadOk = false
             val keep = if (roadUpdated > 0) "，先顯示 ${hhmm(roadUpdated)} 的資料" else ""
             roadStatus = why(e) + keep
@@ -188,7 +191,10 @@ class DataRepo private constructor(private val ctx: Context) {
             } catch (e: Exception) { forecasts }
             weatherUpdated = System.currentTimeMillis()
             weatherStatus = "正常"
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt(); Log.i(TAG, "weather: stopped while updating")
         } catch (e: Exception) {
+            if (e is java.io.InterruptedIOException && e !is java.net.SocketTimeoutException) { Log.i(TAG, "weather: stopped while updating"); return }
             weatherStatus = "連不上：${why(e)}" + if (weatherUpdated > 0) "，先顯示 ${hhmm(weatherUpdated)} 的資料" else ""
             Log.w(TAG, "weather: $e")
         }
@@ -238,7 +244,9 @@ class DataRepo private constructor(private val ctx: Context) {
             e is IllegalStateException && e.message == "nokey" -> "沒填授權碼"
             e is IllegalStateException && e.message == "notdx" -> "沒填 TDX 金鑰"
             e is java.net.UnknownHostException || e is java.net.SocketTimeoutException || e is java.net.ConnectException -> "沒有網路或連線逾時"
-            else -> e.javaClass.simpleName
+            e is java.io.IOException -> "連線中斷"
+            e is org.json.JSONException -> "資料格式看不懂（伺服器可能在維護）"
+            else -> "連線出了問題"
         }
     }
 }

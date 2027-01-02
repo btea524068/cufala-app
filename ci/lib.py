@@ -88,6 +88,9 @@ def progress():
     subprocess.Popen(cmd, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+RAW_ERRORS = []
+
+
 def dump():
     for _ in range(3):
         adb("shell uiautomator dump /sdcard/u.xml", 30)
@@ -107,6 +110,8 @@ def dump():
                             break
                     continue
                 for n in root.iter("node"):
+                    if n.get("package", "") == P and re.search(r"[A-Za-z]+(Exception|Error)\b", n.get("text", "")):
+                        RAW_ERRORS.append(n.get("text", "")[:120])      # a programmer's error name must never reach the screen
                     b = re.findall(r"\d+", n.get("bounds", "[0,0][0,0]"))
                     l, t, r, bt = map(int, b)
                     out.append({"text": n.get("text", ""), "desc": n.get("content-desc", ""), "pkg": n.get("package", ""),
