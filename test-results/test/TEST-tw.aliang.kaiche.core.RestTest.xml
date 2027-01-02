@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tw.aliang.kaiche.core.RestTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2027-01-02T02:13:48" hostname="runnervmtxfie" time="0.183">
+  <properties/>
+  <testcase name="realRest" classname="tw.aliang.kaiche.core.RestTest" time="0.183"/>
+  <system-out><![CDATA[rain stations 1295, raining 65; sample Station(name=九份二山, lat=23.962025, lon=120.845272, county=南投縣, town=, rain1h=0.0, rain10m=0.0, weather=null, temp=null, visKm=null)
+obs 871 sample Station(name=崇德, lat=24.166144, lon=121.657414, county=花蓮縣, town=, rain1h=null, rain10m=null, weather=多雲, temp=20.6, visKm=null); obs3 358 vis 96 sample Station(name=基隆, lat=25.133314, lon=121.740475, county=基隆市, town=, rain1h=null, rain10m=null, weather=陰有雨, temp=20.0, visKm=3.0)
+warnings {臺中市=[陸上強風特報], 屏東縣=[陸上強風特報], 桃園市=[陸上強風特報], 澎湖縣=[陸上強風特報], 苗栗縣=[陸上強風特報], 彰化縣=[陸上強風特報], 連江縣=[陸上強風特報]}
+forecast {彰化縣=Forecast(place=彰化縣, temp=15, weather=陰, pop=10), 桃園市=Forecast(place=桃園市, temp=14, weather=陰, pop=20)}
+view at 大園 heading south: WeatherView(hereText=20° 陰, county=桃園市, rainAhead=null, fogAhead=null, warnings=[桃園市 陸上強風特報, 彰化縣 陸上強風特報], aheadSky=18° 陰)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
