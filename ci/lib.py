@@ -308,6 +308,7 @@ def crashes():
 
 def start_main():
     # back to the main screen even when another page of the app (with a dialog) is on top
+    adb("shell cmd statusbar collapse")      # a notification shade left open would take every tap
     if "Not Responding" in focus():
         settle_sysui(90)
     adb(f"shell am start -n {P}/.MainActivity -f 0x34000000")
@@ -832,18 +833,32 @@ def road_type(c):
 
 
 # ---------------------------------------------------------------------- settings page helpers
+TAB_MARK = {"提醒": "透明度", "路況與天氣": "自動開始", "資料金鑰": "金鑰怎麼申請"}
+
+
 def open_settings(tab=None):
-    start_main()
-    to_top()
-    tap("^設定$", scroll=False)
-    wait_for("資料金鑰", 8)
-    if tab:
+    """Open 設定 (on the given tab) and check that it really is showing; try again if not."""
+    for attempt in range(3):
+        start_main()
+        to_top()
+        tap("^設定$", scroll=False)
+        wait_for("資料金鑰", 8)
+        if not tab:
+            return True
+        adb("shell cmd statusbar collapse")
         to_top()
         tap("^" + tab + "$", scroll=False)
         time.sleep(1)
+        mark = TAB_MARK.get(tab)
+        if not mark or scroll_find(mark):
+            to_top()
+            return True
+        print(f"open_settings: tab {tab} not showing (try {attempt + 1})", flush=True)
+    return False
 
 
 def switch_state(label):
+    adb("shell cmd statusbar collapse")
     n = scroll_find("^" + re.escape(label))
     return (n["checked"] if n else None), n
 
