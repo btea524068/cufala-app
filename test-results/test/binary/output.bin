@@ -1,0 +1,59 @@
+]cameras parsed: 1908, with direction: 1223, freeway: 175, expressway: 128, limit known: 1908
+;opposite test: wrongly announced 0 of 1223 one-way cameras
+'approach test: ok=1882 miss=26 of 1908
+|  MISS 7 金門縣金城鎮 金城鎮環島西路二段(長伶旅行社旁) first=186.11111111098734 second=150.0 over=true
+Z  MISS 67 宜蘭縣礁溪鄉 191線4K瑪僯段北上 first=1000.0 second=300.0 over=false
+o  MISS 289 彰化縣員林市 員林市莒光路與至善街口 first=322.2222222222507 second=150.0 over=true
+l  MISS 674 基隆市 光明路七堵停車場前(南往北) first=433.33333333365215 second=150.0 over=true
+�  MISS 681 基隆市中正區 台62甲線3號隧道出口處至東海街出口(南往北)區間測速 first=null second=133.33333333354025 over=true
+�  MISS 734 基隆市安樂區 萬瑞快速公路(台62線)、基金二路一巷口 first=636.1111110348337 second=300.0 over=true
+Z  MISS 797 新竹市北區 台68線東大路匝道口 first=500.0 second=150.0 over=false
+�  MISS 885 臺北市萬華區 環河南路快速道路中興橋匝道(環河南路2段250巷口) first=738.8888888888566 second=300.0 over=true
+f  MISS 987 高雄市林園區 中門路與南星路口(慢車道) first=500.0 second=150.0 over=false
+{  MISS 1097 新北市新莊區 台65線快速公路1.8公里（往板橋） first=774.9999999999649 second=300.0 over=true
+  MISS 1100 新北市新莊區 中環路3段台65線下橋墩（往中原路） first=776.9575184001361 second=300.0 over=true
+n  MISS 1215 新北市坪林區 台9線37.4公里（往宜蘭） first=null second=86.11111110546187 over=true
+e  MISS 1495 臺南市新市區 南科南路與環西路一段路口 first=null second=null over=true
+h  MISS 1496 臺南市新市區 南科南路與環西路一段路口 first=500.0 second=150.0 over=false
+e  MISS 1529 臺南市龍崎區 市道182線28.23K處 first=333.33333333349697 second=150.0 over=true
+j  MISS 1591 桃園市桃園區 春日路與民光東路口 first=null second=116.66666666684772 over=true
+k  MISS 1614 桃園市桃園市中壢區 普忠路581巷前 first=233.33333333334178 second=150.0 over=true
+s  MISS 1716 桃園市平鎮區 中豐路一段與快速路三段口 first=null second=133.33333333354025 over=true
+o  MISS 1717 桃園市桃園市平鎮區 中豐路一段166號前 first=null second=49.99999999972393 over=true
+o  MISS 1721 桃園市平鎮區 金陵路五段96號 first=449.999999999991 second=149.99999999987912 over=true
+W  MISS 1792 國道一號 國道一號南向78.2公里 first=null second=null over=true
+e  MISS 1809 國道一號 國道一號南向22.7公里 first=927.7777777779208 second=300.0 over=true
+l  MISS 1857 國道三號 國道三號北向122.5公里匝道 first=627.7777777774553 second=300.0 over=true
+f  MISS 1870 國道三號 國道三號北向29.1公里 first=349.99999999983584 second=300.0 over=true
+e  MISS 1873 國道三號 國道三號南向4.7公里 first=433.33333333329847 second=300.0 over=true
+Aoverspeed check on 175 freeway cameras: false alarms 0, missed 0
+Breal cameras where the level switch shows on approach: 56 of 1908
+MAUTO: 前方800公尺測速照相，平面道路限速50，高架上限速90
+GAUTO: 測速照相300公尺，平面道路限速50，高架上限速90
+.UPPER: 前方800公尺測速照相，限速90
+(UPPER: 測速照相300公尺，限速90
+.LOWER: 前方500公尺測速照相，限速50
+LOWER: 超速，限速50
+LOWER: 超速，限速50
+(LOWER: 測速照相150公尺，限速50
+LOWER: 超速，限速50
+3cameras with a level in the address: up=28 down=10
+,straight-line distance to the gauge: 3968 m
+�view: WeatherView(hereText=null, county=南投縣, rainAhead=WeatherAhead(distM=4500.000382455338, what=大雨, station=Station(name=雨, lat=24.03372402919634, lon=120.61279147588151, county=南投縣, town=, rain1h=22.0, rain10m=6.0, weather=null, temp=null, visKm=null)), fogAhead=null, warnings=[], aheadSky=null)
+�view: WeatherView(hereText=null, county=南投縣, rainAhead=WeatherAhead(distM=6000.000000006133, what=大雨, station=Station(name=大, lat=24.05395929635518, lon=120.60000000000001, county=南投縣, town=, rain1h=22.0, rain10m=6.0, weather=null, temp=null, visKm=null)), fogAhead=null, warnings=[], aheadSky=null)
+�rain stations 1295, raining 65; sample Station(name=九份二山, lat=23.962025, lon=120.845272, county=南投縣, town=, rain1h=0.0, rain10m=0.0, weather=null, temp=null, visKm=null)
+�obs 871 sample Station(name=崇德, lat=24.166144, lon=121.657414, county=花蓮縣, town=, rain1h=null, rain10m=null, weather=多雲, temp=20.6, visKm=null); obs3 358 vis 96 sample Station(name=基隆, lat=25.133314, lon=121.740475, county=基隆市, town=, rain1h=null, rain10m=null, weather=陰有雨, temp=20.0, visKm=3.0)
+�warnings {臺中市=[陸上強風特報], 屏東縣=[陸上強風特報], 桃園市=[陸上強風特報], 澎湖縣=[陸上強風特報], 苗栗縣=[陸上強風特報], 彰化縣=[陸上強風特報], 連江縣=[陸上強風特報]}
+�forecast {彰化縣=Forecast(place=彰化縣, temp=15, weather=陰, pop=10), 桃園市=Forecast(place=桃園市, temp=14, weather=陰, pop=20)}
+�view at 大園 heading south: WeatherView(hereText=20° 陰, county=桃園市, rainAhead=null, fogAhead=null, warnings=[桃園市 陸上強風特報, 彰化縣 陸上強風特報], aheadSky=18° 陰)
+-,Vjam: JamAhead(fromM=490.2649979449501, toM=1995.076542882521, speed=30, closed=false)
+-.kevent WORK 國道二號 dir=90.0 25.036792,121.230145 國道二號 東向 4K+100 施工事件-施工維護
+-.mevent WORK 國道一號 dir=180.0 24.953842,121.197366 國道一號 南向 62K+800 施工事件-施工維護
+-.kevent WORK 國道一號 dir=0.0 25.068483,121.436936 國道一號 北向 33K+100 施工事件-施工維護
+-.{event WORK 台21 dir=null 23.8406024995291,120.899977137742 台21線雙向21K至68K國姓至魚池路段，自115年12月1
+-.{event WORK 台14 dir=null 24.0178203392595,121.130669233519 台14線雙向49K至80K埔里至仁愛路段，自115年12月1
+-.�event WORK 台14甲 dir=null 24.1079202987427,121.200965480823 台14甲線雙向0K至20K霧社至翠峰路段，自115年12月1
+-/�weather view: WeatherView(hereText=null, county=彰化縣, rainAhead=WeatherAhead(distM=15000.00000000029, what=大雨, station=Station(name=A, lat=24.6, lon=120.6, county=彰化縣, town=彰化市, rain1h=18.0, rain10m=2.0, weather=null, temp=null, visKm=null)), fogAhead=null, warnings=[彰化縣 大雨特報], aheadSky=null)
+AB*TDX backoff minutes: [1, 2, 4, 8, 15, 15]
+AE"TDX good key: 7 calls, 2 sign-ins
+AGCTDX 429: paused 120 s as told, sent nothing meanwhile, then worked
