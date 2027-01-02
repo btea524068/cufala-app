@@ -226,7 +226,8 @@ class Overlay(private val ctx: Context) {
         val wantAlpha = 1f - prefs.floatAlpha / 100f
         lp?.let { p -> if (Math.abs(p.alpha - wantAlpha) > 0.005f) { p.alpha = wantAlpha; root?.let { try { wm.updateViewLayout(it, p) } catch (e: Exception) { } } } }
         val s = DriveState
-        root?.visibility = if (s.appVisible) View.GONE else View.VISIBLE
+        val vis = if (s.appVisible) View.GONE else View.VISIBLE
+        if (root?.visibility != vis) { root?.visibility = vis; android.util.Log.i("KaicheUI", "overlay shown=${vis == View.VISIBLE}") }
         val now = SystemClock.elapsedRealtime()
         val alert = if (s.alert != null && now < s.alertUntil) s.alert else null
         val over = s.overspeed

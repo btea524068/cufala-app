@@ -1922,7 +1922,16 @@ if pos.get("box"):
     time.sleep(2)
 ta = top_activity()
 record("I5", "長按回到粗發啦！主畫面", "長按懸浮窗", P in ta and "MainActivity" in ta, ta.strip()[:90])
-record("I1b", "打開粗發啦！自己的畫面時懸浮窗收起來", "長按回到主畫面後看", not overlay_shown(), "收起來了" if not overlay_shown() else "還在")
+on_main = overlay_shown()
+open_settings("路況與天氣")
+time.sleep(1.5)
+on_set = overlay_shown()
+shot("設定頁_陪駕中_懸浮窗要收起")
+adb("shell input keyevent KEYCODE_BACK"); time.sleep(1.5)
+on_back = overlay_shown()
+record("I1b", "打開粗發啦！自己的畫面（主畫面、設定）時懸浮窗收起來", "長按回到主畫面後看，再開設定頁看，再回主畫面看",
+       not on_main and not on_set and not on_back,
+       f"主畫面：{'還在' if on_main else '收起來了'}；設定頁：{'還在' if on_set else '收起來了'}；回主畫面：{'還在' if on_back else '收起來了'}")
 # I7 size, I8 transparency, I13c music keys off, H6 / D9 floating window off while driving (applied at once)
 open_settings("提醒")
 tap("^大$", scroll=True)

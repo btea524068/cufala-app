@@ -79,7 +79,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        DriveState.appVisible = true; DriveState.changed()
+        DriveState.screenShown()
         DriveState.listen(listener)
         // the permission page shows by itself only the very first time; after that it is never in the way
         if (!prefs.bool("permShown", false)) { prefs.put("permShown", true); renderPerms() } else if (onPermPage) renderPerms() else showMain()
@@ -89,7 +89,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
-        DriveState.appVisible = false; DriveState.changed(); DriveState.unlisten(listener)
+        DriveState.screenHidden(); DriveState.unlisten(listener)
         main.removeCallbacks(previewTick)
         if (::map.isInitialized) map.onPause()
     }

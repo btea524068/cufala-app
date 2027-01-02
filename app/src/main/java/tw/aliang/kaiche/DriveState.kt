@@ -20,7 +20,15 @@ object DriveState {
     @Volatile var lon: Double? = null
     @Volatile var cams: List<tw.aliang.kaiche.core.Camera> = emptyList()   // cameras around, for the map
     @Volatile var overspeed = false
-    @Volatile var appVisible = false         // the app's own screen is showing, so the floating window steps aside
+    @Volatile var appVisible = false         // one of the app's own screens is showing, so the floating window steps aside
+    private var screens = 0                  // how many of the app's own screens are showing (main chat thread only)
+    /** Call from every screen's onResume: the floating window must never cover the app's own buttons and switches. */
+    fun screenShown() { screens++; if (!appVisible) { appVisible = true; changed() } }
+    /** Call from every screen's onPause. Wait a moment before showing the window again, so going from one screen to the next does not flash it. */
+    fun screenHidden() {
+        screens = maxOf(0, screens - 1)
+        main.postDelayed({ val v = screens > 0; if (v != appVisible) { appVisible = v; changed() } }, 500)
+    }
     @Volatile var events: List<EventLine> = emptyList()
     @Volatile var roadEmpty = ""             // what the road card says when there is nothing to list
     @Volatile var roadNote = ""              // e.g. "2 分鐘前更新"
