@@ -1,0 +1,371 @@
+--------- beginning of main
+01-02 04:41:27.573 I/KaicheUI(20597): main level none
+01-02 04:41:29.927 D/AndroidRuntime(20666): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 04:41:29.930 I/AndroidRuntime(20666): Using default boot image
+01-02 04:41:29.930 I/AndroidRuntime(20666): Leaving lock profiling enabled
+01-02 04:41:30.016 D/AndroidRuntime(20666): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 04:41:31.046 D/AndroidRuntime(20666): Shutting down VM
+01-02 04:41:44.301 I/Kaiche  (20597): place 臺南市安定區 (before the drive)
+01-02 04:41:44.308 I/Kaiche  (20597): weather ahead paths=[] rain=null fog=null
+01-02 04:41:44.404 I/KaicheUI(20597): map cams=3 zoom=15 car=dot
+01-02 04:41:47.888 D/AndroidRuntime(20752): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 04:41:47.891 I/AndroidRuntime(20752): Using default boot image
+01-02 04:41:47.891 I/AndroidRuntime(20752): Leaving lock profiling enabled
+01-02 04:41:47.976 D/AndroidRuntime(20752): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 04:41:49.000 D/AndroidRuntime(20752): Shutting down VM
+01-02 04:41:50.897 D/AndroidRuntime(20767): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 04:41:50.900 I/AndroidRuntime(20767): Using default boot image
+01-02 04:41:50.900 I/AndroidRuntime(20767): Leaving lock profiling enabled
+01-02 04:41:50.983 D/AndroidRuntime(20767): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 04:41:52.003 D/AndroidRuntime(20767): Shutting down VM
+01-02 04:41:52.885 I/KaicheUI(20597): overlay box=15,1295,408,1535 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:41:52.901 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:41:54.868 I/Kaiche  (20597): weather ahead paths=[] rain=null fog=null
+01-02 04:41:54.868 I/KaicheUI(20597): brain fix=0
+01-02 04:41:54.914 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:41:56.783 D/Kaiche  (20597): SPD 0 gps
+01-02 04:41:56.785 I/KaicheUI(20597): brain fix=1
+01-02 04:41:56.786 I/Kaiche  (20597): place 南投縣名間鄉 at 23.84717,120.70435
+01-02 04:41:56.870 I/KaicheUI(20597): brain fix=1
+01-02 04:41:56.915 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:41:57.783 D/Kaiche  (20597): SPD 0 gps
+01-02 04:41:58.783 D/Kaiche  (20597): SPD 0 gps
+01-02 04:41:58.931 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:41:59.783 D/Kaiche  (20597): SPD 0 gps
+01-02 04:42:00.783 D/Kaiche  (20597): SPD 0 gps
+01-02 04:42:00.931 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:01.783 D/Kaiche  (20597): SPD 0 gps
+01-02 04:42:02.783 D/Kaiche  (20597): SPD 7 gps
+01-02 04:42:02.798 I/KaicheUI(20597): map cams=3 zoom=15 car=arrow
+01-02 04:42:03.036 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:03.783 D/Kaiche  (20597): SPD 22 gps
+01-02 04:42:04.783 D/Kaiche  (20597): SPD 44 gps
+01-02 04:42:05.874 D/Kaiche  (20597): SPD 74 gps
+01-02 04:42:05.881 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:06.875 D/Kaiche  (20597): SPD 95 gps
+01-02 04:42:07.877 D/Kaiche  (20597): SPD 109 gps
+01-02 04:42:07.882 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:07.883 I/Kaiche  (20597): weather ahead paths=[20001] rain=小雨@2851 fog=8851
+01-02 04:42:07.883 I/Kaiche  (20597): SAY: 前方8.9公里起霧，能見度低
+01-02 04:42:07.884 I/Kaiche  (20597): BEEP
+01-02 04:42:07.884 I/Kaiche  (20597): BUZZ
+01-02 04:42:07.888 I/Kaiche  (20597): duck: music down
+01-02 04:42:07.888 I/Kaiche  (20597): TTS vol=80: 前方8.9公里起霧，能見度低
+01-02 04:42:07.889 I/KaicheUI(20597): brain fix=1
+01-02 04:42:07.925 I/KaicheUI(20597): overlay box=15,1295,408,1650 bubble=0 border=blue music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:09.784 D/Kaiche  (20597): SPD 102 gps
+01-02 04:42:10.784 D/Kaiche  (20597): SPD 90 gps
+01-02 04:42:10.797 I/KaicheUI(20597): overlay box=15,1295,408,1650 bubble=0 border=blue music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:11.784 D/Kaiche  (20597): SPD 78 gps
+01-02 04:42:12.341 I/Kaiche  (20597): duck: music back
+01-02 04:42:12.874 D/Kaiche  (20597): SPD 78 gps
+01-02 04:42:12.881 I/KaicheUI(20597): overlay box=15,1295,408,1650 bubble=0 border=blue music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:13.874 D/Kaiche  (20597): SPD 90 gps
+01-02 04:42:14.947 I/KaicheUI(20597): overlay box=15,1295,408,1650 bubble=0 border=blue music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:15.784 D/Kaiche  (20597): SPD 96 gps
+01-02 04:42:16.874 D/Kaiche  (20597): SPD 101 gps
+01-02 04:42:16.881 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:17.875 D/Kaiche  (20597): SPD 94 gps
+01-02 04:42:17.902 I/Kaiche  (20597): weather ahead paths=[20006] rain=小雨@2575 fog=8575
+01-02 04:42:17.905 I/KaicheUI(20597): brain fix=1
+01-02 04:42:18.948 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:19.785 D/Kaiche  (20597): SPD 90 gps
+01-02 04:42:20.785 D/Kaiche  (20597): SPD 85 gps
+01-02 04:42:20.948 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:21.785 D/Kaiche  (20597): SPD 79 gps
+01-02 04:42:22.785 D/Kaiche  (20597): SPD 78 gps
+01-02 04:42:23.785 D/Kaiche  (20597): SPD 78 gps
+01-02 04:42:23.797 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:24.785 D/Kaiche  (20597): SPD 84 gps
+01-02 04:42:25.785 D/Kaiche  (20597): SPD 89 gps
+01-02 04:42:25.798 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:26.786 D/Kaiche  (20597): SPD 89 gps
+01-02 04:42:27.786 D/Kaiche  (20597): SPD 89 gps
+01-02 04:42:27.910 I/Kaiche  (20597): weather ahead paths=[20003] rain=小雨@2350 fog=8350
+01-02 04:42:27.910 I/KaicheUI(20597): brain fix=1
+01-02 04:42:27.934 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:28.786 D/Kaiche  (20597): SPD 89 gps
+01-02 04:42:29.786 D/Kaiche  (20597): SPD 89 gps
+01-02 04:42:30.786 D/Kaiche  (20597): SPD 89 gps
+01-02 04:42:30.798 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:31.786 D/Kaiche  (20597): SPD 89 gps
+01-02 04:42:32.874 D/Kaiche  (20597): SPD 96 gps
+01-02 04:42:32.881 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:33.875 D/Kaiche  (20597): SPD 102 gps
+01-02 04:42:34.964 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:35.786 D/Kaiche  (20597): SPD 102 gps
+01-02 04:42:36.787 D/Kaiche  (20597): SPD 96 gps
+01-02 04:42:37.787 D/Kaiche  (20597): SPD 84 gps
+01-02 04:42:37.797 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:37.914 I/Kaiche  (20597): weather ahead paths=[20000] rain=小雨@2099 fog=8099
+01-02 04:42:37.914 I/KaicheUI(20597): brain fix=1
+01-02 04:42:38.787 D/Kaiche  (20597): SPD 78 gps
+01-02 04:42:39.787 D/Kaiche  (20597): SPD 78 gps
+01-02 04:42:39.798 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:40.787 D/Kaiche  (20597): SPD 83 gps
+01-02 04:42:41.787 D/Kaiche  (20597): SPD 89 gps
+01-02 04:42:42.788 D/Kaiche  (20597): SPD 89 gps
+01-02 04:42:42.797 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:43.874 D/Kaiche  (20597): SPD 96 gps
+01-02 04:42:44.964 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:45.788 D/Kaiche  (20597): SPD 96 gps
+01-02 04:42:46.788 D/Kaiche  (20597): SPD 96 gps
+01-02 04:42:46.965 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:47.788 D/Kaiche  (20597): SPD 89 gps
+01-02 04:42:47.919 I/Kaiche  (20597): weather ahead paths=[20008] rain=小雨@1850 fog=7850
+01-02 04:42:47.919 I/KaicheUI(20597): brain fix=1
+01-02 04:42:48.788 D/Kaiche  (20597): SPD 84 gps
+01-02 04:42:48.965 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:49.875 D/Kaiche  (20597): SPD 90 gps
+01-02 04:42:50.875 D/Kaiche  (20597): SPD 97 gps
+01-02 04:42:50.981 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:52.789 D/Kaiche  (20597): SPD 103 gps
+01-02 04:42:52.798 I/KaicheUI(20597): map cams=2 zoom=15 car=arrow
+01-02 04:42:52.981 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:53.874 D/Kaiche  (20597): SPD 101 gps
+01-02 04:42:54.873 I/Kaiche  (20597): weather ahead paths=[20003] rain=小雨@1675 fog=7675
+01-02 04:42:54.873 I/KaicheUI(20597): brain fix=1
+01-02 04:42:54.904 D/Kaiche  (20597): SPD 95 gps
+01-02 04:42:56.789 D/Kaiche  (20597): SPD 90 gps
+01-02 04:42:56.797 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:57.088 I/Kaiche  (20597): place 北向・南投縣名間鄉 at 23.85923,120.70202
+01-02 04:42:57.789 D/Kaiche  (20597): SPD 84 gps
+01-02 04:42:57.923 I/Kaiche  (20597): weather ahead paths=[20005] rain=小雨@1600 fog=7600
+01-02 04:42:57.923 I/KaicheUI(20597): brain fix=1
+01-02 04:42:58.789 D/Kaiche  (20597): SPD 79 gps
+01-02 04:42:58.798 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:42:59.874 D/Kaiche  (20597): SPD 84 gps
+01-02 04:43:00.875 D/Kaiche  (20597): SPD 90 gps
+01-02 04:43:00.880 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:02.790 D/Kaiche  (20597): SPD 90 gps
+01-02 04:43:02.997 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:03.790 D/Kaiche  (20597): SPD 78 gps
+01-02 04:43:04.998 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:05.790 D/Kaiche  (20597): SPD 46 gps
+01-02 04:43:07.790 D/Kaiche  (20597): SPD 22 gps
+01-02 04:43:07.797 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:07.928 I/Kaiche  (20597): weather ahead paths=[20002] rain=小雨@1500 fog=7500
+01-02 04:43:07.928 I/KaicheUI(20597): brain fix=1
+01-02 04:43:08.058 D/AndroidRuntime(21046): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 04:43:08.061 I/AndroidRuntime(21046): Using default boot image
+01-02 04:43:08.061 I/AndroidRuntime(21046): Leaving lock profiling enabled
+01-02 04:43:08.145 D/AndroidRuntime(21046): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 04:43:08.792 D/Kaiche  (20597): SPD 5 gps
+01-02 04:43:09.791 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:09.798 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:10.791 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:10.901 D/AndroidRuntime(21046): Shutting down VM
+01-02 04:43:11.791 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:11.812 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:12.838 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:14.793 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:14.797 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:15.840 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:17.063 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:17.797 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:17.932 I/KaicheUI(20597): brain fix=1
+01-02 04:43:19.075 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:19.225 D/AndroidRuntime(21107): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 04:43:19.228 I/AndroidRuntime(21107): Using default boot image
+01-02 04:43:19.228 I/AndroidRuntime(21107): Leaving lock profiling enabled
+01-02 04:43:19.312 D/AndroidRuntime(21107): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 04:43:19.794 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:20.903 D/AndroidRuntime(21107): Shutting down VM
+01-02 04:43:21.796 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:21.808 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:22.859 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:23.037 D/AndroidRuntime(21131): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 04:43:23.040 I/AndroidRuntime(21131): Using default boot image
+01-02 04:43:23.040 I/AndroidRuntime(21131): Leaving lock profiling enabled
+01-02 04:43:23.152 D/AndroidRuntime(21131): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 04:43:24.178 D/AndroidRuntime(21131): Shutting down VM
+01-02 04:43:24.795 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:24.798 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:25.797 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:26.281 D/AndroidRuntime(21155): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 04:43:26.284 I/AndroidRuntime(21155): Using default boot image
+01-02 04:43:26.284 I/AndroidRuntime(21155): Leaving lock profiling enabled
+01-02 04:43:26.368 D/AndroidRuntime(21155): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 04:43:26.795 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:26.814 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:27.795 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:27.936 I/KaicheUI(20597): brain fix=1
+01-02 04:43:29.010 D/AndroidRuntime(21155): Shutting down VM
+01-02 04:43:29.067 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:29.795 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:30.859 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:31.188 D/AndroidRuntime(21183): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 04:43:31.191 I/AndroidRuntime(21183): Using default boot image
+01-02 04:43:31.191 I/AndroidRuntime(21183): Leaving lock profiling enabled
+01-02 04:43:31.277 D/AndroidRuntime(21183): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 04:43:32.304 D/AndroidRuntime(21183): Shutting down VM
+01-02 04:43:32.796 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:32.814 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:33.796 D/Kaiche  (20597): SPD 0 gps
+01-02 04:43:34.796 D/Kaiche  (20597): SPD 5 gps
+01-02 04:43:34.815 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:35.796 D/Kaiche  (20597): SPD 17 gps
+01-02 04:43:36.796 D/Kaiche  (20597): SPD 40 gps
+01-02 04:43:37.081 I/KaicheUI(20597): overlay box=15,1295,408,1595 bubble=0 border=none music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:37.796 D/Kaiche  (20597): SPD 64 gps
+01-02 04:43:37.797 I/Kaiche  (20597): CAMALERT CameraFirst cam=23.869972,120.705086 limit=110 dist=1013 said=1000 car=23.861231666666665,120.70234 speed=64
+01-02 04:43:37.797 I/Kaiche  (20597): SAY: 前方1公里測速照相，限速110
+01-02 04:43:37.797 I/Kaiche  (20597): BEEP
+01-02 04:43:37.797 I/Kaiche  (20597): BUZZ
+01-02 04:43:37.800 I/Kaiche  (20597): duck: music down
+01-02 04:43:37.800 I/Kaiche  (20597): TTS vol=80: 前方1公里測速照相，限速110
+01-02 04:43:37.814 I/KaicheUI(20597): overlay box=15,1295,408,1689 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:37.940 I/Kaiche  (20597): weather ahead paths=[20023] rain=小雨@1401 fog=7401
+01-02 04:43:37.940 I/KaicheUI(20597): brain fix=1
+01-02 04:43:38.797 D/Kaiche  (20597): SPD 82 gps
+01-02 04:43:39.796 D/Kaiche  (20597): SPD 89 gps
+01-02 04:43:41.081 I/KaicheUI(20597): overlay box=15,1295,408,1689 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:41.467 D/Kaiche  (20597): SPD 91 gps
+01-02 04:43:42.465 D/Kaiche  (20597): SPD 93 gps
+01-02 04:43:42.890 I/Kaiche  (20597): duck: music back
+01-02 04:43:43.081 I/KaicheUI(20597): overlay box=15,1295,408,1689 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:43.796 D/Kaiche  (20597): SPD 93 gps
+01-02 04:43:44.797 D/Kaiche  (20597): SPD 91 gps
+01-02 04:43:45.797 D/Kaiche  (20597): SPD 87 gps
+01-02 04:43:45.814 I/KaicheUI(20597): overlay box=15,1295,408,1689 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:46.797 D/Kaiche  (20597): SPD 85 gps
+01-02 04:43:46.797 D/Kaiche  (20597): CAMDBG cam 1888 along=785 cross=51 chord=13 k=0.000 path=1311 pathOff=0 found=true
+01-02 04:43:46.797 D/Kaiche  (20597): CAMDBG cam 1888 along=785 cross=51 chord=13 k=0.000 path=5010 pathOff=0 found=true
+01-02 04:43:46.798 D/Kaiche  (20597): CAMDBG cam 1888 along=785 cross=51 chord=13 k=0.000 path=1311 pathOff=0 found=true
+01-02 04:43:47.797 D/Kaiche  (20597): SPD 85 gps
+01-02 04:43:47.798 D/Kaiche  (20597): CAMDBG cam 1888 along=760 cross=46 chord=13 k=0.000 path=1342 pathOff=0 found=true
+01-02 04:43:47.798 D/Kaiche  (20597): CAMDBG cam 1888 along=760 cross=46 chord=13 k=0.000 path=5006 pathOff=0 found=true
+01-02 04:43:47.798 D/Kaiche  (20597): CAMDBG cam 1888 along=760 cross=46 chord=13 k=0.000 path=1342 pathOff=0 found=true
+01-02 04:43:47.815 I/KaicheUI(20597): overlay box=15,1295,408,1689 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:47.945 I/Kaiche  (20597): weather ahead paths=[20012] rain=大雨@4150 fog=7150
+01-02 04:43:47.945 I/Kaiche  (20597): SAY: 前方4.2公里開始下大雨，注意車距
+01-02 04:43:47.945 I/Kaiche  (20597): BEEP
+01-02 04:43:47.945 I/Kaiche  (20597): BUZZ
+01-02 04:43:47.948 I/Kaiche  (20597): duck: music down
+01-02 04:43:47.948 I/Kaiche  (20597): TTS vol=80: 前方4.2公里開始下大雨，注意車距
+01-02 04:43:47.948 I/KaicheUI(20597): brain fix=1
+01-02 04:43:47.964 I/KaicheUI(20597): overlay box=15,1295,408,1744 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:49.465 D/Kaiche  (20597): SPD 89 gps
+01-02 04:43:49.465 D/Kaiche  (20597): CAMDBG cam 1888 along=710 cross=38 chord=14 k=0.000 path=1336 pathOff=0 found=true
+01-02 04:43:49.466 D/Kaiche  (20597): CAMDBG cam 1888 along=710 cross=38 chord=14 k=0.000 path=5013 pathOff=0 found=true
+01-02 04:43:49.466 D/Kaiche  (20597): CAMDBG cam 1888 along=710 cross=38 chord=14 k=0.000 path=1336 pathOff=0 found=true
+01-02 04:43:50.797 D/Kaiche  (20597): SPD 91 gps
+01-02 04:43:50.798 D/Kaiche  (20597): CAMDBG cam 1888 along=686 cross=34 chord=14 k=0.000 path=1311 pathOff=0 found=true
+01-02 04:43:50.798 D/Kaiche  (20597): CAMDBG cam 1888 along=686 cross=34 chord=14 k=0.000 path=5040 pathOff=0 found=true
+01-02 04:43:50.798 D/Kaiche  (20597): CAMDBG cam 1888 along=686 cross=34 chord=14 k=0.000 path=1311 pathOff=0 found=true
+01-02 04:43:50.814 I/KaicheUI(20597): overlay box=15,1295,408,1744 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:51.798 D/Kaiche  (20597): SPD 91 gps
+01-02 04:43:51.798 D/Kaiche  (20597): CAMDBG cam 1888 along=661 cross=30 chord=14 k=0.000 path=1357 pathOff=0 found=true
+01-02 04:43:51.798 D/Kaiche  (20597): CAMDBG cam 1888 along=661 cross=30 chord=14 k=0.000 path=5015 pathOff=0 found=true
+01-02 04:43:51.798 D/Kaiche  (20597): CAMDBG cam 1888 along=661 cross=30 chord=14 k=0.000 path=1357 pathOff=0 found=true
+01-02 04:43:52.798 D/Kaiche  (20597): SPD 89 gps
+01-02 04:43:52.798 D/Kaiche  (20597): CAMDBG cam 1888 along=636 cross=26 chord=15 k=0.000 path=1332 pathOff=0 found=true
+01-02 04:43:52.798 D/Kaiche  (20597): CAMDBG cam 1888 along=636 cross=26 chord=15 k=0.000 path=5073 pathOff=0 found=true
+01-02 04:43:52.798 D/Kaiche  (20597): CAMDBG cam 1888 along=636 cross=26 chord=15 k=0.000 path=1332 pathOff=0 found=true
+01-02 04:43:52.815 I/KaicheUI(20597): map cams=3 zoom=15 car=arrow
+01-02 04:43:52.815 I/KaicheUI(20597): overlay box=15,1295,408,1744 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:53.268 I/Kaiche  (20597): duck: music back
+01-02 04:43:53.798 D/Kaiche  (20597): SPD 87 gps
+01-02 04:43:53.798 D/Kaiche  (20597): CAMDBG cam 1888 along=611 cross=23 chord=15 k=0.000 path=1307 pathOff=0 found=true
+01-02 04:43:53.798 D/Kaiche  (20597): CAMDBG cam 1888 along=611 cross=23 chord=15 k=0.000 path=5048 pathOff=0 found=true
+01-02 04:43:53.798 D/Kaiche  (20597): CAMDBG cam 1888 along=611 cross=23 chord=15 k=0.000 path=1307 pathOff=0 found=true
+01-02 04:43:54.878 I/Kaiche  (20597): weather ahead paths=[20033] rain=大雨@4000 fog=7000
+01-02 04:43:54.878 I/KaicheUI(20597): brain fix=1
+01-02 04:43:54.901 I/KaicheUI(20597): overlay box=15,1295,408,1744 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:55.464 D/Kaiche  (20597): SPD 89 gps
+01-02 04:43:55.464 D/Kaiche  (20597): CAMDBG cam 1888 along=561 cross=18 chord=15 k=0.000 path=1350 pathOff=0 found=true
+01-02 04:43:55.464 D/Kaiche  (20597): CAMDBG cam 1888 along=561 cross=18 chord=15 k=0.000 path=5051 pathOff=0 found=true
+01-02 04:43:55.464 D/Kaiche  (20597): CAMDBG cam 1888 along=561 cross=18 chord=15 k=0.000 path=1350 pathOff=0 found=true
+01-02 04:43:56.464 D/Kaiche  (20597): SPD 91 gps
+01-02 04:43:56.465 D/Kaiche  (20597): CAMDBG cam 1888 along=537 cross=10 chord=16 k=0.000 path=1325 pathOff=0 found=true
+01-02 04:43:56.465 D/Kaiche  (20597): CAMDBG cam 1888 along=537 cross=10 chord=16 k=0.000 path=5026 pathOff=0 found=true
+01-02 04:43:56.465 D/Kaiche  (20597): CAMDBG cam 1888 along=537 cross=10 chord=16 k=0.000 path=1325 pathOff=0 found=true
+01-02 04:43:56.481 I/KaicheUI(20597): overlay box=15,1295,408,1689 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:57.465 D/Kaiche  (20597): SPD 95 gps
+01-02 04:43:57.465 D/Kaiche  (20597): CAMDBG cam 1888 along=512 cross=9 chord=16 k=0.000 path=1300 pathOff=0 found=true
+01-02 04:43:57.465 D/Kaiche  (20597): CAMDBG cam 1888 along=512 cross=9 chord=16 k=0.000 path=5001 pathOff=0 found=true
+01-02 04:43:57.465 D/Kaiche  (20597): CAMDBG cam 1888 along=512 cross=9 chord=16 k=0.000 path=1300 pathOff=0 found=true
+01-02 04:43:57.699 I/Kaiche  (20597): place 北向・南投縣名間鄉 at 23.86558,120.70357
+01-02 04:43:57.953 I/Kaiche  (20597): weather ahead paths=[20006] rain=大雨@3900 fog=6900
+01-02 04:43:57.953 I/KaicheUI(20597): brain fix=1
+01-02 04:43:58.798 D/Kaiche  (20597): SPD 93 gps
+01-02 04:43:58.798 D/Kaiche  (20597): CAMDBG cam 1888 along=487 cross=6 chord=16 k=0.000 path=1396 pathOff=0 found=true
+01-02 04:43:58.799 D/Kaiche  (20597): CAMDBG cam 1888 along=487 cross=6 chord=16 k=0.000 path=5001 pathOff=0 found=true
+01-02 04:43:58.799 D/Kaiche  (20597): CAMDBG cam 1888 along=487 cross=6 chord=16 k=0.000 path=1396 pathOff=0 found=true
+01-02 04:43:58.814 I/KaicheUI(20597): overlay box=15,1295,408,1689 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:43:59.798 D/Kaiche  (20597): SPD 89 gps
+01-02 04:43:59.798 D/Kaiche  (20597): CAMDBG cam 1888 along=462 cross=5 chord=16 k=0.000 path=1371 pathOff=0 found=true
+01-02 04:43:59.799 D/Kaiche  (20597): CAMDBG cam 1888 along=462 cross=5 chord=16 k=0.000 path=5006 pathOff=0 found=true
+01-02 04:43:59.799 D/Kaiche  (20597): CAMDBG cam 1888 along=462 cross=5 chord=16 k=0.000 path=1371 pathOff=0 found=true
+01-02 04:44:00.798 D/Kaiche  (20597): SPD 85 gps
+01-02 04:44:00.798 D/Kaiche  (20597): CAMDBG cam 1888 along=437 cross=4 chord=16 k=0.000 path=1346 pathOff=0 found=true
+01-02 04:44:00.798 D/Kaiche  (20597): CAMDBG cam 1888 along=437 cross=4 chord=16 k=0.000 path=5058 pathOff=0 found=true
+01-02 04:44:00.798 D/Kaiche  (20597): CAMDBG cam 1888 along=437 cross=4 chord=16 k=0.000 path=1346 pathOff=0 found=true
+01-02 04:44:01.098 I/KaicheUI(20597): overlay box=15,1295,408,1689 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:44:01.798 D/Kaiche  (20597): SPD 82 gps
+01-02 04:44:01.798 D/Kaiche  (20597): CAMDBG cam 1888 along=412 cross=1 chord=17 k=0.000 path=1321 pathOff=0 found=true
+01-02 04:44:01.799 D/Kaiche  (20597): CAMDBG cam 1888 along=412 cross=1 chord=17 k=0.000 path=5033 pathOff=0 found=true
+01-02 04:44:01.799 D/Kaiche  (20597): CAMDBG cam 1888 along=412 cross=1 chord=17 k=0.000 path=1321 pathOff=0 found=true
+01-02 04:44:02.798 D/Kaiche  (20597): SPD 85 gps
+01-02 04:44:02.799 D/Kaiche  (20597): CAMDBG cam 1888 along=387 cross=1 chord=17 k=0.000 path=1300 pathOff=0 found=true
+01-02 04:44:02.799 D/Kaiche  (20597): CAMDBG cam 1888 along=387 cross=1 chord=17 k=0.000 path=5008 pathOff=0 found=true
+01-02 04:44:02.799 D/Kaiche  (20597): CAMDBG cam 1888 along=387 cross=1 chord=17 k=0.000 path=1300 pathOff=0 found=true
+01-02 04:44:03.098 I/KaicheUI(20597): overlay box=15,1295,408,1689 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:44:03.798 D/Kaiche  (20597): SPD 87 gps
+01-02 04:44:03.799 D/Kaiche  (20597): CAMDBG cam 1888 along=362 cross=1 chord=17 k=0.007 path=1339 pathOff=0 found=true
+01-02 04:44:03.799 D/Kaiche  (20597): CAMDBG cam 1888 along=362 cross=1 chord=17 k=0.007 path=5024 pathOff=0 found=true
+01-02 04:44:03.799 D/Kaiche  (20597): CAMDBG cam 1888 along=362 cross=1 chord=17 k=0.007 path=1339 pathOff=0 found=true
+01-02 04:44:04.798 D/Kaiche  (20597): SPD 89 gps
+01-02 04:44:04.799 D/Kaiche  (20597): CAMDBG cam 1888 along=336 cross=0 chord=17 k=0.000 path=1314 pathOff=0 found=true
+01-02 04:44:04.799 D/Kaiche  (20597): CAMDBG cam 1888 along=336 cross=0 chord=17 k=0.000 path=5057 pathOff=0 found=true
+01-02 04:44:04.799 D/Kaiche  (20597): CAMDBG cam 1888 along=336 cross=0 chord=17 k=0.000 path=1314 pathOff=0 found=true
+01-02 04:44:05.798 D/Kaiche  (20597): SPD 89 gps
+01-02 04:44:05.799 D/Kaiche  (20597): CAMDBG cam 1888 along=312 cross=1 chord=17 k=0.000 path=1309 pathOff=0 found=true
+01-02 04:44:05.799 D/Kaiche  (20597): CAMDBG cam 1888 along=312 cross=1 chord=17 k=0.000 path=5032 pathOff=0 found=true
+01-02 04:44:05.799 D/Kaiche  (20597): CAMDBG cam 1888 along=312 cross=1 chord=17 k=0.000 path=1309 pathOff=0 found=true
+01-02 04:44:05.799 I/Kaiche  (20597): CAMALERT CameraSecond cam=23.869972,120.705086 limit=110 dist=312 said=300 car=23.867296666666668,120.70415666666666 speed=89
+01-02 04:44:05.799 I/Kaiche  (20597): SAY: 測速照相300公尺，限速110
+01-02 04:44:05.799 I/Kaiche  (20597): BEEP
+01-02 04:44:05.799 I/Kaiche  (20597): BUZZ
+01-02 04:44:05.801 I/Kaiche  (20597): duck: music down
+01-02 04:44:05.801 I/Kaiche  (20597): TTS vol=80: 測速照相300公尺，限速110
+01-02 04:44:05.814 I/KaicheUI(20597): overlay box=15,1295,408,1689 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:44:07.464 D/Kaiche  (20597): SPD 91 gps
+01-02 04:44:07.464 D/Kaiche  (20597): CAMDBG cam 1888 along=262 cross=0 chord=17 k=0.000 path=1330 pathOff=0 found=true
+01-02 04:44:07.464 D/Kaiche  (20597): CAMDBG cam 1888 along=262 cross=0 chord=17 k=0.000 path=5035 pathOff=0 found=true
+01-02 04:44:07.464 D/Kaiche  (20597): CAMDBG cam 1888 along=262 cross=0 chord=17 k=0.000 path=1330 pathOff=0 found=true
+01-02 04:44:07.957 I/Kaiche  (20597): weather ahead paths=[20007] rain=大雨@3650 fog=6650
+01-02 04:44:07.957 I/KaicheUI(20597): brain fix=1
+01-02 04:44:07.981 I/KaicheUI(20597): overlay box=15,1295,408,1689 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:44:08.799 D/Kaiche  (20597): SPD 91 gps
+01-02 04:44:08.799 D/Kaiche  (20597): CAMDBG cam 1888 along=237 cross=0 chord=17 k=0.000 path=1305 pathOff=0 found=true
+01-02 04:44:08.799 D/Kaiche  (20597): CAMDBG cam 1888 along=237 cross=0 chord=17 k=0.000 path=5010 pathOff=0 found=true
+01-02 04:44:08.799 D/Kaiche  (20597): CAMDBG cam 1888 along=237 cross=0 chord=17 k=0.000 path=1305 pathOff=0 found=true
+01-02 04:44:09.799 D/Kaiche  (20597): SPD 91 gps
+01-02 04:44:09.799 D/Kaiche  (20597): CAMDBG cam 1888 along=212 cross=0 chord=17 k=0.000 path=1383 pathOff=0 found=true
+01-02 04:44:09.799 D/Kaiche  (20597): CAMDBG cam 1888 along=212 cross=0 chord=17 k=0.000 path=5058 pathOff=0 found=true
+01-02 04:44:09.799 D/Kaiche  (20597): CAMDBG cam 1888 along=212 cross=0 chord=17 k=0.000 path=1383 pathOff=0 found=true
+01-02 04:44:10.797 I/Kaiche  (20597): duck: music back
+01-02 04:44:10.800 D/Kaiche  (20597): SPD 89 gps
+01-02 04:44:10.800 D/Kaiche  (20597): CAMDBG cam 1888 along=187 cross=0 chord=17 k=0.000 path=1358 pathOff=0 found=true
+01-02 04:44:10.800 D/Kaiche  (20597): CAMDBG cam 1888 along=187 cross=0 chord=17 k=0.000 path=5033 pathOff=0 found=true
+01-02 04:44:10.800 D/Kaiche  (20597): CAMDBG cam 1888 along=187 cross=0 chord=17 k=0.000 path=1358 pathOff=0 found=true
+01-02 04:44:10.814 I/KaicheUI(20597): overlay box=15,1295,408,1689 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:44:12.464 D/Kaiche  (20597): SPD 89 gps
+01-02 04:44:12.464 D/Kaiche  (20597): CAMDBG cam 1888 along=137 cross=1 chord=17 k=0.000 path=1308 pathOff=0 found=true
+01-02 04:44:12.465 D/Kaiche  (20597): CAMDBG cam 1888 along=137 cross=1 chord=17 k=0.000 path=5001 pathOff=0 found=true
+01-02 04:44:12.465 D/Kaiche  (20597): CAMDBG cam 1888 along=137 cross=1 chord=17 k=0.000 path=1308 pathOff=0 found=true
+01-02 04:44:13.097 I/KaicheUI(20597): overlay box=15,1295,408,1689 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:44:13.465 D/Kaiche  (20597): SPD 91 gps
+01-02 04:44:13.465 D/Kaiche  (20597): CAMDBG cam 1888 along=112 cross=2 chord=17 k=0.000 path=1306 pathOff=0 found=true
+01-02 04:44:13.465 D/Kaiche  (20597): CAMDBG cam 1888 along=112 cross=2 chord=17 k=0.000 path=5027 pathOff=0 found=true
+01-02 04:44:13.465 D/Kaiche  (20597): CAMDBG cam 1888 along=112 cross=2 chord=17 k=0.000 path=1306 pathOff=0 found=true
+01-02 04:44:14.800 D/Kaiche  (20597): SPD 85 gps
+01-02 04:44:14.800 D/Kaiche  (20597): CAMDBG cam 1888 along=112 cross=2 chord=17 k=0.000 path=1306 pathOff=0 found=true
+01-02 04:44:14.800 D/Kaiche  (20597): CAMDBG cam 1888 along=112 cross=2 chord=17 k=0.000 path=5027 pathOff=0 found=true
+01-02 04:44:14.800 D/Kaiche  (20597): CAMDBG cam 1888 along=112 cross=2 chord=17 k=0.000 path=1306 pathOff=0 found=true
+01-02 04:44:15.098 I/KaicheUI(20597): overlay box=15,1295,408,1689 bubble=0 border=orange music=0 alpha=90 size=1 wrapped=0
+01-02 04:44:16.800 D/Kaiche  (20597): SPD 70 gps
+01-02 04:44:16.800 D/Kaiche  (20597): CAMDBG cam 1888 along=112 cross=2 chord=17 k=0.000 path=1306 pathOff=0 found=true
+01-02 04:44:16.800 D/Kaiche  (20597): CAMDBG cam 1888 along=112 cross=2 chord=17 k=0.000 path=5027 pathOff=0 found=true
+01-02 04:44:16.800 D/Kaiche  (20597): CAMDBG cam 1888 along=112 cross=2 chord=17 k=0.000 path=1306 pathOff=0 found=true
