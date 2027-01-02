@@ -1,0 +1,77 @@
+emulator System UI ready
+bar lines: ['InsetsSource id=44480000 type=statusBars frame=[0,0][1080,125] visible=true flags= sideHint=TOP boundingRects=null', 'InsetsSource id=7bc80001 type=navigationBars frame=[0,2277][1080,2340] visible=true flags=SUPPRESS_SCRIM|ANIMATE_RESIZING sideHint=BOTTOM boundingRects=null', 'InsetsSourceControl: {44480000 mType=statusBars initiallyVisible mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=125, right=0, bottom=0}}', 'InsetsSourceControl: {7bc80001 mType=navigationBars initiallyVisible mSurfacePosition=Point(0, 2277) mInsetsHint=Insets{left=0, top=0, right=0, bottom=63}}', 'mSource=InsetsSource id=7bc80001 type=navigationBars frame=[0,2277][1080,2340] visible=true flags=SUPPRESS_SCRIM|ANIMATE_RESIZING sideHint=BOTTOM boundingRects=', 'mControl=InsetsSourceControl mId=7bc80001 mType=navigationBars mLeash=Surface(name=Surface(name=f42b177 Taskbar)/@0xe0f1567 - animation-leash of insets_animatio']
+screen 1080x2340 status bar 125px nav bar 63px
+real data captured at 2027-01-02T01:28:27Z TDX sign-in with the key from the repo secrets: ok
+TDX v1/Traffic/RoadEvent/LiveEvent/Freeway -> 200 21486
+TDX v1/Traffic/RoadEvent/LiveEvent/Highway -> 200 43037
+TDX v2/Road/Traffic/Live/Freeway -> 200 218832
+TDX v2/Road/Traffic/Live/Highway -> 200 2307296
+TDX v2/Road/Traffic/SectionShape/Freeway -> 200 1228120
+TDX v2/Road/Traffic/SectionShape/Highway -> 200 5800845
+CWA O-A0002-001 -> 200 702362
+CWA O-A0001-001 -> 200 405579
+CWA O-A0003-001 -> 200 179628
+CWA W-C0033-001 -> 200 3547
+CWA F-D0047-089 -> 200 292647
+
+PASS A1 APK 能直接安裝 :: 安裝結果：Performing Streamed Install
+Success；版本 1.2；Android 16；螢幕 1080x2340，狀態列 125px、下方按鍵 63px
+PASS A2 桌面名稱「粗發啦！」、圖示是「粗發」LOGO :: 名稱「粗發啦！」；自適應圖示（前景、背景、深色主題單色）=True；解析度 160,240,320,480,640 加向量版
+PASS A3 第一次打開出現「權限設定」頁，可以「先跳過，直接用」 :: 有「先跳過，直接用」
+PASS C15a 權限頁不被狀態列、下方按鍵擋住 :: 都在可見範圍內
+PASS B1 位置：按「去開啟」跳出系統詢問，允許後打勾 :: 系統視窗=True，按了「While using the app」，回來打勾=True
+PASS B2 顯示在其他應用程式上層：按「去開啟」跳到系統設定頁，開好回來打勾 :: 跳到系統設定=True，提示「在清單裡點粗發啦！」=True，開好=True
+PASS B3 通知：按「去開啟」跳出詢問，允許後打勾 :: 系統視窗按了「Allow」，通知權限=True
+PASS B4 通知存取權：按「去開啟」跳到通知存取設定 :: 跳到設定=True，開好=True
+PASS B5 電池用量不限制：按「去開啟」跳出系統詢問 :: 按了「Allow」，不限制=True
+PASS B6 「應用程式資訊」跳到這個 App 的系統資訊頁 :: topResumedActivity=ActivityRecord{76498981 u0 com.android.settings/.spa.SpaActivity t8}
+PASS B12a 全部開好後，權限頁每一項打勾、按鈕變「完成」 :: 每一項都是「✓ 已開啟」，最下面是「完成」
+PASS B12 全部開好後，主畫面的權限提示消失 :: 沒有權限提示
+PASS A4 第二次打開不再自動跳權限頁 :: 直接到主畫面
+PART B7-B11
+PASS B7 主畫面上方列出沒開的權限和影響，每項旁邊「去開啟」可以按 :: 有 5 項權限沒開，其他功能照常；・沒開位置：不能報測速、前方路況和前方天氣／・沒開：開導航王時看不到懸浮小視窗，提醒只用聲音／・沒開：通知列看不到「陪駕中」和「結束陪駕」／・沒開：音樂照樣能播放、切歌，只是看不到歌名／・沒開：長時間開車時，手機省電可能把 App 停掉
+PASS B7b 主畫面的「去開啟」真的跳到手機的那個設定頁 :: topResumedActivity=ActivityRecord{105199914 u0 com.android.settings/.spa.SpaActivity t10}
+PASS B8 缺位置：不能報測速、前方路況、前方天氣，其他照常 :: 測速卡：要開位置權限才能報測速；家的天氣格：家・大園區；音樂鍵在
+PASS D6 沒位置權限按「開始陪駕」會說明原因 :: 跳出「要用位置才能陪駕」
+PASS D6b 按「先不要」不會偷跑 :: 沒有在跑
+PASS B9 缺懸浮視窗權限：不顯示懸浮小視窗，陪駕照常 :: 陪駕=True，懸浮窗=False
+PASS B10 缺通知權限：通知列沒有「陪駕中」，陪駕照常 :: 陪駕=True，通知列有陪駕中=False
+PART C/L/keys
+PASS C1 標題「粗發啦！」、GPS 狀態、「設定」按鈕 :: 粗發啦！／沒在陪駕／設定／0
+PASS C14 還沒開始陪駕時就先顯示地圖、天氣、路況，每一塊都在 :: 地圖、測速、路況、天氣（現在這裡、前方、家）、目的地、音樂、開始鈕都有
+PASS C15 主畫面不被狀態列和下方按鍵擋住，能捲到底 :: 都在可見範圍內
+PASS C6 地圖：國土測繪中心底圖、測速點、自己的位置、＋／－縮放 :: 地圖 52679 種顏色；縮放 15→16→14；地圖上測速點 7 個；右上「最後的位置」
+PASS L1 設定有三個分頁：提醒、路況與天氣、資料金鑰，都不被狀態列和按鍵擋住 :: 三頁都正常
+PASS A6 設定頁最下面顯示版本號 :: 版本 1.2
+PASS F16 「用內建的」：這版沒有內建金鑰時提示要填自己的 :: 這版還沒有內建金鑰，請填你自己的
+PASS F15 沒填 TDX 金鑰時完全不連 TDX，寫清楚去哪裡填 :: 這段時間 TDX 呼叫 0 次；路況卡：要在設定 → 資料金鑰填 TDX 金鑰才有路況
+PASS F12a TDX 金鑰只填一格：說兩格都要填 :: Client Id 和 Client Secret 兩格都要填
+PASS F12b TDX 金鑰填錯：貼上 1.5 秒後自己檢查，說「✗ Client Id 或 Client Secret 不對」 :: ✗ Client Id 或 Client Secret 不對，請到 TDX 會員中心整串重新複製貼上
+PASS F12c TDX 金鑰正確：顯示「✓ 連得上」並馬上抓路況 :: ✓ 連得上，金鑰正確。路況正在更新
+PASS F12d 金鑰對了以後路況真的抓下來（事件、路段形狀、即時車速） :: 登入 1 次，抓資料 5 次：v1/Traffic/RoadEvent/LiveEvent/Freeway、v1/Traffic/RoadEvent/LiveEvent/Highway、v2/Road/Traffic/SectionShape/Freeway、v2/Road/Traffic/SectionShape/Highway
+PASS F14 一次只查一個、間隔 1.5 秒以上、登入憑證重用 :: 共 8 次呼叫，最短間隔 2.0 秒，登入 1 次
+PASS F13 TDX 說查詢太頻繁時，照它說的時間暫停，寫幾點再試，不會一直重試 :: 畫面：✗ TDX 說查詢太頻繁，01:45 會自動再試；暫停期間又送出 0 次呼叫；第二次按：✗ TDX 說查詢太頻繁，01:45 會自動再試
+PASS G8a 氣象署授權碼填錯：自己檢查並說不對 :: ✗ 金鑰不對或沒權限（401）
+PASS G8b 氣象署授權碼正確：「✓ 連得上」 :: ✓ 連得上，授權碼正確。天氣正在更新
+PASS G8c 直接連中央氣象署真的伺服器也成功 :: ✓ 連得上，授權碼正確。天氣正在更新
+PASS G9 沒填授權碼時寫清楚去哪裡填 :: 要在設定 → 資料金鑰填氣象署授權碼
+PASS A5 設定 → 資料金鑰 →「權限設定」可以再打開權限頁 :: 回到權限頁
+PASS L3 「金鑰怎麼申請？看步驟」說明視窗 :: 金鑰申請步驟 天氣：中央氣象署授權碼（約 5 分鐘，免費）
+1. 到中央氣象署「氣象資料開放平臺」，按「登入」（沒有帳號先註冊會員，收驗證信）。
+2. 登入後到「API授權碼」頁，按「取得授權碼」（有的畫面寫「獲取API授權碼」）。
+3. 
+PASS E15a 測速資料「立即更新」從警政署開放資料下載 :: 更新前：資料日期 2027/01/02・全台共 1942 支；結果：更新好了，全台共 1942 支
+PASS E15b 沒網路時更新失敗會說明，保留舊的測速資料 :: 結果：更新失敗：沒有網路或連線逾時；資料還在：資料日期 2027/01/02・全台共 1942 支
+PASS E15c 每週用 Wi-Fi 自動更新（預設開，可關） :: 開關=True
+PART L/K
+PASS L2 數字欄位超出範圍會自動拉回合理值 :: 國道第一次距離存成 3000（上限 3000），超速容許 0
+PASS L4 改的設定都保留（關掉 App 再開也在） :: 重開後開關=False
+PASS L5 縣道・市區道路那格是灰的，寫明這版先不報 :: 可按=False
+PASS L4b 「完成」回到主畫面 :: True
+PASS K1 設定「選擇裝置」：列出配對過的藍牙，可以選 :: 車上藍牙：車上藍牙 CAR-TEST
+PASS K5 不是選的藍牙（例如耳機）不會開始 :: 沒開始
+PASS K2 連上選好的車上藍牙就自動開始陪駕 :: 陪駕開始了
+PASS K3 藍牙斷了自動停止 :: 停了
+PASS K3b 關掉「藍牙斷了就停止」時，斷線也繼續陪駕 :: 繼續陪駕
+PASS K4 「連上車上藍牙就開始」關掉時不會自動開始 :: 沒開始（開關=關，按開關=成功，連上前陪駕中=False）
+PASS K6 手機不讓背景自己開始時，跳通知「點一下開始陪駕」，點了就開始 :: 有通知，點了就開始
