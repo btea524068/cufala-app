@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tw.aliang.kaiche.core.TdxClientTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2027-01-02T01:16:27" hostname="runnervmtxfie" time="1.975">
+  <properties/>
+  <testcase name="pastedKeysAreCleaned" classname="tw.aliang.kaiche.core.TdxClientTest" time="0.001"/>
+  <testcase name="tooManyRequestsBacksOffDoubling" classname="tw.aliang.kaiche.core.TdxClientTest" time="0.48"/>
+  <testcase name="wrongKeySaysSo" classname="tw.aliang.kaiche.core.TdxClientTest" time="0.004"/>
+  <testcase name="callsAreSpacedOut" classname="tw.aliang.kaiche.core.TdxClientTest" time="0.906"/>
+  <testcase name="goodKeySignsInOnce" classname="tw.aliang.kaiche.core.TdxClientTest" time="0.331"/>
+  <testcase name="expiredSignInRenewsOnce" classname="tw.aliang.kaiche.core.TdxClientTest" time="0.167"/>
+  <testcase name="tooManyRequestsPausesWithRetryAfter" classname="tw.aliang.kaiche.core.TdxClientTest" time="0.084"/>
+  <system-out><![CDATA[TDX backoff minutes: [1, 2, 4, 8, 15, 15]
+TDX good key: 7 calls, 2 sign-ins
+TDX 429: paused 120 s as told, sent nothing meanwhile, then worked
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

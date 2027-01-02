@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tw.aliang.kaiche.core.LevelTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2027-01-02T01:16:26" hostname="runnervmtxfie" time="0.19">
+  <properties/>
+  <testcase name="nextCamera" classname="tw.aliang.kaiche.core.LevelTest" time="0.024"/>
+  <testcase name="realSwitchCount" classname="tw.aliang.kaiche.core.LevelTest" time="0.066"/>
+  <testcase name="stackedRoads" classname="tw.aliang.kaiche.core.LevelTest" time="0.031"/>
+  <testcase name="wordsInAddresses" classname="tw.aliang.kaiche.core.LevelTest" time="0.03"/>
+  <testcase name="plainRoadNoSwitch" classname="tw.aliang.kaiche.core.LevelTest" time="0.038"/>
+  <system-out><![CDATA[real cameras where the level switch shows on approach: 56 of 1908
+AUTO: 前方800公尺測速照相，平面道路限速50，高架上限速90
+AUTO: 測速照相300公尺，平面道路限速50，高架上限速90
+UPPER: 前方800公尺測速照相，限速90
+UPPER: 測速照相300公尺，限速90
+LOWER: 前方500公尺測速照相，限速50
+LOWER: 超速，限速50
+LOWER: 超速，限速50
+LOWER: 測速照相150公尺，限速50
+LOWER: 超速，限速50
+cameras with a level in the address: up=28 down=10
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

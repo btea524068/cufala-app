@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tw.aliang.kaiche.core.RainAheadNotHereTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2027-01-02T01:16:26" hostname="runnervmtxfie" time="0.029">
+  <properties/>
+  <testcase name="gaugeAheadOnCurveIsNotHere" classname="tw.aliang.kaiche.core.RainAheadNotHereTest" time="0.029"/>
+  <system-out><![CDATA[straight-line distance to the gauge: 3968 m
+view: WeatherView(hereText=null, county=南投縣, rainAhead=WeatherAhead(distM=4500.000382455338, what=大雨, station=Station(name=雨, lat=24.03372402919634, lon=120.61279147588151, county=南投縣, town=, rain1h=22.0, rain10m=6.0, weather=null, temp=null, visKm=null)), fogAhead=null, warnings=[], aheadSky=null)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
